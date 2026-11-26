@@ -120,9 +120,31 @@ def get_output(doc):
 
 
 @frappe.whitelist()
+def get_sales_order_email_template(name: str):
+	doc = frappe.get_doc("Sales Order", name)
+	doc.check_permission("read")
+	return render_sales_order_email_template(doc)
+
+
+def render_sales_order_email_template(doc):
+	# Rendered here instead of through frappe's get_email_template, which requires read permission on Email Template
+	# that portal customers don't have. The template is chosen in Sales Portal Settings.
+	# Removes prices from doc when they're hidden from the customer.
+	email_template = frappe.db.get_single_value("Sales Portal Settings", "sales_order_email_template")
+	if not email_template:
+		return None
+
+	if are_item_prices_hidden(doc.customer):
+		remove_prices_from_transaction(doc)
+
+	context = {"doc": doc}
+	context.update(doc.as_dict())
+	return frappe.get_cached_doc("Email Template", email_template).get_formatted_email(context)
+
+
+@frappe.whitelist()
 def send_sales_order_email(name, recipient=None, cc=None, subject=None, message=None):
 	from frappe.core.doctype.communication.email import _make
-	from frappe.email.doctype.email_template.email_template import get_email_template
 
 	recipient = cstr(recipient).strip()
 
@@ -153,9 +175,8 @@ def send_sales_order_email(name, recipient=None, cc=None, subject=None, message=
 	# Set missing message and subject
 	stripped_message = strip_html(message)
 	if not subject and not stripped_message:
-		email_template = frappe.db.get_single_value("Sales Portal Settings", "sales_order_email_template")
-		if email_template:
-			template = get_email_template(email_template, doc.as_dict())
+		template = render_sales_order_email_template(doc)
+		if template:
 			if not subject:
 				subject = template.get("subject")
 			if not stripped_message:

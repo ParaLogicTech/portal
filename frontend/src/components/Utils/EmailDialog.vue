@@ -238,12 +238,11 @@ export default {
 	resources: {
 		get_email_template() {
 			return {
-				url: 'frappe.email.doctype.email_template.email_template.get_email_template',
-				method: 'POST',  // use POST because GET is limited in param size
+				url: 'portal.sales_portal.api.orders.get_sales_order_email_template',
+				method: 'POST',
 				makeParams() {
 					return {
-						template_name: this.email_template,
-						doc: JSON.stringify(this.doc || {}),
+						name: this.doc.name,
 					}
 				},
 			}

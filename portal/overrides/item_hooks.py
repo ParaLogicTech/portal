@@ -130,7 +130,8 @@ def get_optimized_image(
 	new_file_doc.attached_to_doctype = attached_to_doctype
 	new_file_doc.attached_to_name = attached_to_name
 	new_file_doc.is_portal_optimized = 1
-	new_file_doc.save()
+	# the portal shows it to customers, so keep it public even where Item attachments aren't public
+	new_file_doc.save(ignore_permissions=True)
 
 	return new_file_doc.file_url
 

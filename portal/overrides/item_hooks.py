@@ -68,11 +68,10 @@ def get_optimized_image(
 		return None
 
 	# Load File
-	file_details = frappe.db.get_value(
-		"File",
-		fieldname=["name", "file_name", "file_url", "folder", "is_portal_optimized"],
-		filters={"file_url": file_url, "attached_to_doctype": attached_to_doctype, "attached_to_name": attached_to_name},
-		as_dict=1,
+	file_details = get_file_by_url(
+		file_url,
+		fields=["name", "file_name", "file_url", "folder", "is_portal_optimized"],
+		filters={"attached_to_doctype": attached_to_doctype, "attached_to_name": attached_to_name},
 		order_by="is_portal_optimized desc",
 	)
 	if not file_details:
@@ -141,19 +140,27 @@ def get_thumbnail(file_url):
 		return None
 
 	# Load File
-	file_details = frappe.db.get_value(
-		"File",
-		fieldname=["name", "thumbnail_url"],
-		filters={"file_url": file_url, "is_portal_optimized": 1},
-		as_dict=1
-	)
+	file_details = get_file_by_url(file_url, fields=["name", "thumbnail_url"], filters={"is_portal_optimized": 1})
 	if not file_details:
 		return None
 	if file_details.thumbnail_url:
 		return file_details.thumbnail_url
 
-	doc = frappe.get_doc("File", file_details)
+	doc = frappe.get_doc("File", file_details.name)
 	return doc.make_thumbnail(width=600, height=600)
+
+
+def get_file_by_url(file_url, fields, filters, order_by=None):
+	# the database compares text without case, but URLs that differ only in case are different files
+	files = frappe.get_all(
+		"File",
+		fields=[*fields, "file_url"],
+		filters={"file_url": file_url, **filters},
+		order_by=order_by,
+	)
+	for file in files:
+		if file.file_url == file_url:
+			return file
 
 
 def unset_is_new_based_on_date():

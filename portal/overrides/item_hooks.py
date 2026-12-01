@@ -2,6 +2,8 @@ import frappe
 from frappe.utils import cstr, getdate
 from frappe.core.doctype.file.utils import get_local_image
 from PIL import Image, ImageOps
+from pypika import Order
+from pypika.functions import Cast
 import mimetypes
 import io
 
@@ -72,7 +74,7 @@ def get_optimized_image(
 		file_url,
 		fields=["name", "file_name", "file_url", "folder", "is_portal_optimized"],
 		filters={"attached_to_doctype": attached_to_doctype, "attached_to_name": attached_to_name},
-		order_by="is_portal_optimized desc",
+		order_by_desc="is_portal_optimized",
 	)
 	if not file_details:
 		return None
@@ -150,17 +152,23 @@ def get_thumbnail(file_url):
 	return doc.make_thumbnail(width=600, height=600)
 
 
-def get_file_by_url(file_url, fields, filters, order_by=None):
-	# the database compares text without case, but URLs that differ only in case are different files
-	files = frappe.get_all(
-		"File",
-		fields=[*fields, "file_url"],
-		filters={"file_url": file_url, **filters},
-		order_by=order_by,
+def get_file_by_url(file_url, fields, filters, order_by_desc=None):
+	File = frappe.qb.DocType("File")
+	query = (
+		frappe.qb.from_(File)
+		.select(*fields)
+		.where(File.file_url == file_url)
+		# binary: the database compares text without case, but URLs that differ only in case are different files
+		.where(Cast(File.file_url, "BINARY") == file_url)
+		.limit(1)
 	)
-	for file in files:
-		if file.file_url == file_url:
-			return file
+	for fieldname, value in filters.items():
+		query = query.where(File[fieldname] == value)
+	if order_by_desc:
+		query = query.orderby(File[order_by_desc], order=Order.desc)
+
+	files = query.run(as_dict=True)
+	return files[0] if files else None
 
 
 def unset_is_new_based_on_date():

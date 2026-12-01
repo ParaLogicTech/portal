@@ -2,6 +2,8 @@ import frappe
 from frappe.utils import cstr, getdate
 from frappe.core.doctype.file.utils import get_local_image
 from PIL import Image, ImageOps
+from pypika import Order
+from pypika.functions import Cast
 import mimetypes
 import io
 
@@ -68,12 +70,11 @@ def get_optimized_image(
 		return None
 
 	# Load File
-	file_details = frappe.db.get_value(
-		"File",
-		fieldname=["name", "file_name", "file_url", "folder", "is_portal_optimized"],
-		filters={"file_url": file_url, "attached_to_doctype": attached_to_doctype, "attached_to_name": attached_to_name},
-		as_dict=1,
-		order_by="is_portal_optimized desc",
+	file_details = get_file_by_url(
+		file_url,
+		fields=["name", "file_name", "file_url", "folder", "is_portal_optimized"],
+		filters={"attached_to_doctype": attached_to_doctype, "attached_to_name": attached_to_name},
+		order_by_desc="is_portal_optimized",
 	)
 	if not file_details:
 		return None
@@ -141,19 +142,33 @@ def get_thumbnail(file_url):
 		return None
 
 	# Load File
-	file_details = frappe.db.get_value(
-		"File",
-		fieldname=["name", "thumbnail_url"],
-		filters={"file_url": file_url, "is_portal_optimized": 1},
-		as_dict=1
-	)
+	file_details = get_file_by_url(file_url, fields=["name", "thumbnail_url"], filters={"is_portal_optimized": 1})
 	if not file_details:
 		return None
 	if file_details.thumbnail_url:
 		return file_details.thumbnail_url
 
-	doc = frappe.get_doc("File", file_details)
+	doc = frappe.get_doc("File", file_details.name)
 	return doc.make_thumbnail(width=600, height=600)
+
+
+def get_file_by_url(file_url, fields, filters, order_by_desc=None):
+	File = frappe.qb.DocType("File")
+	query = (
+		frappe.qb.from_(File)
+		.select(*fields)
+		.where(File.file_url == file_url)
+		# binary: the database compares text without case, but URLs that differ only in case are different files
+		.where(Cast(File.file_url, "BINARY") == file_url)
+		.limit(1)
+	)
+	for fieldname, value in filters.items():
+		query = query.where(File[fieldname] == value)
+	if order_by_desc:
+		query = query.orderby(File[order_by_desc], order=Order.desc)
+
+	files = query.run(as_dict=True)
+	return files[0] if files else None
 
 
 def unset_is_new_based_on_date():

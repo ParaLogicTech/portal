@@ -1,42 +1,52 @@
 <template>
 	<div class="flex flex-col h-full">
-		<OrderFilters
-			v-model:filters="filters"
-			:loading="list_resource.list.loading"
-			class="flex-none border-b border-gray-400 shadow-sm"
-			@update:filters="handle_filter_change"
-			@reload="reload"
-		/>
+		<!-- Title -->
+		<div class="flex items-center top-bar-height controls-bg px-3 py-1 border-b border-gray-400">
+			<AppLogo/>
+			<h1 class="text-xl font-semibold">Order History</h1>
+		</div>
 
-		<div class="overflow-y-auto">
-			<OrderList
-				:rows="rows_to_show"
-				:has_more="has_more"
-				:show_customers="!customer"
-				:customer="customer"
+		<div class="flex flex-col h-full min-h-0" :class="{'overflow-y-scroll': is_mobile}">
+			<OrderFilters
+				v-model:filters="filters"
 				:loading="list_resource.list.loading"
-				ref="orders"
-				@load-more="handle_load_more"
-				class="p-1.5"
+				class="flex-none border-b border-gray-400 shadow-sm"
+				@update:filters="handle_filter_change"
+				@reload="reload"
 			/>
+
+			<div :class="{'overflow-y-auto': !is_mobile}">
+				<OrderList
+					:rows="rows_to_show"
+					:has_more="has_more"
+					:show_customers="!customer"
+					:customer="customer"
+					:loading="list_resource.list.loading"
+					ref="orders"
+					@load-more="handle_load_more"
+					class="p-1.5"
+				/>
+			</div>
 		</div>
 	</div>
 </template>
 
 <script>
+import AppLogo from "@/components/Utils/AppLogo.vue";
 import OrderList from "@/components/Order/OrderList.vue";
 import {subscribe_doctype} from "@/socket";
 import {handleRequestError} from "@/utils/alerts";
 import {cart} from "@/data/cart";
 import OrderFilters from "@/components/Order/OrderFilters.vue";
 import debounce from "frappe-ui/src/utils/debounce";
+import {is_mobile} from "@/utils/responsive";
 
 const initial_page_length = 20;
 
 export default {
 	name: "OrderListView",
 
-	components: {OrderFilters, OrderList},
+	components: {AppLogo, OrderFilters, OrderList},
 
 	data() {
 		return {
@@ -114,6 +124,10 @@ export default {
 
 		customer() {
 			return cart.customer;
+		},
+
+		is_mobile() {
+			return is_mobile.value;
 		},
 
 		list_resource() {

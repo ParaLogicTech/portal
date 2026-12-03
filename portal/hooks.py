@@ -14,6 +14,16 @@ website_route_rules = [
 
 get_website_user_home_page = "portal.permissions.get_user_home_page"
 
+add_to_apps_screen = [
+	{
+		"name": "sales-portal",
+		"logo": "/assets/portal/images/sales-portal-logo-rounded.svg",
+		"title": "Sales Portal",
+		"route": "/sales-portal",
+		"has_permission": "portal.permissions.has_sales_portal_app_permission",
+	},
+]
+
 doc_events = {
 	"Customer": {
 		"validate": "portal.overrides.customer_hooks.customer_validate",

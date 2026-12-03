@@ -345,6 +345,10 @@ def get_user_home_page(user):
 		return "/sales-portal"
 
 
+def has_sales_portal_app_permission():
+	return is_system_user() and frappe.has_permission("Cart")
+
+
 def check_is_system_user(user=None):
 	if not is_system_user(user):
 		frappe.throw(_("Not permitted"), exc=frappe.PermissionError, title=_("Permission Error"))

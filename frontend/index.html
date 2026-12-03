@@ -2,9 +2,23 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<link rel="icon" href="/favicon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 		<title>Sales Portal</title>
+
+		<link rel="icon" type="image/svg+xml" href="/assets/portal/images/sales-portal-logo-rounded.svg">
+		<link rel="icon" type="image/png" sizes="128x128" href="/favicon/sales-portal-favicon.png">
+		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/sales-portal-apple-touch-icon.png">
+		<meta name="theme-color" content="#1F6AD3">
+
+		<style>
+			.loading-logo {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				width: 70px;
+			}
+		</style>
 
 		<script>
 			window.csrf_token = '{{ csrf_token }}';
@@ -13,7 +27,9 @@
 		<script type="module" src="/src/main.js"></script>
 	</head>
 	<body>
-		<div id="app"></div>
+		<div id="app">
+			<img class="loading-logo" src="/assets/portal/images/sales-portal-logo-rounded.svg" alt="Sales Portal">
+		</div>
 		<div id="modals"></div>
 		<div id="popovers"></div>
 	</body>

@@ -7,6 +7,7 @@ from portal.utils import get_sales_portal_company
 @frappe.whitelist()
 def get_settings():
 	settings_doc = frappe.get_cached_doc("Sales Portal Settings", None)
+	user_info = frappe.db.get_value("User", frappe.session.user, ["full_name", "user_image", "time_zone"], as_dict=True)
 	price_list_settings = frappe.get_cached_doc("Price List Settings", None)
 
 	out = frappe._dict({
@@ -34,7 +35,11 @@ def get_settings():
 		"currency_precision": frappe.get_system_settings("currency_precision"),
 		"first_day_of_the_week": frappe.get_system_settings("first_day_of_the_week"),
 		"system_timezone": get_system_timezone(),
-		"user_timezone": frappe.db.get_value("User", frappe.session.user, "time_zone"),
+		"user_timezone": user_info.time_zone if user_info else None,
+
+		# Profile
+		"user_full_name": user_info.full_name if user_info else frappe.session.user,
+		"user_image": user_info.user_image if user_info else None,
 	})
 
 	return out

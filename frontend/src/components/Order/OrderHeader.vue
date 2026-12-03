@@ -2,13 +2,13 @@
 	<div class="flex justify-between items-center">
 		<!-- Left side headings -->
 		<div class="flex items-center">
-			<FileText class="inline h-[18px]" stroke-width="1.8px"/>
+			<AppLogo/>
 
-			<h1 class="text-xl font-semibold ml-0.5">
+			<h1 class="hidden sm:block text-xl font-semibold mr-1.5">
 				Sales Order
 			</h1>
 
-			<h2 class="text-lg font-normal ml-1.5">
+			<h2 class="text-lg font-normal whitespace-nowrap">
 				{{ name }}
 			</h2>
 
@@ -181,7 +181,8 @@
 </template>
 
 <script>
-import {Ellipsis, FileText, ExternalLink, Printer, RefreshCw, Mail, ListRestart} from "lucide-vue-next";
+import AppLogo from "@/components/Utils/AppLogo.vue";
+import {Ellipsis, ExternalLink, Printer, RefreshCw, Mail, ListRestart} from "lucide-vue-next";
 import OrderStatusBadge from "@/components/Order/OrderStatusBadge.vue";
 import {Button, Popover} from "frappe-ui";
 import {settings} from "@/data/settings";
@@ -192,12 +193,12 @@ export default {
 	name: "OrderHeader",
 
 	components: {
+		AppLogo,
 		RefreshCw,
 		ExternalLink,
 		Ellipsis,
 		Button,
 		OrderStatusBadge,
-		FileText,
 		Popover,
 		Printer,
 		Mail,

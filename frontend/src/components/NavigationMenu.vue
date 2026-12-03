@@ -32,13 +32,28 @@
 						<h4>{{ horizontal ? "Cart" : "Order Cart" }}</h4>
 					</li>
 				</router-link>
+				<ProfileAvatar v-if="horizontal" placement="top-end">
+					<template #target="{ toggle }">
+						<a href="#" role="button" @click.prevent="toggle()">
+							<li>
+								<Ellipsis class="icon" stroke-width="1.8px"/>
+								<h4>More</h4>
+							</li>
+						</a>
+					</template>
+				</ProfileAvatar>
 			</ul>
+
+			<div v-if="!horizontal" class="profile">
+				<ProfileAvatar size="xl"/>
+			</div>
 		</nav>
 	</aside>
 </template>
 
 <script>
-import {PackageSearch, ShoppingBag, Boxes, Award, History} from 'lucide-vue-next';
+import {PackageSearch, ShoppingBag, Boxes, Award, History, Ellipsis} from 'lucide-vue-next';
+import ProfileAvatar from "@/components/Utils/ProfileAvatar.vue";
 
 export default {
 	name: "NavigationMenu",
@@ -48,18 +63,24 @@ export default {
 	},
 
 	components: {
+		ProfileAvatar,
 		ShoppingBag,
 		PackageSearch,
 		Boxes,
 		Award,
 		History,
+		Ellipsis,
 	}
 }
 </script>
 
 <style lang="scss">
 	.navigation-menu {
-		@apply p-2;
+		@apply p-2 flex flex-col min-h-full;
+
+		.profile {
+			@apply flex justify-center mt-auto pt-3 pb-2;
+		}
 
 		ul {
 			@apply flex flex-col flex-nowrap gap-2 items-center;
@@ -100,7 +121,8 @@ export default {
 			@apply p-1.5;
 
 			ul {
-				@apply flex-row justify-center;
+				// At least full width, so it's centred; wider when it overflows, so the left side stays reachable
+				@apply flex-row justify-center w-max min-w-full;
 				@apply sm:gap-5;
 			}
 

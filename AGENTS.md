@@ -1,0 +1,55 @@
+# Agent instructions
+
+This repository is **portal** (title "Sales Portal"), ParaLogic's ordering app for sales persons and customers. It
+runs on ParaLogic's forks of [Frappe](https://github.com/ParaLogicTech/frappe) and
+[ERPNext](https://github.com/ParaLogicTech/erpnext), and on [ParaLogic CRM](https://github.com/ParaLogicTech/crm),
+not on stock Frappe or ERPNext. Those forks differ from upstream, and ERPNext's in particular has diverged a lot.
+Documentation for stock ERPNext, and your own knowledge of it, often doesn't match: read the code of the apps on this
+bench.
+
+## Where it sits
+
+frappe fork → crm → ERPNext fork → **portal**. Dependencies point downward: portal may use erpnext, crm and frappe,
+never an app above it.
+
+## Layout
+
+- `frontend/`: the Vue 3 + frappe-ui + Tailwind app. `yarn build` (run by `bench build --app portal`) writes it to
+  `portal/public/sales-portal` and copies the page to `portal/www/sales-portal.html`. Both are build output and
+  gitignored. `portal/www/sales_portal.py` gives the page its context and refuses guests and users who are neither
+  system users nor Customers.
+- `portal/sales_portal/api/`: the whitelisted endpoints the frontend calls (items, customers, cart, orders, sales
+  persons, settings).
+- `portal/sales_portal/doctype/`: Cart (with Cart Item), Customer Portal User and Sales Portal Settings. A Cart is a
+  selling transaction (it subclasses erpnext's `SellingController`); placing an order submits it and maps it to a
+  draft Sales Order.
+- `portal/permissions.py`: what Customer users can see. `hooks.py` registers its `has_permission` and
+  `permission_query_conditions` functions for Customer, Item, Item Group, Brand, Sales Person, Sales Order, Cart,
+  Contact and Address.
+- `portal/overrides/`: hooks into other apps' DocTypes, one `<doctype>_hooks.py` / `.js` per DocType (flat layout).
+
+## Permissions
+
+- System users keep their normal desk permissions. Customer users (Website Users listed in a Customer's Portal Users)
+  are limited to their own customers' records and the items allowed for them.
+- Every endpoint must check permission on what it reads or changes (`check_permission`, `check_customer_permission`,
+  or `frappe.get_list`, which applies the permission query conditions). Don't use `ignore_permissions` or raw SQL on
+  data a customer passes in without checking access first.
+- Hide prices from responses with `remove_prices_from_transaction` / `are_item_prices_hidden`, not only in the
+  frontend.
+
+## Rules for changes
+
+- **Branch** from `version-15` and target `version-15` in pull requests.
+- **Style**: Python and JS use tabs and double quotes in new code. Name functions for what they do, and comment only
+  what the code doesn't make clear.
+- **Tests**: there is no test suite yet. Check changes on a site with portal installed, with console scripts that
+  roll back and in the portal itself, as a system user and as a customer user.
+- **Custom Fields** on other apps' DocTypes are listed by name in the `fixtures` filter in `hooks.py`. Add new ones to
+  that list and export with `bench --site <site> export-fixtures --app portal`.
+- **Patches** go in `portal/patches.txt` and must be idempotent. Keep old patches.
+- **DocType changes**: save through the Desk or `bench console` in developer mode, which exports the JSON. Don't
+  hand-edit DocType JSON.
+- **Commit messages** follow Conventional Commits (`fix: …`, `feat: …`, `docs: …`), one subject line.
+- **No customer details**: don't name clients or quote client data in code, comments, commits or pull requests.
+  Describe cases generically.

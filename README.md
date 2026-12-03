@@ -1,4 +1,5 @@
 <div align="center">
+	<img src="portal/public/images/sales-portal-logo-rounded.svg" height="80" alt="Sales Portal logo">
 	<h1>Sales Portal</h1>
 	<h3>Ordering for sales persons and customers, built on ParaLogic's ERPNext</h3>
 </div>

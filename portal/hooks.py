@@ -6,6 +6,7 @@ app_publisher = "ParaLogic"
 app_description = "Portal for Sales Persons and Customers"
 app_email = "info@paralogic.io"
 app_license = "GNU General Public License (v3)"
+required_apps = ["ParaLogicTech/erpnext"]
 
 website_route_rules = [
 	{"from_route": "/sales-portal/<path:app_path>", "to_route": "sales-portal"},

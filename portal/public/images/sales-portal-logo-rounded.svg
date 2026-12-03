@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
   <!-- Rounded-square app background -->
-  <rect width="1024" height="1024" rx="170" fill="#2F86F3"/>
+  <rect width="1024" height="1024" rx="170" fill="#1F6AD3"/>
 
   <!-- Tablet body -->
   <rect x="239" y="169" width="546" height="702" rx="56" fill="#FFFFFF"/>
 
   <!-- Tablet screen -->
-  <rect x="289" y="219" width="446" height="562" rx="18" fill="#2F86F3"/>
+  <rect x="289" y="219" width="446" height="562" rx="18" fill="#1F6AD3"/>
 
   <!-- Home button -->
-  <circle cx="512" cy="823" r="17" fill="#2F86F3"/>
+  <circle cx="512" cy="823" r="17" fill="#1F6AD3"/>
 
   <!-- List row 1 -->
   <circle cx="368" cy="374" r="17" fill="#FFFFFF"/>

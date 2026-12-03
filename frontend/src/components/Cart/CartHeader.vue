@@ -1,9 +1,10 @@
 <template>
 	<div class="flex justify-between items-center">
 		<div class="flex items-center">
-			<ShoppingBag class="inline h-[18px]" stroke-width="1.8px"/>
+			<AppLogo v-if="show_logo"/>
+			<ShoppingBag v-else class="inline h-[18px] mr-0.5" stroke-width="1.8px"/>
 
-			<h1 class="text-xl font-semibold ml-0.5">
+			<h1 class="text-xl font-semibold">
 				Order Cart
 			</h1>
 
@@ -95,6 +96,7 @@
 </template>
 
 <script>
+import AppLogo from "@/components/Utils/AppLogo.vue";
 import {cart, toggle_change_cart_customer} from "@/data/cart";
 import {ShoppingBag, Ellipsis, Trash2, RefreshCw, UserRoundPen} from "lucide-vue-next";
 import {Popover, Button} from "frappe-ui";
@@ -102,7 +104,11 @@ import {Popover, Button} from "frappe-ui";
 export default {
 	name: "CartHeader",
 
-	components: {RefreshCw, Trash2, Popover, Button, ShoppingBag, Ellipsis, UserRoundPen},
+	props: {
+		show_logo: Boolean,
+	},
+
+	components: {AppLogo, RefreshCw, Trash2, Popover, Button, ShoppingBag, Ellipsis, UserRoundPen},
 
 	data() {
 		return {

@@ -1,5 +1,11 @@
 <template>
 	<div class="flex flex-col h-full">
+		<!-- Title -->
+		<div class="flex items-center top-bar-height controls-bg px-3 py-1 border-b border-gray-400">
+			<AppLogo/>
+			<h1 class="text-xl font-semibold">Order History</h1>
+		</div>
+
 		<OrderFilters
 			v-model:filters="filters"
 			:loading="list_resource.list.loading"
@@ -24,6 +30,7 @@
 </template>
 
 <script>
+import AppLogo from "@/components/Utils/AppLogo.vue";
 import OrderList from "@/components/Order/OrderList.vue";
 import {subscribe_doctype} from "@/socket";
 import {handleRequestError} from "@/utils/alerts";
@@ -36,7 +43,7 @@ const initial_page_length = 20;
 export default {
 	name: "OrderListView",
 
-	components: {OrderFilters, OrderList},
+	components: {AppLogo, OrderFilters, OrderList},
 
 	data() {
 		return {

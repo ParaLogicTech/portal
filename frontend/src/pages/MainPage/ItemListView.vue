@@ -3,8 +3,8 @@
 		<!-- Title -->
 		<div class="flex flex-none justify-between top-bar-height controls-bg px-3 py-1 border-b border-gray-400">
 			<div class="flex items-center">
-				<PackageSearch class="inline h-[19px] text-gray-900" stroke-width="1.6px"/>
-				<h1 class="text-xl font-semibold ml-1">Item List</h1>
+				<AppLogo/>
+				<h1 class="text-xl font-semibold">Item List</h1>
 			</div>
 
 			<GridListSelector v-model="view_type" @update:modelValue="handle_view_type_change" />
@@ -39,11 +39,11 @@
 </template>
 
 <script>
+import AppLogo from "@/components/Utils/AppLogo.vue";
 import ItemGridList from "@/components/Item/ItemGridList.vue";
 import ItemFilters from "@/components/Item/ItemFilters.vue";
 import {item_list, active_items, in_item_group, get_item_group_descendants} from "@/data/items";
 import FuzzySearch from "@/mixins/FuzzySearch";
-import {PackageSearch} from "lucide-vue-next";
 import GridListSelector from "@/components/GridList/GridListSelector.vue";
 import CartController from "@/mixins/CartController";
 import {settings} from "@/data/settings";
@@ -53,8 +53,8 @@ export default {
 	name: "ItemListView",
 
 	components: {
+		AppLogo,
 		GridListSelector,
-		PackageSearch,
 		ItemFilters,
 		ItemGridList,
 	},

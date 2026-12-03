@@ -2,8 +2,8 @@
 	<div class="flex flex-col h-full">
 		<!-- Title -->
 		<div class="flex items-center top-bar-height controls-bg px-3 py-1 border-b border-gray-400">
-			<Award class="inline h-[17px] text-gray-900" stroke-width="1.9px"/>
-			<h1 class="text-xl font-semibold ml-0.5">Brands</h1>
+			<AppLogo/>
+			<h1 class="text-xl font-semibold">Brands</h1>
 		</div>
 
 		<SearchFilter
@@ -23,17 +23,17 @@
 </template>
 
 <script>
+import AppLogo from "@/components/Utils/AppLogo.vue";
 import SearchFilter from "@/components/Utils/SearchFilter.vue";
 import BrandGrid from "@/components/Brand/BrandGrid.vue";
 import {active_brands, brand_list} from "@/data/items";
 import FuzzySearch from "@/mixins/FuzzySearch";
-import {Award} from "lucide-vue-next";
 
 export default {
 	name: "BrandListView",
 
 	components: {
-		Award,
+		AppLogo,
 		SearchFilter,
 		BrandGrid,
 	},

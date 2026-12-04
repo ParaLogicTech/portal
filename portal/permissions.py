@@ -1,4 +1,5 @@
 import frappe
+import frappe.permissions
 from frappe import _
 from frappe.utils import cint
 from erpnext.setup.doctype.item_group.item_group import get_item_groups_with_ancestors, get_exploded_item_groups
@@ -355,7 +356,7 @@ def check_is_system_user(user=None):
 
 
 def is_system_user(user=None):
-	return erpnext.permissions.is_system_user(user)
+	return frappe.permissions.is_system_user(user)
 
 
 def throw_doctype_permission_error(doctype):

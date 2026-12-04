@@ -4,7 +4,7 @@ from portal.permissions import is_system_user
 from portal.utils import get_sales_portal_company
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_settings():
 	settings_doc = frappe.get_cached_doc("Sales Portal Settings", None)
 	user_info = frappe.db.get_value("User", frappe.session.user, ["full_name", "user_image", "time_zone"], as_dict=True)

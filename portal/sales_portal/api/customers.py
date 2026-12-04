@@ -8,7 +8,7 @@ from erpnext.accounts.party import render_address
 mandatory_customer_fields = ["name"]
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_customer_list(doctype="Customer", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
 	doctype = "Customer"
 	parent = None
@@ -59,7 +59,7 @@ def get_customer_list(doctype="Customer", fields=None, filters=None, order_by=No
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_customer_address_and_contact(customer=None):
 	check_customer_permission(customer)
 

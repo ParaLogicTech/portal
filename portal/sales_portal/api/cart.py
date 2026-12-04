@@ -12,7 +12,7 @@ from portal.utils import (
 )
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_cart(customer=None, cart_id=None):
 	cart_doc = get_cart_doc(customer, cart_id)
 	return get_output(cart_doc)
@@ -86,7 +86,7 @@ def make_cart_doc(customer):
 	return cart_doc
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def change_cart_customer(customer, cart_id):
 	if not cart_id:
 		frappe.throw(_("Cart ID is required"))
@@ -113,7 +113,7 @@ def change_cart_customer(customer, cart_id):
 	return update_cart(cart_doc)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def update_item_qty(
 	item_code,
 	qty,
@@ -167,7 +167,7 @@ def _update_item_qty(cart_doc, item_code, qty, uom, row_id=None):
 		cart_doc.remove_item_row(item_code)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def update_item_value(
 	item_code,
 	fieldname,
@@ -223,7 +223,7 @@ def _update_item_value(cart_doc, item_code, fieldname, value, row_id=None):
 		row.discount_amount = None
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def update_cart_value(
 	fieldname,
 	value,
@@ -249,7 +249,7 @@ def _update_cart_value(cart_doc, fieldname, value):
 	cart_doc.set(fieldname, value)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def clear_cart(customer=None, cart_id=None):
 	cart_doc = get_cart_doc(customer, cart_id)
 	cart_doc.validate_can_modify()
@@ -264,7 +264,7 @@ def _clear_cart(cart_doc):
 	cart_doc.items = []
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def reorder_items(sales_order, customer=None, cart_id=None):
 	cart_doc = get_cart_doc(customer, cart_id)
 	cart_doc.validate_can_modify()
@@ -289,7 +289,7 @@ def reorder_items(sales_order, customer=None, cart_id=None):
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def place_order(customer=None, cart_id=None):
 	if not cart_id and not customer:
 		frappe.throw(_("Customer or Cart ID is required to place an order"))

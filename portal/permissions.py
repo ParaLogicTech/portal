@@ -1,7 +1,9 @@
 import frappe
+import frappe.permissions
 from frappe import _
 from frappe.utils import cint
 from erpnext.setup.doctype.item_group.item_group import get_item_groups_with_ancestors, get_exploded_item_groups
+import erpnext.permissions
 
 
 def has_permission_customer(doc, user=None, ptype=None):
@@ -350,22 +352,11 @@ def has_sales_portal_app_permission():
 
 
 def check_is_system_user(user=None):
-	if not is_system_user(user):
-		frappe.throw(_("Not permitted"), exc=frappe.PermissionError, title=_("Permission Error"))
+	erpnext.permissions.check_is_system_user(user)
 
 
 def is_system_user(user=None):
-	if not user:
-		user = frappe.session.user
-
-	def generator():
-		return bool(frappe.db.get_value("User", {
-			"name": user,
-			"user_type": "System User",
-			"enabled": 1,
-		}))
-
-	return frappe.local_cache("customer_permissions_is_system_user", user, generator)
+	return frappe.permissions.is_system_user(user)
 
 
 def throw_doctype_permission_error(doctype):

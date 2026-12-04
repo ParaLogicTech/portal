@@ -2,7 +2,7 @@ import frappe
 from frappe.client import get_list
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_sales_person_list(doctype="Sales Person", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
 	doctype = "Sales Person"
 	parent = None

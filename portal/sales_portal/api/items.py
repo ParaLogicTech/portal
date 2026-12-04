@@ -7,7 +7,7 @@ from portal.utils import get_sales_portal_company
 mandatory_item_fields = ['name', 'stock_uom', 'sales_uom']
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_item_list(doctype="Item", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
 	doctype = "Item"
 	parent = None
@@ -61,7 +61,7 @@ def get_item_list(doctype="Item", fields=None, filters=None, order_by=None, star
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_item_group_list(doctype="Item Group", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
 	doctype = "Item Group"
 	parent = None
@@ -80,7 +80,7 @@ def get_item_group_list(doctype="Item Group", fields=None, filters=None, order_b
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_brand_list(doctype="Brand", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
 	doctype = "Brand"
 	parent = None
@@ -99,7 +99,7 @@ def get_brand_list(doctype="Brand", fields=None, filters=None, order_by=None, st
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_item_prices(customer=None):
 	from erpnext.stock.report.item_prices.item_prices import get_item_price_data, process_filters
 	from erpnext.accounts.party import get_default_price_list, get_party_default_currency
@@ -169,7 +169,7 @@ def get_item_prices(customer=None):
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_item_stock_data():
 	from erpnext.stock.doctype.item.item import convert_item_uom_for
 	from portal.permissions import permission_query_conditions_item

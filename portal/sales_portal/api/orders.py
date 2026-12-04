@@ -16,7 +16,7 @@ from portal.utils import (
 from frappe.client import get_list
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_sales_order_list(doctype="Sales Order", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None, debug=False):
 	doctype = "Sales Order"
 	parent = None
@@ -86,7 +86,7 @@ def get_sales_order_list(doctype="Sales Order", fields=None, filters=None, order
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_sales_order(name):
 	doc = frappe.get_doc("Sales Order", name)
 	doc.check_permission("read")
@@ -119,7 +119,7 @@ def get_output(doc):
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def get_sales_order_email_template(name: str):
 	doc = frappe.get_doc("Sales Order", name)
 	doc.check_permission("read")
@@ -142,7 +142,7 @@ def render_sales_order_email_template(doc):
 	return frappe.get_cached_doc("Email Template", email_template).get_formatted_email(context)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website=True)
 def send_sales_order_email(name, recipient=None, cc=None, subject=None, message=None):
 	from frappe.core.doctype.communication.email import _make
 

@@ -41,8 +41,9 @@ never an app above it.
 ## Rules for changes
 
 - **Branch** from `version-15` and target `version-15` in pull requests.
-- **Style**: Python and JS use tabs and double quotes in new code. Name functions for what they do, and comment only
-  what the code doesn't make clear.
+- **Style**: Python and JS use tabs and double quotes in new code. Code conventions (comments, names, rounding,
+  form scripts, …) follow
+  [erpnext's `AGENTS.md`](https://github.com/ParaLogicTech/erpnext/blob/version-15/AGENTS.md#conventions).
 - **Tests**: there is no test suite yet. Check changes on a site with portal installed, with console scripts that
   roll back and in the portal itself, as a system user and as a customer user.
 - **Custom Fields** on other apps' DocTypes are listed by name in the `fixtures` filter in `hooks.py`. Add new ones to

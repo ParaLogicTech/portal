@@ -74,7 +74,7 @@ export default {
 			this.select_row(this.get_previous_row(current_row));
 		},
 
-		select_row(row, center=false) {
+		select_row(row, center = false) {
 			if (row) {
 				(this.$refs["items"] || []).find(d => d.row == row)?.select_row(center);
 			}
@@ -97,7 +97,7 @@ export default {
 		},
 
 		emit_update() {
-			this.$emit('update:doc', this.doc);
+			this.$emit("update:doc", this.doc);
 		},
 	},
 
@@ -113,6 +113,6 @@ export default {
 		items() {
 			return this.doc?.items || [];
 		},
-	}
-}
+	},
+};
 </script>

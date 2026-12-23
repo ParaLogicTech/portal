@@ -31,7 +31,7 @@ export default {
 	methods: {
 		get_formatted_value() {
 			return format_number(this.display_value, null, this.precision) + "%";
-		}
+		},
 	},
-}
+};
 </script>

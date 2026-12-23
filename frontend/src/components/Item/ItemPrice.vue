@@ -65,7 +65,7 @@ export default {
 			}
 
 			let out = {
-				rate: format_currency(this.price.price_list_rate, this.currency)
+				rate: format_currency(this.price.price_list_rate, this.currency),
 			};
 
 			if (this.price.pricing_rule_rate) {
@@ -117,6 +117,6 @@ export default {
 		item_price_resource() {
 			return get_item_prices_resource(cart.doc?.customer);
 		},
-	}
-}
+	},
+};
 </script>

@@ -223,7 +223,7 @@ export default {
 			email_dialog: false,
 			reorder_dialog: false,
 			settings: settings,
-		}
+		};
 	},
 
 	methods: {
@@ -254,5 +254,5 @@ export default {
 			return `/api/method/frappe.utils.print_format.download_pdf?doctype=Sales Order&name=${encodeURIComponent(this.name)}`;
 		},
 	},
-}
+};
 </script>

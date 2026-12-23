@@ -30,7 +30,7 @@ export default {
 	methods: {
 		get_formatted_value() {
 			return format_currency(this.display_value, this.currency);
-		}
+		},
 	},
-}
+};
 </script>

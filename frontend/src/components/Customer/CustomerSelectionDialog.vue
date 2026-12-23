@@ -69,7 +69,7 @@ export default {
 			filters: {
 				txt: null,
 			},
-			fuzzy_search_keys: ['customer_name', 'name', 'address_display_short'],
+			fuzzy_search_keys: ["customer_name", "name", "address_display_short"],
 		};
 	},
 
@@ -111,12 +111,12 @@ export default {
 				return this.modelValue;
 			},
 			set(value) {
-				this.$emit('update:modelValue', value);
+				this.$emit("update:modelValue", value);
 			},
 		},
 
 		title() {
-			return this.keep_cart ? 'Change Customer in Cart' : 'Select Customer'
+			return this.keep_cart ? "Change Customer in Cart" : "Select Customer";
 		},
 
 		loading() {
@@ -153,7 +153,7 @@ export default {
 			} else {
 				return sorted;
 			}
-		}
+		},
 	},
 
 	watch: {
@@ -164,7 +164,7 @@ export default {
 					this.focus_search();
 				});
 			}
-		}
-	}
-}
+		},
+	},
+};
 </script>

@@ -58,10 +58,10 @@ export default {
 			},
 			change_timeout: null,
 			focused: false,
-		}
+		};
 	},
 
-	emits: ['change', 'update:qty', 'update:uom', 'arrow-up', 'arrow-down', 'focus', 'blur'],
+	emits: ["change", "update:qty", "update:uom", "arrow-up", "arrow-down", "focus", "blur"],
 
 	methods: {
 		focus() {
@@ -103,9 +103,9 @@ export default {
 				return;
 			}
 
-			this.$emit('update:qty', this.display_value.qty);
-			this.$emit('update:uom', this.display_value.uom);
-			this.$emit('change', this.display_value.qty, this.display_value.uom)
+			this.$emit("update:qty", this.display_value.qty);
+			this.$emit("update:uom", this.display_value.uom);
+			this.$emit("change", this.display_value.qty, this.display_value.uom);
 		},
 
 		clear_timeout() {
@@ -126,9 +126,9 @@ export default {
 
 			if (previous_focused != this.focused) {
 				if (this.focused) {
-					this.$emit('focus');
+					this.$emit("focus");
 				} else {
-					this.$emit('blur');
+					this.$emit("blur");
 					if (this.is_changed()) {
 						this.debounced_qty_change(150);
 					}
@@ -166,9 +166,9 @@ export default {
 				uoms = [this.display_value.uom, ...uoms];
 			}
 			return uoms;
-		}
+		},
 	},
-}
+};
 </script>
 
 <style lang="scss">

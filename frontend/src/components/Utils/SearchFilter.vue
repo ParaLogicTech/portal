@@ -35,7 +35,7 @@ export default {
 	data() {
 		return {
 			debounced_reset_filters: debounce(this.reset_filters, 150),
-		}
+		};
 	},
 
 	props: {
@@ -43,7 +43,7 @@ export default {
 			type: Object,
 			required: true,
 		},
-		placeholder: String
+		placeholder: String,
 	},
 
 	components: {
@@ -60,7 +60,7 @@ export default {
 
 		focus_search() {
 			this.$refs.search_input?.$refs.inputRef?.focus();
-		}
+		},
 	},
-}
+};
 </script>

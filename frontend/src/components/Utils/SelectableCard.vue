@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import { CircleCheck } from 'lucide-vue-next';
+import {CircleCheck} from "lucide-vue-next";
 
 export default {
 	name: "SelectableCard",
@@ -31,9 +31,9 @@ export default {
 	methods: {
 		handle_click() {
 			if (this.selectable) {
-				this.$emit('selected');
+				this.$emit("selected");
 			}
 		},
-	}
-}
+	},
+};
 </script>

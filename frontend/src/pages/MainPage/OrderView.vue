@@ -35,13 +35,13 @@ export default {
 		name: {
 			type: String,
 			required: true,
-		}
+		},
 	},
 
 	data() {
 		return {
 			active: false,
-		}
+		};
 	},
 
 	methods: {
@@ -61,12 +61,12 @@ export default {
 		},
 
 		setup_realtime_updates() {
-			subscribe_doc($socket, 'Sales Order', this.name);
+			subscribe_doc($socket, "Sales Order", this.name);
 			$socket.on("doc_update", this.handle_realtime_update);
 		},
 
 		stop_realtime_updates(name) {
-			unsubscribe_doc($socket, 'Sales Order', name);
+			unsubscribe_doc($socket, "Sales Order", name);
 			$socket.off("doc_update", this.handle_realtime_update);
 		},
 
@@ -77,7 +77,7 @@ export default {
 			}
 
 			// Ignore if order id is not the same
-			if (data.doctype != 'Sales Order' || data.name != this.name) {
+			if (data.doctype != "Sales Order" || data.name != this.name) {
 				return;
 			}
 
@@ -87,7 +87,7 @@ export default {
 			}
 
 			this.reload();
-		}
+		},
 	},
 
 	computed: {
@@ -123,14 +123,14 @@ export default {
 	resources: {
 		get_sales_order() {
 			return {
-				url: 'portal.sales_portal.api.orders.get_sales_order',
-				method: 'GET',
+				url: "portal.sales_portal.api.orders.get_sales_order",
+				method: "GET",
 				makeParams() {
 					return {
-						name: this.name
-					}
+						name: this.name,
+					};
 				},
-			}
+			};
 		},
 	},
 
@@ -145,7 +145,7 @@ export default {
 				this.reload();
 				this.setup_realtime_updates();
 			},
-		}
+		},
 	},
 
 	activated() {
@@ -159,5 +159,5 @@ export default {
 		this.active = false;
 		this.stop_realtime_updates(this.name);
 	},
-}
+};
 </script>

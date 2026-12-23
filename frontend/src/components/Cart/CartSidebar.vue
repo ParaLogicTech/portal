@@ -40,7 +40,7 @@
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
 import CartHeader from "@/components/Cart/CartHeader.vue";
 import {Button} from "frappe-ui";
-import {ShoppingBag} from "lucide-vue-next"
+import {ShoppingBag} from "lucide-vue-next";
 import CompactOrderItemsList from "@/components/Order/CompactOrderItemsList.vue";
 import CartController from "@/mixins/CartController";
 
@@ -74,5 +74,5 @@ export default {
 			});
 		},
 	},
-}
+};
 </script>

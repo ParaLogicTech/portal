@@ -28,20 +28,20 @@
 		<div class="w-100 text-center">
 			<Button
 				v-if="has_more"
-					variant="outline"
-					theme="gray"
-					size="sm"
-					:label="loading ? 'Loading' : 'Load More'"
-					:loading="loading"
-					class="my-1.5"
-					@click="this.handle_load_more"
-				/>
+				variant="outline"
+				theme="gray"
+				size="sm"
+				:label="loading ? 'Loading' : 'Load More'"
+				:loading="loading"
+				class="my-1.5"
+				@click="this.handle_load_more"
+			/>
 		</div>
 	</div>
 </template>
 
 <script>
-import {ListView, ListRowItem, Button} from "frappe-ui"
+import {ListView, ListRowItem, Button} from "frappe-ui";
 import OrderStatusBadge from "@/components/Order/OrderStatusBadge.vue";
 import {are_item_prices_hidden} from "@/data/items";
 
@@ -73,7 +73,7 @@ export default {
 
 		handle_load_more() {
 			this.$emit("load-more");
-		}
+		},
 	},
 
 	computed: {
@@ -119,7 +119,7 @@ export default {
 			];
 
 			if (!this.show_customers) {
-				columns = columns.filter(c => c.key != "customer_name")
+				columns = columns.filter(c => c.key != "customer_name");
 			}
 
 			if (are_item_prices_hidden(this.customer)) {
@@ -135,16 +135,16 @@ export default {
 				showTooltip: false,
 				rowHeight: 40,
 				emptyState: {
-					description: 'No orders found',
+					description: "No orders found",
 				},
 				getRowRoute: (row) => {
 					return {
 						name: "OrderView",
 						params: {name: row.name},
-					}
-				}
-			}
+					};
+				},
+			};
 		},
 	},
-}
+};
 </script>

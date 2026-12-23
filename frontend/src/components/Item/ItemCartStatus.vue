@@ -16,7 +16,7 @@ import {cart} from "@/data/cart";
 export default {
 	name: "ItemCartStatus",
 
-	components: { Check },
+	components: {Check},
 
 	props: {
 		item: {
@@ -57,6 +57,6 @@ export default {
 		is_in_cart() {
 			return cart.has_item(this.item.name);
 		},
-	}
-}
+	},
+};
 </script>

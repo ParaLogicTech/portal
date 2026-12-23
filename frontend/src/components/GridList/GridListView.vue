@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import { CircleSlash } from "lucide-vue-next";
+import {CircleSlash} from "lucide-vue-next";
 import GridListGroup from "@/components/GridList/GridListGroup.vue";
 
 export default {
@@ -107,7 +107,7 @@ export default {
 		get_group_items(group) {
 			const group_items_obj = this.group_items_map || {};
 			return group_items_obj[group] || [];
-		}
+		},
 	},
 
 	computed: {
@@ -132,6 +132,6 @@ export default {
 		groups_with_items() {
 			return (this.groups || []).filter(g => Boolean(this.group_items_map[g]?.length));
 		},
-	}
+	},
 };
 </script>

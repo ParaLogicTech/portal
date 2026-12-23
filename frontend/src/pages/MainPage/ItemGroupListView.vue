@@ -47,7 +47,7 @@ export default {
 			},
 			item_group_list: item_group_list,
 			active_item_groups: active_item_groups,
-		}
+		};
 	},
 
 	computed: {
@@ -62,8 +62,8 @@ export default {
 
 	methods: {
 		handle_item_group_selected(item_group) {
-			this.$emit('item-group-selected', item_group);
-		}
+			this.$emit("item-group-selected", item_group);
+		},
 	},
-}
+};
 </script>

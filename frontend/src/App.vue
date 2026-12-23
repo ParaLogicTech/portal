@@ -9,13 +9,13 @@
 import viewheight from "@/utils/viewheight";
 import Alerts from "@/components/Utils/Alerts.vue";
 export default {
-	name: 'App',
+	name: "App",
 	components: {Alerts},
 
 	data() {
 		return {
-			height: viewheight.get_height(100)
-		}
+			height: viewheight.get_height(100),
+		};
 	},
 
 	methods: {
@@ -27,6 +27,6 @@ export default {
 	mounted() {
 		window.addEventListener("resize", this.update_height);
 		window.addEventListener("orientationchange", this.update_height);
-	}
-}
+	},
+};
 </script>

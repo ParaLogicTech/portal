@@ -145,7 +145,7 @@ export default {
 			qty: 0,
 			uom: "Box",
 			selected: false,
-		}
+		};
 	},
 
 	props: {
@@ -179,7 +179,7 @@ export default {
 			if (this.view_type == "List View") {
 				this.focus_qty();
 			} else {
-				this.$emit('item-selected', this.item, false);
+				this.$emit("item-selected", this.item, false);
 			}
 		},
 
@@ -190,7 +190,7 @@ export default {
 		},
 
 		handle_double_click() {
-			this.$emit('item-selected', this.item, true);
+			this.$emit("item-selected", this.item, true);
 		},
 
 		handle_qty_change() {
@@ -257,5 +257,5 @@ export default {
 	mounted() {
 		this.refresh_view();
 	},
-}
+};
 </script>

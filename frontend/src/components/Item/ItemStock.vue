@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import { item_stock } from "@/data/items";
+import {item_stock} from "@/data/items";
 import {settings} from "@/data/settings";
 
 export default {
@@ -27,7 +27,7 @@ export default {
 	computed: {
 		text() {
 			if (item_stock.loading) {
-				return `Loading...`;
+				return "Loading...";
 			}
 
 			if (!item_stock.fetched) {
@@ -41,23 +41,23 @@ export default {
 					return "Available";
 				}
 			} else {
-				return "Out of Stock"
+				return "Out of Stock";
 			}
 		},
 
 		classes() {
 			if (item_stock.loading) {
-				return ['text-gray-600', 'bg-gray-100'];
+				return ["text-gray-600", "bg-gray-100"];
 			} else if (item_stock.fetched) {
 				if (!this.item.is_stock_item) {
-					return ['text-blue-700', 'bg-blue-200'];
+					return ["text-blue-700", "bg-blue-200"];
 				} else if (flt(this.available_qty, 2) > 0) {
-					return ['text-green-800', 'bg-green-200'];
+					return ["text-green-800", "bg-green-200"];
 				} else {
-					return ['text-red-800', 'bg-red-200'];
+					return ["text-red-800", "bg-red-200"];
 				}
 			} else {
-				return []
+				return [];
 			}
 		},
 
@@ -87,7 +87,7 @@ export default {
 			}
 
 			return item_stock.data[this.item.name];
-		}
-	}
-}
+		},
+	},
+};
 </script>

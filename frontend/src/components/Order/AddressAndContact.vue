@@ -96,11 +96,11 @@ export default {
 
 	methods: {
 		handle_address_selected(address) {
-			this.$emit("address-selected", address)
+			this.$emit("address-selected", address);
 		},
 		handle_contact_selected(contact) {
-			this.$emit("contact-selected", contact)
+			this.$emit("contact-selected", contact);
 		},
-	}
-}
+	},
+};
 </script>

@@ -117,7 +117,7 @@
 </template>
 
 <script>
-import {Trash2, EllipsisVertical} from 'lucide-vue-next';
+import {Trash2, EllipsisVertical} from "lucide-vue-next";
 import ItemImage from "@/components/Item/ItemImage.vue";
 import QtyField from "@/components/Fields/QtyField.vue";
 import {item_list, are_item_prices_hidden} from "@/data/items";
@@ -135,7 +135,7 @@ export default {
 		Trash2,
 		EllipsisVertical,
 		Popover,
-		Button
+		Button,
 	},
 
 	props: {
@@ -156,14 +156,14 @@ export default {
 			slide_threshold: 20,
 			drawer_width: 65,
 			start_x: null,
-			slide: 0
-		}
+			slide: 0,
+		};
 	},
 
 	methods: {
 		are_item_prices_hidden,
 
-		select_row(center=false) {
+		select_row(center = false) {
 			let block = center ? "center" : "nearest";
 			this.$el.scrollIntoView({behavior: "instant", block: block});
 			this.$refs.qty_field?.focus();
@@ -203,7 +203,7 @@ export default {
 			}
 
 			// Snap back if not moved enough
-			if(this.slide < this.drawer_width) {
+			if (this.slide < this.drawer_width) {
 				this.reset_slide();
 			} else {
 				this.$refs.qty_field?.focus();
@@ -242,7 +242,7 @@ export default {
 
 		reset_slide() {
 			this.slide = 0;
-		}
+		},
 	},
 
 	computed: {
@@ -259,9 +259,9 @@ export default {
 		},
 
 		border_classes() {
-			let classes = ['border-b', this.border_color_class || 'border-gray-400'];
+			let classes = ["border-b", this.border_color_class || "border-gray-400"];
 			if (this.no_last_border) {
-				classes.push('last:border-b-0');
+				classes.push("last:border-b-0");
 			}
 			return classes;
 		},
@@ -273,5 +273,5 @@ export default {
 			return cart.can_edit_qty(this.row);
 		},
 	},
-}
+};
 </script>

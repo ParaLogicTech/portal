@@ -83,8 +83,8 @@
 
 <script>
 import {FormControl, Autocomplete} from "frappe-ui";
-import {QuillEditor} from '@vueup/vue-quill';
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import {QuillEditor} from "@vueup/vue-quill";
+import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import {createAlert, handleRequestError} from "@/utils/alerts";
 import {settings} from "@/data/settings";
 import {session} from "@/data/session";
@@ -111,7 +111,7 @@ export default {
 			email_message: "",
 			sending: false,
 			settings: settings,
-		}
+		};
 	},
 
 	methods: {
@@ -168,7 +168,7 @@ export default {
 				return this.modelValue;
 			},
 			set(value) {
-				this.$emit('update:modelValue', value);
+				this.$emit("update:modelValue", value);
 			},
 		},
 
@@ -238,20 +238,20 @@ export default {
 	resources: {
 		get_email_template() {
 			return {
-				url: 'portal.sales_portal.api.orders.get_sales_order_email_template',
-				method: 'POST',
+				url: "portal.sales_portal.api.orders.get_sales_order_email_template",
+				method: "POST",
 				makeParams() {
 					return {
 						name: this.doc.name,
-					}
+					};
 				},
-			}
+			};
 		},
 
 		send_sales_order_email() {
 			return {
-				url: 'portal.sales_portal.api.orders.send_sales_order_email',
-				method: 'POST',
+				url: "portal.sales_portal.api.orders.send_sales_order_email",
+				method: "POST",
 				makeParams() {
 					this.update_email_message();
 					return {
@@ -260,17 +260,17 @@ export default {
 						cc: this.email_address_cc,
 						subject: this.email_subject,
 						message: this.email_message,
-					}
+					};
 				},
 				onSuccess(data) {
 					createAlert({
 						"title": "Email Sent",
 						"message": `Email successfully sent to ${data}`,
-						"variant": "success"
+						"variant": "success",
 					});
-				}
-			}
-		}
+				},
+			};
+		},
 	},
 
 	watch: {
@@ -281,7 +281,7 @@ export default {
 					this.set_email_template();
 				}
 			},
-		}
-	}
-}
+		},
+	},
+};
 </script>

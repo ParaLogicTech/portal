@@ -58,7 +58,7 @@
 
 <script>
 import ItemCard from "@/components/Item/ItemCard.vue";
-import GridListView from "@/components/GridList/GridListView.vue"
+import GridListView from "@/components/GridList/GridListView.vue";
 import SelectableItems from "@/mixins/SelectableItems";
 import {sorted_item_groups, sorted_brands} from "@/data/items";
 import {Eye} from "lucide-vue-next";
@@ -96,7 +96,7 @@ export default {
 	data() {
 		return {
 			item_refs: [],
-		}
+		};
 	},
 
 	methods: {
@@ -116,18 +116,18 @@ export default {
 			this.focus_item(this.get_previous_row(current_element));
 		},
 
-		focus_item(element, center=false) {
+		focus_item(element, center = false) {
 			if (element) {
 				(this.item_refs || []).find(d => d === element)?.focus_qty(center);
 			}
 		},
 
 		handle_item_selected(item, open_cart) {
-			this.$emit('item-selected', item, open_cart);
+			this.$emit("item-selected", item, open_cart);
 		},
 
 		handle_qty_change(item, qty, uom) {
-			this.$emit('qty-changed', item, qty, uom);
+			this.$emit("qty-changed", item, qty, uom);
 		},
 
 		get_matches(d) {
@@ -136,9 +136,9 @@ export default {
 
 		select_group(group_field, group) {
 			if (group_field == "item_group" || group_field == "item_group_heading") {
-				this.$emit('item-group-selected', group);
+				this.$emit("item-group-selected", group);
 			} else if (group_field == "brand") {
-				this.$emit('brand-selected', group);
+				this.$emit("brand-selected", group);
 			}
 		},
 
@@ -166,11 +166,11 @@ export default {
 
 		selectable_items_elements() {
 			return this.item_refs.filter(d => d?.$refs?.qty_field);
-		}
+		},
 	},
 
 	beforeUpdate() {
 		this.item_refs = [];
-	}
-}
+	},
+};
 </script>

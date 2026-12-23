@@ -35,16 +35,16 @@ export default {
 	data() {
 		return {
 			view_type: this.modelValue,
-		}
+		};
 	},
 
 	methods: {
 		set_view(value) {
 			this.view_type = value;
 			this.$emit("update:modelValue", value);
-		}
+		},
 	},
-}
+};
 </script>
 
 <style lang="scss">

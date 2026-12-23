@@ -56,21 +56,21 @@
 </template>
 
 <script>
-import VueEasyLightbox from 'vue-easy-lightbox';
-import { Expand } from 'lucide-vue-next';
+import VueEasyLightbox from "vue-easy-lightbox";
+import {Expand} from "lucide-vue-next";
 
 export default {
 	name: "ItemImage",
 
 	components: {
 		VueEasyLightbox,
-		Expand
+		Expand,
 	},
 
 	data() {
 		return {
 			modal: false,
-		}
+		};
 	},
 
 	props: {
@@ -86,12 +86,12 @@ export default {
 		font: String,
 		object_fit: {
 			type: String,
-			default: "object-cover"
+			default: "object-cover",
 		},
 		enable_full_view: Boolean,
 		full_view_trigger: {
 			type: String,
-			default: "button"
+			default: "button",
 		},
 		is_new: [Boolean, Number],
 	},
@@ -115,7 +115,7 @@ export default {
 
 		clickable() {
 			return this.enable_full_view && this.full_view_trigger == "click" && this.image;
-		}
+		},
 	},
 
 	methods: {
@@ -131,7 +131,7 @@ export default {
 			}
 		},
 	},
-}
+};
 </script>
 
 <style>

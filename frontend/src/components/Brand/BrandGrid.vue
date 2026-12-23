@@ -18,14 +18,14 @@
 
 <script>
 import BrandCard from "@/components/Brand/BrandCard.vue";
-import GridListView from "@/components/GridList/GridListView.vue"
+import GridListView from "@/components/GridList/GridListView.vue";
 
 export default {
 	name: "BrandGrid",
 
 	components: {
 		BrandCard,
-		GridListView
+		GridListView,
 	},
 
 	props: {
@@ -44,8 +44,8 @@ export default {
 		},
 
 		handle_brand_selected(brand) {
-			this.$emit('brand-selected', brand);
-		}
-	}
-}
+			this.$emit("brand-selected", brand);
+		},
+	},
+};
 </script>

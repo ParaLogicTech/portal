@@ -1,7 +1,0 @@
-name: portal/base-classes
-version: 0.0.1
-library: true
-extensionTargets:
-  paralogic/frappe-sql-injection: "*"
-dataExtensions:
-  - "*.model.yml"

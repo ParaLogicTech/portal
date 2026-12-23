@@ -1,7 +1,0 @@
-# Base classes of controllers in lower apps, which the SQL-injection queries can't see (only portal is scanned)
-extensions:
-  - addsTo:
-      pack: paralogic/frappe-sql-injection
-      extensible: documentBaseClass
-    data:
-      - ["erpnext.controllers.selling_controller", "SellingController"]

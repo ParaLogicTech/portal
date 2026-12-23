@@ -1,14 +1,15 @@
 import frappe
-from frappe import _
-from frappe.utils import getdate, flt, cast, cint
-from portal.sales_portal.doctype.cart.cart import validate_item_uom, make_sales_order
 from erpnext.stock.get_item_details import get_conversion_factor
-from portal.permissions import is_system_user, are_item_prices_hidden, remove_prices_from_transaction
+from frappe import _
+from frappe.utils import cast, cint, flt, getdate
+
+from portal.permissions import are_item_prices_hidden, is_system_user, remove_prices_from_transaction
+from portal.sales_portal.doctype.cart.cart import make_sales_order, validate_item_uom
 from portal.utils import (
-	set_thumbnail_for_line_items,
 	get_sales_portal_company,
 	set_is_mix_and_match_for_line_items,
 	set_print_pricing_rule_descriptions,
+	set_thumbnail_for_line_items,
 )
 
 
@@ -47,7 +48,7 @@ def get_cart_by_customer(customer, check_customer_exists=False):
 		"customer": customer,
 		"status": "Draft",
 		"docstatus": 0,
-		"is_customer_cart": cint(not is_system_user())
+		"is_customer_cart": cint(not is_system_user()),
 	}, fields=["name", "owner"], order_by="creation desc")
 
 	cart_same_owner = [d for d in carts if d.owner == frappe.session.user]
@@ -209,7 +210,7 @@ def _update_item_value(cart_doc, item_code, fieldname, value, row_id=None):
 				row.margin_type = "Amount"
 				row.margin_rate_or_amount = flt(
 					row.rate - row.price_list_rate,
-					row.precision("margin_rate_or_amount")
+					row.precision("margin_rate_or_amount"),
 				)
 				row.rate_with_margin = row.rate
 			else:
@@ -283,8 +284,8 @@ def reorder_items(sales_order, customer=None, cart_id=None):
 		no_of_items_added += 1
 
 	out = update_cart(cart_doc)
-	out['no_of_items_added'] = no_of_items_added
-	out['sales_order'] = sales_order_doc.name
+	out["no_of_items_added"] = no_of_items_added
+	out["sales_order"] = sales_order_doc.name
 
 	return out
 
@@ -335,7 +336,7 @@ def process_cart(cart_doc, for_save):
 
 
 def get_output(cart_doc):
-	from portal.sales_portal.api.customers import get_customer_contacts, get_customer_addresses
+	from portal.sales_portal.api.customers import get_customer_addresses, get_customer_contacts
 
 	if are_item_prices_hidden(cart_doc.customer):
 		remove_prices_from_transaction(cart_doc)

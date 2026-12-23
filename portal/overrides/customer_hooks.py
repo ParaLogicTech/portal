@@ -34,7 +34,7 @@ def validate_customer_user_type(doc):
 
 		if frappe.db.get_value("User", d.user, "user_type") != "Website User":
 			frappe.throw(_("Row #{0}: Portal {1} must be of Website User type").format(
-				d.idx, frappe.get_desk_link("User", d.user)
+				d.idx, frappe.get_desk_link("User", d.user),
 			))
 
 

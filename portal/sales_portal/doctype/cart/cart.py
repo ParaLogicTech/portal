@@ -1,9 +1,10 @@
 import frappe
-from frappe import _
-from frappe.utils import cint, flt
-from erpnext.controllers.selling_controller import SellingController
-from frappe.model.mapper import get_mapped_doc
 from crm.crm.doctype.sales_person.sales_person import get_sales_person_from_user
+from erpnext.controllers.selling_controller import SellingController
+from frappe import _
+from frappe.model.mapper import get_mapped_doc
+from frappe.utils import cint, flt
+
 from portal.permissions import is_system_user
 
 
@@ -53,7 +54,7 @@ class Cart(SellingController):
 		self.is_customer_cart = cint(not is_system_user(self.owner))
 
 	def set_sales_person_from_user(self):
-		if not self.get('sales_person'):
+		if not self.get("sales_person"):
 			self.sales_person = get_sales_person_from_user()
 
 	def validate_order_confirmed(self):
@@ -163,7 +164,7 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 			target.sales_team = []
 			target.append("sales_team", {
 				"sales_person": source.sales_person,
-				"allocated_percentage": 100
+				"allocated_percentage": 100,
 			})
 
 		target.ignore_pricing_rule = 1
@@ -174,12 +175,12 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 		"Cart": {
 			"doctype": "Sales Order",
 			"validation": {
-				"docstatus": ["=", 1]
+				"docstatus": ["=", 1],
 			},
 			"field_map": {
 				"remarks": "remarks",
 				"name": "cart",
-			}
+			},
 		},
 		"Cart Item": {
 			"doctype": "Sales Order Item",
@@ -189,7 +190,7 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 		},
 		"Sales Taxes and Charges": {
 			"doctype": "Sales Taxes and Charges",
-			"add_if_empty": True
+			"add_if_empty": True,
 		},
 	}, target_doc, set_missing_values, ignore_permissions=ignore_permissions)
 

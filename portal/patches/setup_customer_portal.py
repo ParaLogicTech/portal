@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils.fixtures import sync_fixtures
+
 from portal.install import setup_customer_role_profile
 
 

@@ -7,4 +7,3 @@ from frappe.model.document import Document
 
 class SalesPortalSettings(Document):
 	pass
-

@@ -1,10 +1,10 @@
-import './index.scss'
+import "./index.scss";
 
-import { createApp } from 'vue'
-import router from '@/router'
-import App from '@/App.vue'
-import moment from 'moment'
-import { initSocket } from './socket'
+import {createApp} from "vue";
+import router from "@/router";
+import App from "@/App.vue";
+import moment from "moment";
+import {initSocket} from "./socket";
 
 import {
 	flt,
@@ -14,10 +14,10 @@ import {
 	format_currency,
 	format_date,
 	format_time,
-	format_datetime
-} from '@/utils/formatting';
+	format_datetime,
+} from "@/utils/formatting";
 
-import { session } from '@/data/session';
+import {session} from "@/data/session";
 
 import {
 	currency_list,
@@ -62,11 +62,11 @@ import {
 	Alert,
 	Spinner,
 	FeatherIcon,
-} from 'frappe-ui'
+} from "frappe-ui";
 
 import {createAlert} from "@/utils/alerts";
 
-setConfig('resourceFetcher', frappeRequest);
+setConfig("resourceFetcher", frappeRequest);
 
 // Global Variables
 window.moment = moment;
@@ -122,15 +122,15 @@ app.config.globalProperties.format_number = format_number;
 app.config.globalProperties.format_currency = format_currency;
 
 // Mount to DOM
-app.mount('#app');
+app.mount("#app");
 
 // Initialize Application
 if (!session.isLoggedIn) {
-	router.push({ name: 'Login' });
+	router.push({name: "Login"});
 } else {
 	// Setup Socket IO
 	let socket = initSocket();
-	app.config.globalProperties.$socket = socket
+	app.config.globalProperties.$socket = socket;
 	window.$socket = socket;
 
 	setup_item_data_realtime();
@@ -147,9 +147,9 @@ if (!session.isLoggedIn) {
 
 	// Set default customer or last selected customer
 	customer_list.list.promise.then(() => {
-		let last_selected_customer = localStorage.getItem('last_selected_customer');
+		let last_selected_customer = localStorage.getItem("last_selected_customer");
 		if (last_selected_customer && !active_customers_map.value[last_selected_customer]) {
-			localStorage.removeItem('last_selected_customer');
+			localStorage.removeItem("last_selected_customer");
 			last_selected_customer = null;
 		}
 

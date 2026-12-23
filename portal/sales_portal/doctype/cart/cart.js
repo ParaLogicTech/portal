@@ -5,8 +5,8 @@ erpnext.selling.CartController = class CartController extends erpnext.selling.Se
 		super.setup();
 
 		this.frm.custom_make_buttons = {
-			'Sales Order': 'Sales Order',
-			'Sales Invoice': 'Sales Invoice',
+			"Sales Order": "Sales Order",
+			"Sales Invoice": "Sales Invoice",
 		};
 
 		this.setup_queries();

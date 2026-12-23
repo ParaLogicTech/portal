@@ -31,7 +31,7 @@ export function flt(v, decimals, number_format, rounding_method) {
 	return v;
 }
 
-export function cstr (s) {
+export function cstr(s) {
 	if (s == null) return "";
 	return s + "";
 }
@@ -105,7 +105,7 @@ export function format_number(v, format, decimals, always_show_decimals) {
 	return (is_negative ? "-" : "") + part[0] + part[1];
 }
 
-export function format_currency(v, currency, decimals, always_show_decimals=true) {
+export function format_currency(v, currency, decimals, always_show_decimals = true) {
 	const format = get_number_format(currency);
 	const symbol = get_currency_symbol(currency);
 	const show_symbol_on_right = get_symbol_on_right(currency);
@@ -143,7 +143,7 @@ function get_number_format() {
 function get_number_format_info(format) {
 	let info = number_format_info[format];
 	if (!info) {
-		info = { decimal_str: ".", group_sep: "," };
+		info = {decimal_str: ".", group_sep: ","};
 	}
 
 	// get the precision from the number format
@@ -153,17 +153,17 @@ function get_number_format_info(format) {
 }
 
 const number_format_info = {
-	"#,###.##": { decimal_str: ".", group_sep: "," },
-	"#.###,##": { decimal_str: ",", group_sep: "." },
-	"# ###.##": { decimal_str: ".", group_sep: " " },
-	"# ###,##": { decimal_str: ",", group_sep: " " },
-	"#'###.##": { decimal_str: ".", group_sep: "'" },
-	"#, ###.##": { decimal_str: ".", group_sep: ", " },
-	"#,##,###.##": { decimal_str: ".", group_sep: "," },
-	"#,###.###": { decimal_str: ".", group_sep: "," },
-	"#.###": { decimal_str: "", group_sep: "." },
-	"#,###": { decimal_str: "", group_sep: "," },
-}
+	"#,###.##": {decimal_str: ".", group_sep: ","},
+	"#.###,##": {decimal_str: ",", group_sep: "."},
+	"# ###.##": {decimal_str: ".", group_sep: " "},
+	"# ###,##": {decimal_str: ",", group_sep: " "},
+	"#'###.##": {decimal_str: ".", group_sep: "'"},
+	"#, ###.##": {decimal_str: ".", group_sep: ", "},
+	"#,##,###.##": {decimal_str: ".", group_sep: ","},
+	"#,###.###": {decimal_str: ".", group_sep: ","},
+	"#.###": {decimal_str: "", group_sep: "."},
+	"#,###": {decimal_str: "", group_sep: ","},
+};
 
 function strip_number_groups(v, number_format) {
 	if (!number_format) number_format = get_number_format();
@@ -308,9 +308,9 @@ function get_user_date_fmt() {
 
 function get_user_time_fmt() {
 	if (settings.value.time_format == "24 Hour") {
-		return 'HH:mm:ss';
+		return "HH:mm:ss";
 	} else {
-		return 'hh:mm:ss A';
+		return "hh:mm:ss A";
 	}
 }
 

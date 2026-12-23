@@ -1,4 +1,4 @@
-import Fuse from 'fuse.js'
+import Fuse from "fuse.js";
 
 const FuzzySearch = {
 	data() {
@@ -7,8 +7,8 @@ const FuzzySearch = {
 				txt: null,
 			},
 			// To override
-			fuzzy_search_keys: ['name'],
-		}
+			fuzzy_search_keys: ["name"],
+		};
 	},
 
 	computed: {
@@ -16,7 +16,7 @@ const FuzzySearch = {
 			let out = {};
 			if (this.fuzzy_match_result) {
 				for (let d of this.fuzzy_match_result) {
-					out[d.item.name] = d.matches
+					out[d.item.name] = d.matches;
 				}
 			}
 			return out;
@@ -51,7 +51,7 @@ const FuzzySearch = {
 				}
 				if (v) {
 					applied = true;
-					break
+					break;
 				}
 			}
 			return applied;
@@ -70,6 +70,6 @@ const FuzzySearch = {
 			return fuse.search(txt);
 		},
 	},
-}
+};
 
 export default FuzzySearch;

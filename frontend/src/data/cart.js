@@ -1,5 +1,5 @@
 import {computed, reactive, ref} from "vue";
-import { createResource } from "frappe-ui";
+import {createResource} from "frappe-ui";
 import {createAlert, handleRequestError} from "@/utils/alerts";
 import {subscribe_doc, unsubscribe_doc} from "@/socket";
 import {settings} from "@/data/settings";
@@ -41,7 +41,7 @@ export const cart = reactive({
 		return this.doc?.currency;
 	},
 
-	set_customer(customer, update_selected_customer=false) {
+	set_customer(customer, update_selected_customer = false) {
 		customer = customer || null;
 
 		if (this.customer == customer) {
@@ -59,7 +59,7 @@ export const cart = reactive({
 		});
 	},
 
-	change_cart_customer(customer, update_selected_customer=false) {
+	change_cart_customer(customer, update_selected_customer = false) {
 		if (!this.cart_id || !customer || this.customer == customer) {
 			return;
 		}
@@ -83,7 +83,7 @@ export const cart = reactive({
 
 		let now = moment();
 		let last_reload = moment(this.last_reload);
-		let diff = now.diff(last_reload, 'milliseconds') / 1000;
+		let diff = now.diff(last_reload, "milliseconds") / 1000;
 
 		if (diff > seconds) {
 			return this.reload_cart();
@@ -101,7 +101,7 @@ export const cart = reactive({
 		});
 	},
 
-	update_item_qty(item_code, qty, uom=null, row_id=null) {
+	update_item_qty(item_code, qty, uom = null, row_id = null) {
 		validate_customer_or_cart_selected();
 		if (!item_code || qty == null) {
 			throw "item_code or qty not provided";
@@ -117,7 +117,7 @@ export const cart = reactive({
 		});
 	},
 
-	update_item_value(item_code, fieldname, value, row_id=null) {
+	update_item_value(item_code, fieldname, value, row_id = null) {
 		validate_customer_or_cart_selected();
 		if (!item_code || !fieldname) {
 			throw "item_code or fieldname not provided";
@@ -248,7 +248,7 @@ export const cart = reactive({
 
 	customer_or_cart_selected() {
 		return cart.cart_id || cart.customer;
-	}
+	},
 });
 
 export const cart_queue = reactive({
@@ -358,11 +358,11 @@ export const cart_queue = reactive({
 			action_obj.resolve(data);
 		} catch (e) {
 			action_obj.reject(e);
-			handleRequestError(e, "Error Updating Cart")
+			handleRequestError(e, "Error Updating Cart");
 		} finally {
 			this.running_action = null;
 		}
-	}
+	},
 });
 
 const update_cart_data = (data) => {
@@ -376,15 +376,15 @@ const update_cart_data = (data) => {
 
 	if (!cart.doc) {
 		_selected_customer.value = null;
-		localStorage.removeItem('last_selected_customer');
+		localStorage.removeItem("last_selected_customer");
 	} else if (cart.doc.customer) {
 		_selected_customer.value = cart.doc.customer;
-		localStorage.setItem('last_selected_customer', cart.doc.customer);
+		localStorage.setItem("last_selected_customer", cart.doc.customer);
 	}
 
 	subscribe_cart_doc(cart.doc, previous_doc);
 	subscribe_customer_doc(cart.doc, previous_doc);
-}
+};
 
 export const setup_cart_realtime = () => {
 	$socket.on("doc_update", (data) => {
@@ -394,7 +394,7 @@ export const setup_cart_realtime = () => {
 		}
 
 		// Ignore if cart id is not the same
-		if (!cart.cart_id || data.doctype != 'Cart' || data.name != cart.cart_id) {
+		if (!cart.cart_id || data.doctype != "Cart" || data.name != cart.cart_id) {
 			return;
 		}
 
@@ -427,7 +427,7 @@ export const setup_cart_realtime = () => {
 
 		cart.reload_cart();
 	});
-}
+};
 
 const subscribe_cart_doc = (new_doc, previous_doc) => {
 	// Unsubscribe if cart changed
@@ -439,7 +439,7 @@ const subscribe_cart_doc = (new_doc, previous_doc) => {
 	if (new_doc?.name) {
 		subscribe_doc($socket, "Cart", new_doc.name);
 	}
-}
+};
 
 const subscribe_customer_doc = (new_doc, previous_doc) => {
 	// Unsubscribe if customer changed
@@ -451,39 +451,39 @@ const subscribe_customer_doc = (new_doc, previous_doc) => {
 	if (new_doc?.customer) {
 		subscribe_doc($socket, "Customer", new_doc.customer);
 	}
-}
+};
 
 const validate_cart_id_or_customer = (params) => {
 	if (!params.cart_id && !params.customer) {
-		return 'Cart ID or Customer not provided';
+		return "Cart ID or Customer not provided";
 	}
-}
+};
 
 export const validate_customer_or_cart_selected = () => {
 	if (!cart.customer_or_cart_selected()) {
 		throw "Cart ID or Customer not selected";
 	}
-}
+};
 
 export const alert_select_customer = (show_customer_selection) => {
 	createAlert({"title": "Please Select Customer First", "variant": "warning"});
 	if (show_customer_selection) {
 		setTimeout(() => toggle_customer_selection(true), 150);
 	}
-}
+};
 
 export const toggle_customer_selection = (val) => {
 	_customer_selection_dialog.value = val ?? !_customer_selection_dialog.value;
-}
+};
 
 export const toggle_change_cart_customer = (val) => {
 	_change_cart_customer_dialog.value = val ?? !_change_cart_customer_dialog.value;
-}
+};
 
 const get_cart_resource = createResource({
-	url: 'portal.sales_portal.api.cart.get_cart',
-	method: 'GET',
-	makeParams({ customer, cart_id }) {
+	url: "portal.sales_portal.api.cart.get_cart",
+	method: "GET",
+	makeParams({customer, cart_id}) {
 		let params = {};
 
 		if (customer) {
@@ -501,9 +501,9 @@ const get_cart_resource = createResource({
 });
 
 const change_cart_customer_resource = createResource({
-	url: 'portal.sales_portal.api.cart.change_cart_customer',
-	method: 'POST',
-	makeParams({ customer, cart_id }) {
+	url: "portal.sales_portal.api.cart.change_cart_customer",
+	method: "POST",
+	makeParams({customer, cart_id}) {
 		let params = {};
 
 		if (customer) {
@@ -517,24 +517,24 @@ const change_cart_customer_resource = createResource({
 	},
 	validate(params) {
 		if (!params.cart_id) {
-			return 'Cart ID not provided';
+			return "Cart ID not provided";
 		}
 		if (!params.customer) {
-			return 'Customer not provided';
+			return "Customer not provided";
 		}
 		validate_cart_id_or_customer(params);
 	},
 });
 
 const update_item_qty_resource = createResource({
-	url: 'portal.sales_portal.api.cart.update_item_qty',
-	method: 'POST',
-	makeParams({ item_code, qty, uom, customer, cart_id, row_id }) {
+	url: "portal.sales_portal.api.cart.update_item_qty",
+	method: "POST",
+	makeParams({item_code, qty, uom, customer, cart_id, row_id}) {
 		let params = {
 			item_code: item_code,
 			qty: qty,
 			uom: uom,
-		}
+		};
 
 		if (customer) {
 			params.customer = customer;
@@ -551,19 +551,19 @@ const update_item_qty_resource = createResource({
 	validate(params) {
 		validate_cart_id_or_customer(params);
 		if (!params.item_code) {
-			return 'Item Code is required';
+			return "Item Code is required";
 		}
 	},
 });
 
 const update_cart_value_resource = createResource({
-	url: 'portal.sales_portal.api.cart.update_cart_value',
-	method: 'POST',
-	makeParams({ fieldname, value, customer, cart_id }) {
+	url: "portal.sales_portal.api.cart.update_cart_value",
+	method: "POST",
+	makeParams({fieldname, value, customer, cart_id}) {
 		let params = {
 			fieldname: fieldname,
 			value: value,
-		}
+		};
 
 		if (customer) {
 			params.customer = customer;
@@ -577,20 +577,20 @@ const update_cart_value_resource = createResource({
 	validate(params) {
 		validate_cart_id_or_customer(params);
 		if (!params.fieldname) {
-			return 'Fieldname is required';
+			return "Fieldname is required";
 		}
 	},
 });
 
 const update_item_value_resource = createResource({
-	url: 'portal.sales_portal.api.cart.update_item_value',
-	method: 'POST',
-	makeParams({ item_code, fieldname, value, customer, cart_id, row_id }) {
+	url: "portal.sales_portal.api.cart.update_item_value",
+	method: "POST",
+	makeParams({item_code, fieldname, value, customer, cart_id, row_id}) {
 		let params = {
 			item_code: item_code,
 			fieldname: fieldname,
 			value: value,
-		}
+		};
 
 		if (customer) {
 			params.customer = customer;
@@ -607,18 +607,18 @@ const update_item_value_resource = createResource({
 	validate(params) {
 		validate_cart_id_or_customer(params);
 		if (!params.item_code) {
-			return 'Item Code is required';
+			return "Item Code is required";
 		}
 		if (!params.fieldname) {
-			return 'Fieldname is required';
+			return "Fieldname is required";
 		}
 	},
 });
 
 const clear_cart_resource = createResource({
-	url: 'portal.sales_portal.api.cart.clear_cart',
-	method: 'POST',
-	makeParams({ customer, cart_id }) {
+	url: "portal.sales_portal.api.cart.clear_cart",
+	method: "POST",
+	makeParams({customer, cart_id}) {
 		let params = {};
 
 		if (customer) {
@@ -634,14 +634,14 @@ const clear_cart_resource = createResource({
 		validate_cart_id_or_customer(params);
 	},
 	onSuccess() {
-		createAlert({"title": "Order Cart Cleared", "message": `Items cleared`, "variant": "info"});
-	}
+		createAlert({"title": "Order Cart Cleared", "message": "Items cleared", "variant": "info"});
+	},
 });
 
 const place_order_resource = createResource({
-	url: 'portal.sales_portal.api.cart.place_order',
-	method: 'POST',
-	makeParams({ customer, cart_id }) {
+	url: "portal.sales_portal.api.cart.place_order",
+	method: "POST",
+	makeParams({customer, cart_id}) {
 		let params = {};
 
 		if (customer) {
@@ -658,15 +658,15 @@ const place_order_resource = createResource({
 	},
 	onSuccess(data) {
 		createAlert({"title": "Order Placed", "message": `Order ${data.sales_order} placed successfully`, "variant": "success"});
-	}
+	},
 });
 
 const reorder_items_resource = createResource({
-	url: 'portal.sales_portal.api.cart.reorder_items',
-	method: 'POST',
-	makeParams({ sales_order, customer, cart_id }) {
+	url: "portal.sales_portal.api.cart.reorder_items",
+	method: "POST",
+	makeParams({sales_order, customer, cart_id}) {
 		let params = {
-			sales_order: sales_order
+			sales_order: sales_order,
 		};
 
 		if (customer) {
@@ -681,7 +681,7 @@ const reorder_items_resource = createResource({
 	validate(params) {
 		validate_cart_id_or_customer(params);
 		if (!params.sales_order) {
-			return 'Sales Order # is required';
+			return "Sales Order # is required";
 		}
 	},
 	onSuccess(data) {
@@ -689,16 +689,16 @@ const reorder_items_resource = createResource({
 			createAlert({
 				"title": "Reordered Items",
 				"message": `<b>${data.no_of_items_added}</b> Items added to cart from Order ${data.sales_order}`,
-				"variant": "success"
+				"variant": "success",
 			});
 		} else {
 			createAlert({
 				"title": "Items Already Added",
 				"message": `All Items from Order ${data.sales_order} are already added to cart`,
-				"variant": "info"
+				"variant": "info",
 			});
 		}
-	}
+	},
 });
 
 const action_settings = {
@@ -711,7 +711,7 @@ const action_settings = {
 				cart_queue.queued_get_cart.params.cart_id = params.cart_id;
 				return cart_queue.queued_get_cart.promise;
 			}
-		}
+		},
 	},
 	"set_customer": {
 		resource: get_cart_resource,
@@ -727,7 +727,7 @@ const action_settings = {
 			if (cart_queue.queued_place_order) {
 				return "Cannot change customer while placing order";
 			}
-		}
+		},
 	},
 	"change_cart_customer": {
 		resource: change_cart_customer_resource,
@@ -743,7 +743,7 @@ const action_settings = {
 			if (cart_queue.queued_place_order) {
 				return "Cannot change customer while placing order";
 			}
-		}
+		},
 	},
 	"update_item_qty": {
 		resource: update_item_qty_resource,
@@ -761,7 +761,7 @@ const action_settings = {
 				existing_action.params.uom = params.uom;
 				return existing_action.promise;
 			}
-		}
+		},
 	},
 	"update_cart_value": {
 		resource: update_cart_value_resource,
@@ -777,7 +777,7 @@ const action_settings = {
 				existing_action.params.value = params.value;
 				return existing_action.promise;
 			}
-		}
+		},
 	},
 	"update_item_value": {
 		resource: update_item_value_resource,
@@ -795,7 +795,7 @@ const action_settings = {
 				existing_action.params.value = params.value;
 				return existing_action.promise;
 			}
-		}
+		},
 	},
 	"place_order": {
 		resource: place_order_resource,
@@ -812,7 +812,7 @@ const action_settings = {
 			) {
 				return "Cannot place order while changing customer";
 			}
-		}
+		},
 	},
 	"clear_cart": {
 		resource: clear_cart_resource,
@@ -825,7 +825,7 @@ const action_settings = {
 			if (existing_action) {
 				return existing_action.promise;
 			}
-		}
+		},
 	},
 	"reorder_items": {
 		resource: reorder_items_resource,
@@ -839,6 +839,6 @@ const action_settings = {
 			if (existing_action) {
 				return existing_action.promise;
 			}
-		}
+		},
 	},
-}
+};

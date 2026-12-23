@@ -15,7 +15,7 @@ const NumberField = {
 			change_timeout: null,
 			display_value: flt(this.modelValue, this.precision),
 			focused: false,
-		}
+		};
 	},
 
 	methods: {
@@ -47,7 +47,7 @@ const NumberField = {
 			}
 
 			this.display_value = flt(this.display_value, this.precision);
-			this.$emit('update:modelValue', this.display_value);
+			this.$emit("update:modelValue", this.display_value);
 		},
 
 		clear_timeout() {
@@ -107,7 +107,7 @@ const NumberField = {
 				this.display_value = value;
 			},
 		},
-	}
-}
+	},
+};
 
 export default NumberField;

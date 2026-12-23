@@ -35,12 +35,12 @@ export function redirectToLogin() {
 	createAlert({
 		"title": "Session Expired",
 		"message": "Redirecting to login page...",
-		"variant": "warning"
+		"variant": "warning",
 	});
 
 	setTimeout(() => {
 		window.location.href = `/login?redirect-to=${encodeURIComponent(
-			window.location.pathname + window.location.search
+			window.location.pathname + window.location.search,
 		)}`;
 	}, 1000);
 }

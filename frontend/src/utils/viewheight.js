@@ -2,10 +2,10 @@ const viewheight = {
 	screen_width: {},
 
 	set_vh_height(element, vh, diff) {
-		window.addEventListener('resize', () => {
+		window.addEventListener("resize", () => {
 			this.set_height.call(this, element, vh, diff);
 		});
-		window.addEventListener('orientationchange', () => {
+		window.addEventListener("orientationchange", () => {
 			this.set_height.call(this, element, vh, diff);
 		});
 
@@ -19,7 +19,7 @@ const viewheight = {
 
 		let value = this.get_height(vh, diff);
 
-		element.style['max-height'] = `${value}px`;
+		element.style["max-height"] = `${value}px`;
 
 		this.screen_width[element] = window.innerWidth;
 	},
@@ -28,7 +28,7 @@ const viewheight = {
 		vh = vh || 100;
 		diff = diff || 0;
 		return window.innerHeight * vh / 100 + diff;
-	}
+	},
 };
 
 export default viewheight;

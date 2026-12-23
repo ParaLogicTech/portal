@@ -1,11 +1,12 @@
+import io
+import mimetypes
+
 import frappe
-from frappe.utils import cstr, getdate
 from frappe.core.doctype.file.utils import get_local_image
+from frappe.utils import cstr, getdate
 from PIL import Image, ImageOps
 from pypika import Order
 from pypika.functions import Cast
-import mimetypes
-import io
 
 
 def item_validate(doc, method):

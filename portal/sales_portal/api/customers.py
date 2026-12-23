@@ -1,9 +1,9 @@
 import frappe
-from frappe.utils import cint
-from frappe.client import get_list
-from portal.permissions import check_customer_permission
 from erpnext.accounts.party import render_address
+from frappe.client import get_list
+from frappe.utils import cint
 
+from portal.permissions import check_customer_permission
 
 mandatory_customer_fields = ["name"]
 
@@ -76,7 +76,7 @@ def get_customer_addresses(customer):
 	filters = [
 		["Dynamic Link", "link_doctype", "=", "Customer"],
 		["Dynamic Link", "link_name", "=", customer],
-		["Dynamic Link", "parenttype", "=", "Address"]
+		["Dynamic Link", "parenttype", "=", "Address"],
 	]
 
 	addresses = frappe.get_list("Address", filters=filters, fields=["*"], order_by="creation asc")
@@ -99,7 +99,7 @@ def get_customer_contacts(customer):
 	filters = [
 		["Dynamic Link", "link_doctype", "=", "Customer"],
 		["Dynamic Link", "link_name", "=", customer],
-		["Dynamic Link", "parenttype", "=", "Contact"]
+		["Dynamic Link", "parenttype", "=", "Contact"],
 	]
 
 	contacts = frappe.get_list("Contact", filters=filters, fields=["*"], order_by="creation asc")
@@ -112,6 +112,6 @@ def get_customer_contacts(customer):
 
 def postprocess_contact(contact):
 	contact.contact_display = " ".join(
-		filter(None, [contact.get("salutation"), contact.get("first_name"), contact.get("last_name")])
+		filter(None, [contact.get("salutation"), contact.get("first_name"), contact.get("last_name")]),
 	)
 	return contact

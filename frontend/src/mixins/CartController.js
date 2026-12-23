@@ -5,7 +5,7 @@ const CartController = {
 	data() {
 		return {
 			model: this.make_cart_model(),
-		}
+		};
 	},
 
 	computed: {
@@ -17,7 +17,7 @@ const CartController = {
 			return (
 				this.cart_doc.customer
 				&& (this.cart_doc.items || []).length
-			)
+			);
 		},
 	},
 
@@ -47,7 +47,7 @@ const CartController = {
 		},
 
 		handle_item_value_change(row, field, value) {
-			cart.update_item_value(row.item_code, field, value)
+			cart.update_item_value(row.item_code, field, value);
 		},
 
 		handle_clear_cart() {
@@ -74,6 +74,6 @@ const CartController = {
 	activated() {
 		this.refresh_view();
 	},
-}
+};
 
 export default CartController;

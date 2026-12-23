@@ -1,19 +1,20 @@
 import frappe
 from frappe import _
-from frappe.utils import cint, validate_email_address, cstr, strip_html
-from portal.sales_portal.api.customers import postprocess_address, postprocess_contact
+from frappe.client import get_list
+from frappe.utils import cint, cstr, strip_html, validate_email_address
+
 from portal.permissions import (
-	is_system_user,
 	are_item_prices_hidden,
-	remove_prices_from_transaction,
+	is_system_user,
 	remove_prices_from_dict,
+	remove_prices_from_transaction,
 )
+from portal.sales_portal.api.customers import postprocess_address, postprocess_contact
 from portal.utils import (
-	set_thumbnail_for_line_items,
 	set_is_mix_and_match_for_line_items,
 	set_print_pricing_rule_descriptions,
+	set_thumbnail_for_line_items,
 )
-from frappe.client import get_list
 
 
 @frappe.whitelist(allow_website=True)

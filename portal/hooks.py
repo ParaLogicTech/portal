@@ -47,7 +47,7 @@ doc_events = {
 }
 
 doctype_js = {
-	"Customer": "overrides/customer_hooks.js"
+	"Customer": "overrides/customer_hooks.js",
 }
 
 additional_doctype_permissions = {
@@ -102,39 +102,39 @@ fixtures = [
 		"doctype": "Custom Field",
 		"filters": {
 			"name": ["in", [
-				'File-is_portal_optimized',
+				"File-is_portal_optimized",
 
-				'Item-thumbnail',
-				'Item-show_in_sales_portal',
-				'Item-hide_from_customer_portal',
-				'Item-sec_sales_portal',
-				'Item-sales_portal_is_new',
-				'Item-featured_in_sales_portal',
-				'Item-custom_column_break_tfu6q',
-				'Item-sales_portal_new_until',
+				"Item-thumbnail",
+				"Item-show_in_sales_portal",
+				"Item-hide_from_customer_portal",
+				"Item-sec_sales_portal",
+				"Item-sales_portal_is_new",
+				"Item-featured_in_sales_portal",
+				"Item-custom_column_break_tfu6q",
+				"Item-sales_portal_new_until",
 
-				'Item Group-thumbnail',
+				"Item Group-thumbnail",
 
-				'Brand-thumbnail',
+				"Brand-thumbnail",
 
-				'Customer-tab_sales_portal',
-				'Customer-portal_users',
-				'Customer-sec_portal_permissions',
-				'Customer-hide_item_prices_from_customer_portal',
-				'Customer-custom_column_break_pcbyv',
-				'Customer-portal_restricted_item_groups',
+				"Customer-tab_sales_portal",
+				"Customer-portal_users",
+				"Customer-sec_portal_permissions",
+				"Customer-hide_item_prices_from_customer_portal",
+				"Customer-custom_column_break_pcbyv",
+				"Customer-portal_restricted_item_groups",
 
-				'Sales Order-cart',
-				'Sales Order Item-cart_item',
-			]]
-		}
+				"Sales Order-cart",
+				"Sales Order Item-cart_item",
+			]],
+		},
 	},
 	{
 		"doctype": "Property Setter",
 		"filters": {
 			"name": ["in", [
-				'Item-main-make_attachments_public',
-			]]
-		}
+				"Item-main-make_attachments_public",
+			]],
+		},
 	},
 ]

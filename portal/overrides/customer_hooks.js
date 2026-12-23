@@ -5,8 +5,8 @@ frappe.ui.form.on("Customer", {
 				filters: {
 					user_type: "Website User",
 					ignore_user_type: 1,
-				}
-			}
+				},
+			};
 		});
 
 		frm.set_query("user_contact", "portal_users", () => {
@@ -15,7 +15,7 @@ frappe.ui.form.on("Customer", {
 				filters: {
 					link_doctype: "Customer",
 					link_name: frm.doc.name,
-				}
+				},
 			};
 		});
 	},
@@ -27,7 +27,7 @@ frappe.ui.form.on("Customer", {
 				user_type: "Website User",
 				role_profile_name: "Customer",
 			};
-		}
+		};
 	},
 
 	set_user_contact_display(frm, row) {
@@ -40,7 +40,7 @@ frappe.ui.form.on("Customer", {
 				if (r.message) {
 					frappe.model.set_value(row.doctype, row.name, "user_contact_display", r.message.contact_display);
 				}
-			}
+			},
 		});
 	},
 });
@@ -49,5 +49,5 @@ frappe.ui.form.on("Customer User", {
 	user_contact(frm, cdt, cdn) {
 		let row = frappe.get_doc(cdt, cdn);
 		frm.events.set_user_contact_display(frm, row);
-	}
+	},
 });

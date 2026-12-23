@@ -1,8 +1,8 @@
+import erpnext.permissions
 import frappe
+from erpnext.setup.doctype.item_group.item_group import get_exploded_item_groups, get_item_groups_with_ancestors
 from frappe import _
 from frappe.utils import cint
-from erpnext.setup.doctype.item_group.item_group import get_item_groups_with_ancestors, get_exploded_item_groups
-import erpnext.permissions
 
 
 def has_permission_customer(doc, user=None, ptype=None):

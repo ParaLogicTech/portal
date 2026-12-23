@@ -5,17 +5,17 @@ import {on_doctype_list_update} from "@/socket";
 import debounce from "frappe-ui/src/utils/debounce";
 
 export const sales_person_list = createListResource({
-	doctype: 'Sales Person',
-	cache: 'Sales Persons',
-	url: 'portal.sales_portal.api.sales_persons.get_sales_person_list',
+	doctype: "Sales Person",
+	cache: "Sales Persons",
+	url: "portal.sales_portal.api.sales_persons.get_sales_person_list",
 	fields: [
-		'name',
-		'enabled',
-		'parent_sales_person',
-		'lft',
-		'rgt',
+		"name",
+		"enabled",
+		"parent_sales_person",
+		"lft",
+		"rgt",
 	],
-	orderBy: 'name',
+	orderBy: "name",
 	pageLength: 99999,
 });
 
@@ -23,20 +23,20 @@ export const active_sales_persons = computed(() => {
 	return (sales_person_list.data || []).filter((d) => {
 		return (
 			d.enabled
-		)
+		);
 	});
 });
 
 // Reload Sales Persons
 export const reload_sales_person_data = () => {
 	reload_sales_persons();
-}
+};
 
 const reload_sales_persons = () => {
 	sales_person_list.reload().catch(e => {
 		handleRequestError(e, "Error loading Sales Persons");
 	});
-}
+};
 
 const debounced_reload_sales_persons = debounce(reload_sales_persons, 1000);
 

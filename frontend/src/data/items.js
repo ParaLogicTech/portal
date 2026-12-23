@@ -1,5 +1,5 @@
-import { computed } from "vue";
-import { createListResource, createResource } from 'frappe-ui'
+import {computed} from "vue";
+import {createListResource, createResource} from "frappe-ui";
 import {handleRequestError} from "@/utils/alerts";
 import {on_doctype_list_update} from "@/socket";
 import {settings} from "@/data/settings";
@@ -10,27 +10,27 @@ import {cart} from "@/data/cart";
 
 // Item Data
 export const item_list = createListResource({
-	doctype: 'Item',
-	cache: 'Items',
-	url: 'portal.sales_portal.api.items.get_item_list',
+	doctype: "Item",
+	cache: "Items",
+	url: "portal.sales_portal.api.items.get_item_list",
 	fields: [
-		'name',
-		'item_name',
-		'image',
-		'thumbnail',
-		'item_group',
-		'brand',
-		'stock_uom',
-		'sales_uom',
-		'disabled',
-		'end_of_life',
-		'is_sales_item',
-		'is_stock_item',
-		'show_in_sales_portal',
-		'featured_in_sales_portal',
-		'sales_portal_is_new',
+		"name",
+		"item_name",
+		"image",
+		"thumbnail",
+		"item_group",
+		"brand",
+		"stock_uom",
+		"sales_uom",
+		"disabled",
+		"end_of_life",
+		"is_sales_item",
+		"is_stock_item",
+		"show_in_sales_portal",
+		"featured_in_sales_portal",
+		"sales_portal_is_new",
 	],
-	orderBy: 'sales_portal_is_new desc, featured_in_sales_portal desc, name asc',
+	orderBy: "sales_portal_is_new desc, featured_in_sales_portal desc, name asc",
 	pageLength: 99999,
 	transform(items) {
 		return items.map((d) => {
@@ -40,20 +40,20 @@ export const item_list = createListResource({
 			d.item_group_heading = computed(() => get_item_group_print_heading(d.item_group));
 
 			d.route = {
-				name: 'Item',
+				name: "Item",
 				params: {
 					item_code: d.name,
 				},
-			}
+			};
 
 			return d;
-		})
+		});
 	},
 });
 
 export const get_item = (item_code) => {
 	return (item_list.dataMap || {})[item_code];
-}
+};
 
 export const active_items = computed(() => {
 	let active_items = (item_list.data || []).filter((item) => {
@@ -63,7 +63,7 @@ export const active_items = computed(() => {
 			&& !item.is_end_of_life
 			&& item.show_in_sales_portal
 			&& (settings.value.is_system_user || !item.hide_from_customer_portal)
-		)
+		);
 	});
 
 	let customer = cart.selected_customer;
@@ -83,19 +83,19 @@ export const active_items = computed(() => {
 
 // Item Group Data
 export const item_group_list = createListResource({
-	doctype: 'Item Group',
-	cache: 'Item Groups',
-	url: 'portal.sales_portal.api.items.get_item_group_list',
+	doctype: "Item Group",
+	cache: "Item Groups",
+	url: "portal.sales_portal.api.items.get_item_group_list",
 	fields: [
-		'name',
-		'parent_item_group',
-		'lft',
-		'rgt',
-		'image',
-		'is_print_heading',
-		'thumbnail',
+		"name",
+		"parent_item_group",
+		"lft",
+		"rgt",
+		"image",
+		"is_print_heading",
+		"thumbnail",
 	],
-	orderBy: 'name',
+	orderBy: "name",
 	pageLength: 99999,
 });
 
@@ -138,11 +138,11 @@ export const in_item_group = (item_group_item, item_group_filter) => {
 	} else {
 		return item_group_item === item_group_filter;
 	}
-}
+};
 
 export const get_item_group = (item_group) => {
 	return (item_group_list.dataMap || {})[item_group];
-}
+};
 
 export const sorted_item_groups = computed(() => {
 	return get_sorted_groups(item_group_list.data || [], "item_group");
@@ -168,9 +168,9 @@ export const active_item_groups = computed(() => {
 		return (
 			d.parent_item_group
 			&& item_groups_with_items.has(d.name)
-		)
-	})
-})
+		);
+	});
+});
 
 const get_item_group_ancestors = (item_group) => {
 	let ig = get_item_group(item_group);
@@ -182,9 +182,9 @@ const get_item_group_ancestors = (item_group) => {
 	}
 
 	return ancestors;
-}
+};
 
-export const get_item_group_descendants = (item_group, include_inactive=false) => {
+export const get_item_group_descendants = (item_group, include_inactive = false) => {
 	let ig = get_item_group(item_group);
 
 	let descendants = [];
@@ -196,30 +196,30 @@ export const get_item_group_descendants = (item_group, include_inactive=false) =
 			return (
 				d.lft > ig.lft
 				&& d.rgt < ig.rgt
-			)
+			);
 		}).map(d => d.name);
 	}
 
 	return descendants;
-}
+};
 
 // Brand Data
 export const brand_list = createListResource({
-	doctype: 'Brand',
-	cache: 'Brands',
-	url: 'portal.sales_portal.api.items.get_brand_list',
+	doctype: "Brand",
+	cache: "Brands",
+	url: "portal.sales_portal.api.items.get_brand_list",
 	fields: [
-		'name',
-		'image',
-		'thumbnail',
+		"name",
+		"image",
+		"thumbnail",
 	],
-	orderBy: 'name',
+	orderBy: "name",
 	pageLength: 99999,
 });
 
 export const get_brand = (brand) => {
 	return (brand_list.dataMap || {})[brand];
-}
+};
 
 export const sorted_brands = computed(() => {
 	return get_sorted_groups(brand_list.data || [], "brand");
@@ -235,7 +235,7 @@ export const active_brands = computed(() => {
 });
 
 export const get_sorted_groups = (list, fieldname) => {
-	if (!['item_group', 'brand'].includes(fieldname)) {
+	if (!["item_group", "brand"].includes(fieldname)) {
 		throw "Invalid Fieldname";
 	}
 
@@ -255,13 +255,13 @@ export const get_sorted_groups = (list, fieldname) => {
 	} else {
 		return list || [];
 	}
-}
+};
 
 // Price Data
 export const standard_prices = createResource({
-	url: 'portal.sales_portal.api.items.get_item_prices',
-	method: 'GET',
-	cache: 'Standard Selling Prices',
+	url: "portal.sales_portal.api.items.get_item_prices",
+	method: "GET",
+	cache: "Standard Selling Prices",
 });
 
 // Specific Customer Data With Prices
@@ -273,10 +273,10 @@ export const get_item_prices_resource = (customer) => {
 
 	if (!customer_item_price_resources[customer]) {
 		let resource = customer_item_price_resources[customer] = createResource({
-			url: 'portal.sales_portal.api.items.get_item_prices',
-			method: 'GET',
+			url: "portal.sales_portal.api.items.get_item_prices",
+			method: "GET",
 			params: {
-				customer: customer
+				customer: customer,
 			},
 		});
 
@@ -285,7 +285,7 @@ export const get_item_prices_resource = (customer) => {
 		});
 	}
 
-	return customer_item_price_resources[customer]
+	return customer_item_price_resources[customer];
 };
 
 export const are_item_prices_hidden = (customer) => {
@@ -309,8 +309,8 @@ export const are_item_prices_hidden = (customer) => {
 
 // Stock Data
 export const item_stock = createResource({
-	url: 'portal.sales_portal.api.items.get_item_stock_data',
-	method: 'GET',
+	url: "portal.sales_portal.api.items.get_item_stock_data",
+	method: "GET",
 });
 
 // Reload Items
@@ -325,13 +325,13 @@ export const reload_items_data = () => {
 	standard_prices.reload().catch(e => {
 		handleRequestError(e, "Error Loading Standard Prices");
 	});
-}
+};
 
 const reload_items = () => {
 	item_list.reload().catch(e => {
 		handleRequestError(e, "Error Loading Items");
 	});
-}
+};
 
 const debounced_reload_items = debounce(reload_items, 1000);
 
@@ -339,7 +339,7 @@ const reload_item_groups = () => {
 	item_group_list.reload().catch(e => {
 		handleRequestError(e, "Error Loading Item Groups");
 	});
-}
+};
 
 const debounced_reload_item_groups = debounce(reload_item_groups, 1000);
 
@@ -347,7 +347,7 @@ const reload_brands = () => {
 	brand_list.reload().catch(e => {
 		handleRequestError(e, "Error Loading Brands");
 	});
-}
+};
 
 const debounced_reload_brands = debounce(reload_brands, 1000);
 

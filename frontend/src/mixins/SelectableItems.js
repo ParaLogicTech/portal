@@ -28,6 +28,6 @@ const SelectableItems = {
 			return this.selectable_items_list.find(d => d.item_code === item_code);
 		},
 	},
-}
+};
 
 export default SelectableItems;

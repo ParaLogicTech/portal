@@ -61,4 +61,7 @@ jobs:
       - name: Run Semgrep rules
         run: |
           pip install semgrep
-          semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
+          # SQL injection is checked by CodeQL (codeql.yml), which follows the data instead of flagging every
+          # formatted query
+          semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness \
+            --exclude-rule frappe-semgrep-rules.rules.security.frappe-sql-format-injection

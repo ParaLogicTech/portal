@@ -12,3 +12,6 @@ dist/
 portal/docs/current
 portal/public/sales-portal
 portal/www/sales-portal.html
+
+# Generated in CI by frappe-codeql's frappe-sql-injection/generate_field_types.py
+/codeql_frappe_field_types.py

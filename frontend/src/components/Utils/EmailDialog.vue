@@ -88,12 +88,11 @@ import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import {createAlert, handleRequestError} from "@/utils/alerts";
 import {settings} from "@/data/settings";
 import {session} from "@/data/session";
-import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
 
 export default {
 	name: "EmailDialog",
 
-	components: {CustomerSelection, Autocomplete, FormControl, QuillEditor},
+	components: {Autocomplete, FormControl, QuillEditor},
 
 	props: {
 		modelValue: Boolean,
@@ -146,7 +145,9 @@ export default {
 					this.email_subject = this.email_template_resource.data.subject || "";
 					this.$refs.editor.pasteHTML(this.email_template_resource.data.message || "", "api");
 				}
-			} catch (e) { }
+			} catch (e) {
+				// keep the email empty if the template fails to load
+			}
 		},
 
 		async send_email() {

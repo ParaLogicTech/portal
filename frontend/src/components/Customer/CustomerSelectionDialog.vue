@@ -43,16 +43,14 @@
 <script>
 import CustomerList from "@/components/Customer/CustomerList.vue";
 import {active_customers, customer_list} from "@/data/customers";
-import SearchFilter from "@/components/Utils/SearchFilter.vue";
 import FuzzySearch from "@/mixins/FuzzySearch";
 import {cart} from "@/data/cart";
-import {Button, TextInput} from "frappe-ui";
-import {CircleX} from "lucide-vue-next";
+import {TextInput} from "frappe-ui";
 
 export default {
 	name: "CustomerSelectionDialog",
 
-	components: {TextInput, CircleX, SearchFilter, CustomerList, Button},
+	components: {TextInput, CustomerList},
 
 	mixins: [FuzzySearch],
 

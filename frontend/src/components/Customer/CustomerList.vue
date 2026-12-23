@@ -11,6 +11,7 @@
 		<ListRows v-if="rows?.length">
 			<ListRow
 				v-for="row in rows"
+				:key="row.name"
 				:class="{'highlighted-customer': row.name === highlighted_customer}"
 				:row="row"
 				v-slot="{column, item, align}"

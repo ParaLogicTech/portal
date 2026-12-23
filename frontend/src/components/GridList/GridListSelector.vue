@@ -18,12 +18,12 @@
 </template>
 
 <script>
-import {LayoutGrid, LayoutList, PackageSearch} from "lucide-vue-next";
+import {LayoutGrid, LayoutList} from "lucide-vue-next";
 
 export default {
 	name: "GridListSelector",
 
-	components: {PackageSearch, LayoutList, LayoutGrid},
+	components: {LayoutList, LayoutGrid},
 
 	props: {
 		modelValue: {

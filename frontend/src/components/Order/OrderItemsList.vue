@@ -27,7 +27,6 @@
 
 <script>
 import {ListView} from "frappe-ui";
-import QtyField from "@/components/Fields/QtyField.vue";
 import OrderRowItem from "@/components/Order/OrderRowItem.vue";
 import SelectableItems from "@/mixins/SelectableItems";
 import {settings} from "@/data/settings";
@@ -37,7 +36,7 @@ import {cart} from "@/data/cart";
 export default {
 	name: "OrderItemsList",
 
-	components: {OrderRowItem, QtyField, ListView},
+	components: {OrderRowItem, ListView},
 
 	mixins: [SelectableItems],
 

@@ -1,7 +1,8 @@
 <template>
 	<span>
 		<span
-			v-for="p in parts"
+			v-for="(p, i) in parts"
+			:key="i"
 			:class="p.is_match ? 'bg-yellow-100 rounded-sm' : ''"
 		>
 			{{ p.text }}

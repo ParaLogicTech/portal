@@ -23,7 +23,8 @@
 				{{ row.item_name }}
 			</div>
 			<div
-				v-for="description in row.print_pricing_rule_descriptions || []"
+				v-for="(description, i) in row.print_pricing_rule_descriptions || []"
+				:key="i"
 				class="text-green-800 text-2xs @4xl:text-sm !font-normal"
 			>
 				{{ description }}

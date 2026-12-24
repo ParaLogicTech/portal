@@ -92,3 +92,16 @@ def set_customer_price_list(rate):
 
 def get_user_contact(user):
 	return frappe.db.get_value("Contact", {"user": user})
+
+
+def make_address(customer):
+	return frappe.get_doc({
+		"doctype": "Address",
+		"address_title": customer,
+		"address_type": "Office",
+		"address_line1": "Station Road",
+		"city": "_Test City",
+		"state": "Test State",
+		"country": "India",
+		"links": [{"link_doctype": "Customer", "link_name": customer}],
+	}).insert().name

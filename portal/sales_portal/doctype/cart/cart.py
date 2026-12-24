@@ -23,6 +23,7 @@ class Cart(SellingController):
 
 	def validate(self):
 		self.clear_outdated_rates()
+		self.clear_unpermitted_address_and_contact()
 		super().validate()
 		self.set_is_customer_cart()
 		self.set_sales_person_from_user()
@@ -78,6 +79,22 @@ class Cart(SellingController):
 		row.discount_percentage = None
 		row.discount_amount = None
 		row.margin_rate_or_amount = None
+
+	def clear_unpermitted_address_and_contact(self):
+		if is_system_user():
+			return
+
+		# Empty fields get the customer's defaults in set_missing_values
+		for doctype, fieldname in (
+			("Address", "customer_address"),
+			("Address", "shipping_address_name"),
+			("Contact", "contact_person"),
+		):
+			if self.get(fieldname) and not frappe.has_permission(doctype, doc=self.get(fieldname)):
+				self.set(fieldname, None)
+
+		# Customers don't choose the company's address
+		self.company_address = None
 
 	def validate_order_confirmed(self):
 		if self.order_confirmed and not self.get("items"):

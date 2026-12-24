@@ -144,21 +144,31 @@ def render_sales_order_email_template(doc):
 
 
 @frappe.whitelist(allow_website=True)
-def send_sales_order_email(name, recipient=None, cc=None, subject=None, message=None):
+def send_sales_order_email(
+	name: str,
+	recipient: str | None = None,
+	cc: str | None = None,
+	subject: str | None = None,
+	message: str | None = None,
+):
 	from frappe.core.doctype.communication.email import _make
 
 	recipient = cstr(recipient).strip()
+	cc = cstr(cc).strip()
+	is_customer = not is_system_user()
 
 	doc = frappe.get_doc("Sales Order", name)
 	doc.check_permission("read")
 
 	# Validate recipients / Do not let customer set email manually
-	if not is_system_user():
+	if is_customer:
 		allowed_recipients = [doc.contact_email, doc.get("contact_email_cc"), frappe.session.user]
 		allowed_recipients = [e for e in allowed_recipients if e]
 
 		if not recipient or recipient not in allowed_recipients:
 			recipient = doc.contact_email or frappe.session.user
+		if cc not in allowed_recipients:
+			cc = None
 
 	recipient = cstr(recipient).strip()
 	if not recipient:
@@ -166,22 +176,19 @@ def send_sales_order_email(name, recipient=None, cc=None, subject=None, message=
 
 	recipient = validate_email_address(recipient, throw=True)
 
-	cc = cstr(cc).strip()
 	if cc == recipient:
 		cc = None
 
 	if cc:
 		cc = validate_email_address(cc, throw=True)
 
-	# Set missing message and subject
-	stripped_message = strip_html(message)
-	if not subject and not stripped_message:
+	# Set missing message and subject. Customers always get the template's, if there is one
+	message = cstr(message)
+	if is_customer or (not subject and not strip_html(message)):
 		template = render_sales_order_email_template(doc)
 		if template:
-			if not subject:
-				subject = template.get("subject")
-			if not stripped_message:
-				message = template.get("message")
+			subject = template.get("subject")
+			message = cstr(template.get("message"))
 
 	if not subject or not strip_html(message):
 		frappe.throw(_("Subject and Message cannot be empty"))

@@ -56,4 +56,4 @@ def notify_portal_users(doc):
 	message = {"modified": doc.modified, "doctype": doc.doctype, "name": doc.name}
 	users = frappe.get_all("Customer Portal User", {"parenttype": "Customer", "parent": doc.customer}, pluck="user")
 	for user in users:
-		frappe.publish_realtime("doc_update", message, user=user, after_commit=True)
+		frappe.publish_realtime("portal_doc_update", message, user=user, after_commit=True)

@@ -16,6 +16,12 @@ from portal.utils import get_sales_portal_company
 
 mandatory_item_fields = ["name", "stock_uom", "sales_uom"]
 
+stock_qty_fields = {
+	"Stock Qty": "actual_qty",
+	"Available Qty": "available_qty",
+	"Projected Qty": "projected_qty",
+}
+
 
 @frappe.whitelist(allow_website=True)
 def get_item_list(
@@ -203,6 +209,7 @@ def get_item_prices(customer: str | None = None):
 
 @frappe.whitelist(allow_website=True)
 def get_item_stock_data():
+	from erpnext.stock.doctype.bin.bin import bin_qty_fields
 	from erpnext.stock.doctype.item.item import convert_item_uom_for
 
 	from portal.permissions import permission_query_conditions_item
@@ -214,15 +221,16 @@ def get_item_stock_data():
 		return {}
 
 	show_qty = settings.show_stock_availability == "Show Availability with Qty"
-	qty_field = "projected_qty" if settings.stock_availability_based_on == "Projected Qty" else "actual_qty"
+	qty_field = stock_qty_fields.get(settings.stock_availability_based_on, "actual_qty")
 
 	item_permission_cond = cstr(permission_query_conditions_item()).replace("`tabItem`", "`item`")
 	item_permission_cond = f" and {item_permission_cond}" if item_permission_cond else ""
 
+	qty_columns = ", ".join(f"sum(bin.{f}) as {f}" for f in bin_qty_fields)
+
 	bin_data = frappe.db.sql(f"""
 		select bin.item_code,
-			sum(bin.actual_qty) as actual_qty,
-			sum(bin.projected_qty) as projected_qty,
+			{qty_columns},
 			item.stock_uom,
 			item.sales_uom
 		from `tabBin` bin
@@ -232,13 +240,29 @@ def get_item_stock_data():
 		having sum(bin.actual_qty) != 0 or sum(bin.projected_qty) != 0
 	""", as_dict=1)
 
+	if qty_field == "available_qty":
+		set_available_qty(bin_data)
+
 	out = {}
 	for d in bin_data:
 		uom = d.sales_uom or d.stock_uom
-		available_qty = convert_item_uom_for(d[qty_field], d.item_code, d.stock_uom, uom)
+		qty = convert_item_uom_for(d[qty_field], d.item_code, d.stock_uom, uom)
 
-		out[d.item_code] = {"is_available": flt(available_qty, 2) > 0}
+		out[d.item_code] = {"is_available": flt(qty, 2) > 0}
 		if show_qty:
-			out[d.item_code].update({"available_qty": available_qty, "uom": uom})
+			out[d.item_code].update({"available_qty": qty, "uom": uom})
 
 	return out
+
+
+def set_available_qty(bin_data):
+	"""Stock that isn't reserved for or packed for anyone, summed over the item's warehouses"""
+	from erpnext.stock.stock_availability import get_reservations_covered_by_production, set_availability
+
+	covered_qty_map = {}
+	for (item_code, _warehouse), qty_by_order in get_reservations_covered_by_production().items():
+		covered_qty_map[item_code] = covered_qty_map.get(item_code, 0) + sum(qty_by_order.values())
+
+	for d in bin_data:
+		d.reserved_qty_covered_by_production = covered_qty_map.get(d.item_code, 0)
+		set_availability(d)

@@ -2,13 +2,14 @@ import {test, expect} from "../support";
 
 // Buying 2 Garden Hoses gives a free Hose Nozzle. Both cost $100.
 test.beforeEach(async ({page, portal, customer}) => {
-	await portal.item("Garden Hose").click();
+	await portal.add_item("Garden Hose");
 	await portal.qty.fill("2");
 	await expect(free_row(page)).toBeVisible();
 });
 
 test("the item card and the cart change only the bought row of an item that's also free", async ({page, portal}) => {
 	await page.getByRole("button", {name: "List View"}).click();
+	await portal.search_items("Hose Nozzle");
 	const card = page.locator(".item-card", {has: portal.item("Hose Nozzle")});
 	const card_qty = card.getByRole("spinbutton", {name: "Quantity"});
 	await expect(card_qty).toHaveValue("0");
@@ -39,7 +40,7 @@ test("the item card and the cart change only the bought row of an item that's al
 });
 
 test("an item that's bought and free is ordered and reordered as both", async ({page, portal}) => {
-	await portal.item("Hose Nozzle").click();
+	await portal.add_item("Hose Nozzle");
 	await expect(portal.qty).toHaveCount(2);
 	await portal.qty.nth(1).fill("3");
 	await expect(page.getByText("$300.00", {exact: true})).toBeVisible();

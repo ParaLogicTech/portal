@@ -170,6 +170,13 @@ export default {
 			return uoms;
 		},
 	},
+
+	beforeUnmount() {
+		// e.g. the cart sidebar closes right after a change
+		if (this.change_timeout) {
+			this.trigger_qty_change();
+		}
+	},
 };
 </script>
 

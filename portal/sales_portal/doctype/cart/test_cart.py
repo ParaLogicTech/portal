@@ -1,7 +1,7 @@
 # Copyright (c) 2024, ParaLogic and Contributors
 # See license.txt
 
-import unittest
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, nowdate
@@ -21,6 +21,7 @@ from portal.tests.utils import (
 	ITEM_IN_SUBGROUP,
 	OTHER_CUSTOMER,
 	OTHER_CUSTOMER_USER,
+	PRICE_LIST,
 	SALES_USER,
 	PortalTestCase,
 	set_customer_price_list,
@@ -50,11 +51,12 @@ class TestCart(PortalTestCase):
 
 		self.assertRaisesRegex(frappe.ValidationError, "not allowed for Item", add_to_cart, uom="Nos")
 
-	# Customers can't write rates, so saving the cart puts back the old UOM's rate. Remove the mark once that's fixed
-	@unittest.expectedFailure
 	def test_customer_changes_uom(self):
-		add_to_cart()
-		self.assertEqual(add_to_cart(uom="_Test UOM 1")["items"][0].rate, 1000)
+		cart = add_to_cart()
+		self.assertEqual(add_to_cart(uom="_Test UOM 1").grand_total, 1000)
+
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+		self.assertEqual(frappe.db.get_value("Sales Order", out["sales_order"], "grand_total"), 1000)
 
 	def test_zero_qty_removes_item(self):
 		add_to_cart(ITEM)
@@ -79,12 +81,30 @@ class TestCart(PortalTestCase):
 		row = change_rate(80)
 		self.assertEqual((row.rate, row.discount_percentage), (80, 20))
 
-	# A new cart gets the site's default price list, though the item list shows prices from the customer's.
-	# Remove the mark once that's fixed
-	@unittest.expectedFailure
 	def test_customer_price_list(self):
 		set_customer_price_list(rate=80)
 		self.assertEqual(add_to_cart()["items"][0].rate, 80)
+
+	def test_customer_currency(self):
+		frappe.db.set_value("Customer", CUSTOMER, "default_currency", "INR")
+		with patch("erpnext.controllers.transaction_controller.get_exchange_rate", return_value=0.02):
+			cart = add_to_cart()
+
+		self.assertEqual((cart.currency, cart.conversion_rate), ("INR", 0.02))
+		self.assertEqual((cart.grand_total, cart.base_grand_total), (5000, 100))
+
+	def test_change_customer(self):
+		set_customer_price_list(rate=80)
+		cart = add_to_cart()
+
+		frappe.set_user("Administrator")
+		other_customer = frappe.get_doc("Customer", OTHER_CUSTOMER)
+		other_customer.append("portal_users", {"user": CUSTOMER_USER})
+		other_customer.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		cart = change_cart_customer(OTHER_CUSTOMER, cart.name)["doc"]
+		self.assertEqual((cart.selling_price_list, cart["items"][0].rate), (PRICE_LIST, 100))
 
 	def test_cart_of_another_customer(self):
 		cart = add_to_cart()

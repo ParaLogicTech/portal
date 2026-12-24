@@ -1,16 +1,23 @@
+import re
+
 import frappe
 from frappe import _
 from frappe.client import get_list
-from frappe.utils import cint, cstr, strip_html, validate_email_address
+from frappe.utils import cint, cstr, get_filter, strip_html, validate_email_address
 
 from portal.permissions import (
 	are_item_prices_hidden,
 	are_prices_hidden_from_user,
+	check_customer_permission,
+	check_order_permission,
 	check_price_conditions,
 	get_own_fields,
+	get_user_customers,
+	is_own_field,
 	is_system_user,
 	remove_prices_from_dict,
 	remove_prices_from_transaction,
+	throw_doctype_permission_error,
 )
 from portal.sales_portal.api.customers import postprocess_address, postprocess_contact
 from portal.utils import (
@@ -48,16 +55,19 @@ def get_sales_order_list(
 	if "customer" not in fields:
 		fields.append("customer")
 
-	out = get_list(
-		doctype=doctype,
-		fields=fields,
-		filters=filters,
-		order_by=order_by,
-		limit_start=start,
-		limit_page_length=limit,
-		group_by=group_by,
-		parent=parent,
-	)
+	if is_system_user():
+		out = get_list(
+			doctype=doctype,
+			fields=fields,
+			filters=filters,
+			order_by=order_by,
+			limit_start=start,
+			limit_page_length=limit,
+			group_by=group_by,
+			parent=parent,
+		)
+	else:
+		out = get_customer_order_list(fields, filters, order_by, group_by, start, limit)
 
 	# Hide Prices if necessary
 	customers = set([d.customer for d in out if d.get("customer")])
@@ -106,10 +116,59 @@ def get_sales_order_list(
 	return out
 
 
+def get_customer_order_list(fields, filters, order_by, group_by, start, limit):
+	"""Lists the orders of the user's customers. Frappe checks nothing here, since customers have no permission on
+	Sales Order, so only the fields of orders and their child tables can be used."""
+	check_customer_permission()
+
+	return frappe.get_list(
+		"Sales Order",
+		fields=fields,
+		filters=[*get_order_filters(filters), ["Sales Order", "customer", "in", get_user_customers()]],
+		order_by=get_order_sorting(order_by),
+		group_by=get_order_sorting(group_by),
+		limit_start=start,
+		limit_page_length=cint(limit) or 20,
+		ignore_permissions=True,
+	)
+
+
+def get_order_filters(filters):
+	if isinstance(filters, dict):
+		filters = [{fieldname: value} for fieldname, value in filters.items()]
+
+	allowed_doctypes = ["Sales Order"] + [df.options for df in frappe.get_meta("Sales Order").get_table_fields()]
+
+	out = []
+	for f in filters or []:
+		f = get_filter("Sales Order", f)
+		if f.doctype not in allowed_doctypes or not is_own_field(f.doctype, f.fieldname):
+			throw_doctype_permission_error(f.doctype)
+
+		out.append([f.doctype, f.fieldname, f.operator, f.value])
+
+	return out
+
+
+def get_order_sorting(sorting):
+	if not sorting:
+		return None
+
+	out = []
+	for column in sorting.split(","):
+		match = re.fullmatch(r"(?:`tabSales Order`\.)?`?(\w+)`?(?:\s+(asc|desc))?", column.strip(), re.IGNORECASE)
+		if not match or not is_own_field("Sales Order", match[1]):
+			throw_doctype_permission_error("Sales Order")
+
+		out.append(f"`tabSales Order`.`{match[1]}` {match[2] or ''}".strip())
+
+	return ", ".join(out)
+
+
 @frappe.whitelist(allow_website=True)
-def get_sales_order(name):
+def get_sales_order(name: str):
 	doc = frappe.get_doc("Sales Order", name)
-	doc.check_permission("read")
+	check_order_permission(doc)
 	return get_output(doc)
 
 
@@ -142,7 +201,7 @@ def get_output(doc):
 @frappe.whitelist(allow_website=True)
 def get_sales_order_email_template(name: str):
 	doc = frappe.get_doc("Sales Order", name)
-	doc.check_permission("read")
+	check_order_permission(doc)
 	return render_sales_order_email_template(doc)
 
 
@@ -177,7 +236,7 @@ def send_sales_order_email(
 	is_customer = not is_system_user()
 
 	doc = frappe.get_doc("Sales Order", name)
-	doc.check_permission("read")
+	check_order_permission(doc)
 
 	# Validate recipients / Do not let customer set email manually
 	if is_customer:

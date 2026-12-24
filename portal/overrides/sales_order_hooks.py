@@ -1,10 +1,15 @@
 import frappe
 
 from portal.permissions import hide_prices_before_print
+from portal.utils import notify_portal_users
 
 
 def sales_order_on_submit(doc, method):
 	update_cart_status(doc)
+
+
+def sales_order_on_change(doc, method):
+	notify_portal_users(doc)
 
 
 def sales_order_before_print(doc, method, print_settings=None):

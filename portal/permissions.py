@@ -201,6 +201,23 @@ def has_permission_order(doc, user):
 		return False
 
 
+def has_website_permission_order(doc, ptype="read", user=None, verbose=False):
+	# Lets customers print their orders
+	return ptype in ("read", "print") and not is_system_user(user) and has_customer_permission(doc.customer, user)
+
+
+def check_order_permission(doc):
+	# The Customer role has no permissions on orders, so that customers only reach them through the portal
+	if is_system_user():
+		doc.check_permission("read")
+	elif not has_customer_permission(doc.customer):
+		throw_doctype_permission_error(doc.doctype)
+
+
+def has_customer_permission(customer, user=None):
+	return bool(customer) and check_customer_permission(customer, user=user, throw=False)
+
+
 def permission_query_conditions_order(doctype, user):
 	if is_system_user(user):
 		return
@@ -338,8 +355,16 @@ def is_price_field(df):
 
 def get_own_fields(doctype, fields):
 	# remove_prices_from_dict finds prices by their fieldnames, so aliases and child table fields are left out
-	valid_columns = frappe.get_meta(doctype).get_valid_columns()
-	return [f for f in fields if f in valid_columns]
+	return [f for f in fields if is_own_field(doctype, f)]
+
+
+def is_own_field(doctype, fieldname):
+	meta = frappe.get_meta(doctype)
+	if fieldname not in meta.get_valid_columns():
+		return False
+
+	df = meta.get_field(fieldname)
+	return not df or not df.permlevel
 
 
 def check_price_conditions(doctype, filters=None, order_by=None, group_by=None):

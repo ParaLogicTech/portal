@@ -3,7 +3,12 @@ from erpnext.stock.get_item_details import get_conversion_factor
 from frappe import _
 from frappe.utils import cast, cint, flt, getdate
 
-from portal.permissions import are_item_prices_hidden, is_system_user, remove_prices_from_transaction
+from portal.permissions import (
+	are_item_prices_hidden,
+	check_order_permission,
+	is_system_user,
+	remove_prices_from_transaction,
+)
 from portal.sales_portal.doctype.cart.cart import make_sales_order, validate_item_uom
 from portal.utils import (
 	get_sales_portal_company,
@@ -261,12 +266,12 @@ def _clear_cart(cart_doc):
 
 
 @frappe.whitelist(allow_website=True)
-def reorder_items(sales_order, customer=None, cart_id=None):
+def reorder_items(sales_order: str, customer: str | None = None, cart_id: str | None = None):
 	cart_doc = get_cart_doc(customer, cart_id)
 	cart_doc.validate_can_modify()
 
 	sales_order_doc = frappe.get_doc("Sales Order", sales_order)
-	sales_order_doc.check_permission("read")
+	check_order_permission(sales_order_doc)
 
 	no_of_items_added = 0
 	for d in sales_order_doc.get("items"):

@@ -115,11 +115,12 @@ class Cart(SellingController):
 	def validate_item_row(self, row):
 		# do not validate if row is unchanged and draft
 		if not row.is_new() and self.docstatus == 0:
-			previous_qty, previous_rate, previous_uom = row.db_get(["qty", "uom", "rate"])
+			previous_item_code, previous_qty, previous_uom, previous_rate = row.db_get(["item_code", "qty", "uom", "rate"])
 			if (
-				flt(previous_qty, row.precision("qty")) == flt(row.qty, row.precision("qty"))
-				and flt(previous_rate, row.precision("rate")) != flt(row.rate, row.precision("rate"))
-				and previous_uom != row.uom
+				previous_item_code == row.item_code
+				and flt(previous_qty, row.precision("qty")) == flt(row.qty, row.precision("qty"))
+				and previous_uom == row.uom
+				and flt(previous_rate, row.precision("rate")) == flt(row.rate, row.precision("rate"))
 			):
 				return
 

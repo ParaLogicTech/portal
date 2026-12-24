@@ -61,6 +61,37 @@ class TestCart(PortalTestCase):
 		out = place_order(customer=CUSTOMER, cart_id=cart.name)
 		self.assertEqual(frappe.db.get_value("Sales Order", out["sales_order"], "grand_total"), 1000)
 
+	def test_disabled_item(self):
+		cart = add_to_cart()
+		add_to_cart(ITEM_IN_SUBGROUP)
+		self.disable_item(ITEM)
+
+		# The rest of the cart can still be changed
+		self.assertEqual(add_to_cart(ITEM_IN_SUBGROUP, qty=2).grand_total, 300)
+
+		for change in (
+			lambda: add_to_cart(qty=2),
+			lambda: add_to_cart(uom="_Test UOM 1"),
+			lambda: place_order(customer=CUSTOMER, cart_id=cart.name),
+		):
+			self.assertRaisesRegex(frappe.ValidationError, "is disabled", change)
+
+		self.assertEqual(add_to_cart(qty=0).grand_total, 200)
+
+	def test_disabled_item_without_price(self):
+		frappe.db.delete("Item Price", {"item_code": ITEM})
+		self.assertEqual(add_to_cart()["items"][0].rate, 0)
+		add_to_cart(ITEM_IN_SUBGROUP)
+		self.disable_item(ITEM)
+
+		self.assertEqual(add_to_cart(ITEM_IN_SUBGROUP, qty=2).grand_total, 200)
+
+	def test_rate_of_disabled_item(self):
+		frappe.set_user(SALES_USER)
+		add_to_cart()
+		self.disable_item(ITEM)
+		self.assertRaisesRegex(frappe.ValidationError, "is disabled", change_rate, 80)
+
 	def test_zero_qty_removes_item(self):
 		add_to_cart(ITEM)
 		add_to_cart(ITEM_IN_SUBGROUP)
@@ -230,6 +261,11 @@ class TestCart(PortalTestCase):
 
 		frappe.set_user(OTHER_CUSTOMER_USER)
 		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
+
+	def disable_item(self, item_code):
+		frappe.db.set_value("Item", item_code, "disabled", 1)
+		frappe.clear_document_cache("Item", item_code)
+		self.addCleanup(frappe.clear_document_cache, "Item", item_code)
 
 
 def add_to_cart(item_code=ITEM, qty=1, uom=None):

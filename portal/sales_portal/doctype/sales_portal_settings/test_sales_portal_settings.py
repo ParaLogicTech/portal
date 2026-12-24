@@ -14,6 +14,7 @@ from portal.tests.utils import (
 	PRICE_LIST,
 	SALES_USER,
 	PortalTestCase,
+	set_customer_price_list,
 )
 
 
@@ -51,6 +52,12 @@ class TestSalesPortalSettings(PortalTestCase):
 
 		set_show_item_prices("Hide Item Prices")
 		self.assertEqual(get_item_prices(CUSTOMER).item_prices_map, {})
+
+	def test_customer_price_list(self):
+		set_customer_price_list(rate=80)
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(get_item_prices(CUSTOMER).item_prices_map[ITEM]["price_list_rate"], 80)
 
 
 def set_show_item_prices(value):

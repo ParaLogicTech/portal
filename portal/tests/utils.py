@@ -1,13 +1,14 @@
 import frappe
+from erpnext.accounts.doctype.pricing_rule.test_pricing_rule import make_item_price
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.tests.utils import get_user_with_roles
 from frappe.tests.utils import FrappeTestCase
 
-# Its currency is the test site's default, which new carts get
+# New carts get the site's default currency and price list, so the tests use those
 COMPANY = "_Test Company 1"
 CURRENCY = "USD"
 WAREHOUSE = "_Test Warehouse 2 - _TC1"
-PRICE_LIST = "_Test Price List Rest of the World"
+PRICE_LIST = "Standard Selling"
 
 CUSTOMER = "_Test Portal Customer"
 OTHER_CUSTOMER = "_Test Portal Customer 2"
@@ -60,7 +61,6 @@ def make_portal_customer(customer_name, user):
 		"customer_type": "Individual",
 		"customer_group": "_Test Customer Group",
 		"territory": "_Test Territory",
-		"default_price_list": PRICE_LIST,
 		"portal_users": [{"user": user, "user_contact": get_user_contact(user)}],
 	}).insert()
 
@@ -75,13 +75,18 @@ def make_portal_item(item_code, **values):
 		"show_in_sales_portal": 1,
 		**values,
 	})
+	make_item_price(item_code, PRICE_LIST, 100)
 
-	frappe.get_doc({
-		"doctype": "Item Price",
-		"item_code": item_code,
-		"price_list": PRICE_LIST,
-		"price_list_rate": 100,
-	}).insert()
+
+def set_customer_price_list(rate):
+	"""Gives CUSTOMER a price list of its own, in which ITEM costs `rate`"""
+	price_list = "_Test Price List Rest of the World"
+	frappe.db.set_value("Customer", CUSTOMER, "default_price_list", price_list)
+
+	user = frappe.session.user
+	frappe.set_user("Administrator")
+	make_item_price(ITEM, price_list, rate)
+	frappe.set_user(user)
 
 
 def get_user_contact(user):

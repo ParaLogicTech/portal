@@ -35,6 +35,7 @@ export class SalesPortal {
 	async select_customer(customer, current = null) {
 		await this.page.getByRole("button", {name: current?.customer_name || "Select Customer"}).click();
 		await this.page.getByRole("dialog").getByText(customer.customer_name).click();
+		await expect(this.page.getByRole("dialog")).toBeHidden();
 		await expect(this.page.getByRole("button", {name: customer.customer_name})).toBeVisible();
 	}
 

@@ -148,6 +148,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
+    # As in the frappe fork's CI, only version-15's runs (pushes, the weekly run) collect coverage
+    env:
+      WITH_COVERAGE: ${{ github.ref == 'refs/heads/version-15' && github.event_name != 'pull_request' }}
+
     services:
       mariadb:
         image: mariadb:10.6.24
@@ -176,7 +180,17 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app portal
+          bench --site test_site run-tests --app portal ${{ env.WITH_COVERAGE == 'true' && '--coverage' || '' }}
+
+      # Bench runs commands from sites/, so that's where coverage.xml is written.
+      # Not failing the job on upload errors: a Codecov outage shouldn't turn the tests red.
+      - name: Upload Coverage
+        if: ${{ env.WITH_COVERAGE == 'true' }}
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: /home/runner/frappe-bench/sites/coverage.xml
+          fail_ci_if_error: false
 
       - name: Show bench output
         if: ${{ always() }}

@@ -1,9 +1,57 @@
 # Copyright (c) 2024, ParaLogic and Contributors
 # See license.txt
 
-# import frappe
-from frappe.tests.utils import FrappeTestCase
+import frappe
+
+from portal.permissions import are_item_prices_hidden
+from portal.sales_portal.api.items import get_item_prices
+from portal.tests.utils import (
+	CUSTOMER,
+	CUSTOMER_USER,
+	ITEM,
+	ITEM_HIDDEN_FROM_CUSTOMERS,
+	OTHER_CUSTOMER,
+	PRICE_LIST,
+	SALES_USER,
+	PortalTestCase,
+)
 
 
-class TestSalesPortalSettings(FrappeTestCase):
-	pass
+class TestSalesPortalSettings(PortalTestCase):
+	def test_show_item_prices(self):
+		frappe.set_user(SALES_USER)
+
+		set_show_item_prices("Hide Item Prices")
+		self.assertTrue(are_item_prices_hidden(CUSTOMER))
+
+		set_show_item_prices("Show Prices only for Customers")
+		self.assertTrue(are_item_prices_hidden())
+		self.assertFalse(are_item_prices_hidden(CUSTOMER))
+
+		set_show_item_prices("Show Prices to Everyone")
+		self.assertFalse(are_item_prices_hidden())
+
+	def test_prices_hidden_from_one_customer(self):
+		set_show_item_prices("Show Prices to Everyone")
+		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertTrue(are_item_prices_hidden(CUSTOMER))
+
+		frappe.set_user(SALES_USER)
+		self.assertFalse(are_item_prices_hidden(CUSTOMER))
+
+	def test_get_item_prices(self):
+		frappe.set_user(CUSTOMER_USER)
+		out = get_item_prices(CUSTOMER)
+		self.assertEqual(out.price_list, PRICE_LIST)
+		self.assertEqual(out.item_prices_map[ITEM]["price_list_rate"], 100)
+		self.assertNotIn(ITEM_HIDDEN_FROM_CUSTOMERS, out.item_prices_map)
+		self.assertRaises(frappe.PermissionError, get_item_prices, OTHER_CUSTOMER)
+
+		set_show_item_prices("Hide Item Prices")
+		self.assertEqual(get_item_prices(CUSTOMER).item_prices_map, {})
+
+
+def set_show_item_prices(value):
+	frappe.db.set_single_value("Sales Portal Settings", "show_item_prices", value)

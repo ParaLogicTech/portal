@@ -97,6 +97,8 @@ scheduler_events = {
 
 after_migrate = "portal.install.setup_customer_role_profile"
 
+before_tests = "erpnext.setup.utils.before_tests"
+
 fixtures = [
 	{
 		"doctype": "Custom Field",

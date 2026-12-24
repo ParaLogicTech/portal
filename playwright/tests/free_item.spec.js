@@ -1,13 +1,13 @@
 import {test, expect} from "../support";
 
-// Buying 2 Garden Hoses gives a free Hose Nozzle. Both cost $100.
+// A Pricing Rule gives a free Hose Nozzle with 2 Garden Hoses. Both cost $100.
 test.beforeEach(async ({page, portal, customer}) => {
 	await portal.add_item("Garden Hose");
 	await portal.qty.fill("2");
 	await expect(free_row(page)).toBeVisible();
 });
 
-test("the item card and the cart change only the bought row of an item that's also free", async ({page, portal}) => {
+test("the item card and the cart change only the paid row of an item that's also free", async ({page, portal}) => {
 	await page.getByRole("button", {name: "List View"}).click();
 	await portal.search_items("Hose Nozzle");
 	const card = page.locator(".item-card", {has: portal.item("Hose Nozzle")});
@@ -25,21 +25,21 @@ test("the item card and the cart change only the bought row of an item that's al
 	await expect(page.getByText("1 _Test UOM", {exact: true})).toBeVisible();
 	await expect(portal.total("Grand Total")).toContainText("$500.00");
 
-	const bought_qty = portal.qty.nth(1);
-	await expect(bought_qty).toHaveValue("3");
-	await bought_qty.fill("5");
+	const paid_qty = portal.qty.nth(1);
+	await expect(paid_qty).toHaveValue("3");
+	await paid_qty.fill("5");
 	await expect(portal.total("Grand Total")).toContainText("$700.00");
 	await expect(free_row(page)).toBeVisible();
 
-	await bought_qty.fill("0");
-	await bought_qty.press("Tab");
+	await paid_qty.fill("0");
+	await paid_qty.press("Tab");
 	await expect(portal.total("Grand Total")).toContainText("$200.00");
 	await expect(portal.qty).toHaveCount(1);
 	await expect(portal.qty).toHaveValue("2");
 	await expect(free_row(page)).toBeVisible();
 });
 
-test("an item that's bought and free is ordered and reordered as both", async ({page, portal}) => {
+test("an item with a paid and a free row is ordered and reordered as both", async ({page, portal}) => {
 	await portal.add_item("Hose Nozzle");
 	await expect(portal.qty).toHaveCount(2);
 	await portal.qty.nth(1).fill("3");
@@ -62,7 +62,7 @@ test("an item that's bought and free is ordered and reordered as both", async ({
 	await expect(portal.total("Grand Total")).toContainText("$500.00");
 });
 
-test("reordering an order's free item doesn't add it as a bought one", async ({page, portal}) => {
+test("reordering an order's free item doesn't add it as a paid row", async ({page, portal}) => {
 	await portal.open_cart();
 	await portal.place_order();
 	await expect(portal.total("Grand Total")).toContainText("$200.00");

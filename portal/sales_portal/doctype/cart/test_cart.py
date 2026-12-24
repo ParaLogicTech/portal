@@ -133,12 +133,14 @@ class TestCart(PortalTestCase):
 
 		frappe.set_user("Administrator")
 		other_customer = frappe.get_doc("Customer", OTHER_CUSTOMER)
-		other_customer.append("portal_users", {"user": CUSTOMER_USER})
+		contact = frappe.get_doc({"doctype": "Contact", "first_name": "_Test Portal Contact"}).insert().name
+		other_customer.append("portal_users", {"user": CUSTOMER_USER, "user_contact": contact})
 		other_customer.save()
 
 		frappe.set_user(CUSTOMER_USER)
 		cart = change_cart_customer(OTHER_CUSTOMER, cart.name)["doc"]
 		self.assertEqual((cart.selling_price_list, cart["items"][0].rate), (PRICE_LIST, 100))
+		self.assertEqual(cart.contact_person, contact)
 
 	def test_cart_of_another_customer(self):
 		cart = add_to_cart()
@@ -210,10 +212,38 @@ class TestCart(PortalTestCase):
 		self.assertNotIn(OTHER_CUSTOMER, cart.shipping_address)
 
 	def test_primary_contact_without_link(self):
-		contact = get_user_contact(OTHER_CUSTOMER_USER)
-		frappe.db.set_value("Customer", CUSTOMER, "customer_primary_contact", contact)
-		frappe.clear_document_cache("Customer", CUSTOMER)
+		contact = self.set_primary_contact(OTHER_CUSTOMER_USER)
+		self.set_user_contact(None)
 		self.assertEqual(add_to_cart().contact_person, contact)
+
+	def test_contact_of_portal_user(self):
+		primary_contact = self.set_primary_contact(OTHER_CUSTOMER_USER)
+		contact = get_user_contact(CUSTOMER_USER)
+		email = frappe.db.get_value("Contact", contact, "email_id")
+		self.assertTrue(email)
+
+		self.assertEqual(get_cart(customer=CUSTOMER)["doc"].contact_person, contact)
+		cart = add_to_cart()
+		self.assertEqual((cart.contact_person, cart.contact_email), (contact, email))
+
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+		order_contact = frappe.db.get_value("Sales Order", out["sales_order"], ["contact_person", "contact_email"])
+		self.assertEqual(order_contact, (contact, email))
+		self.assertEqual(out["doc"].contact_person, contact)
+
+		frappe.set_user(SALES_USER)
+		self.assertEqual(add_to_cart().contact_person, primary_contact)
+
+	def test_chosen_contact_is_kept(self):
+		primary_contact = self.set_primary_contact(OTHER_CUSTOMER_USER)
+		add_to_cart()
+		set_cart_value("contact_person", primary_contact)
+		self.assertEqual(add_to_cart(qty=2).contact_person, primary_contact)
+
+	def test_unlinked_contact_of_portal_user(self):
+		primary_contact = self.set_primary_contact(CUSTOMER_USER)
+		self.set_user_contact(get_user_contact(OTHER_CUSTOMER_USER))
+		self.assertEqual(add_to_cart().contact_person, primary_contact)
 
 	def test_place_order(self):
 		cart = add_to_cart(qty=2)
@@ -261,6 +291,15 @@ class TestCart(PortalTestCase):
 
 		frappe.set_user(OTHER_CUSTOMER_USER)
 		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
+
+	def set_primary_contact(self, user):
+		contact = get_user_contact(user)
+		frappe.db.set_value("Customer", CUSTOMER, "customer_primary_contact", contact)
+		frappe.clear_document_cache("Customer", CUSTOMER)
+		return contact
+
+	def set_user_contact(self, contact):
+		frappe.db.set_value("Customer Portal User", {"parent": CUSTOMER, "user": CUSTOMER_USER}, "user_contact", contact)
 
 	def disable_item(self, item_code):
 		frappe.db.set_value("Item", item_code, "disabled", 1)

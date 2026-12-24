@@ -78,6 +78,13 @@ The frontend is a Vue 3 app using [frappe-ui](https://github.com/frappe/frappe-u
 `portal/www/sales-portal.html`. Both are build output and not committed. The server side is in
 `portal/sales_portal/api/` (the portal's endpoints) and `portal/permissions.py` (what customers can see).
 
+UI tests of the portal's pages are in `playwright/`. To run them on a new test site, with bench running:
+
+```bash
+bench --site <test-site> execute portal.tests.ui_test_records.make_ui_test_records
+bench --site <test-site> run-ui-tests portal --headless
+```
+
 ## Reporting issues
 
 - **Bugs**: open an issue on [ParaLogicTech/portal](https://github.com/ParaLogicTech/portal/issues).

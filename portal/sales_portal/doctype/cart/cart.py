@@ -93,9 +93,6 @@ class Cart(SellingController):
 			if self.get(fieldname) and not frappe.has_permission(doctype, doc=self.get(fieldname)):
 				self.set(fieldname, None)
 
-		if not self.shipping_address_name:
-			self.shipping_address = None
-
 		# Customers don't choose the company's address
 		self.company_address = None
 

@@ -16,6 +16,9 @@ export class SalesPortal {
 	/** Searches first, since the list shows only the first items of each group */
 	async add_item(item_name) {
 		await this.search_items(item_name);
+		await expect(this.item(item_name)).toBeVisible();
+		// Groups go away once the search is applied. Applying it later would cancel opening the cart.
+		await expect(this.page.getByRole("button", {name: "Show All"})).toHaveCount(0);
 		await this.item(item_name).click();
 	}
 

@@ -14,7 +14,6 @@ def get_settings():
 	out = frappe._dict({
 		"company": get_sales_portal_company(),
 		"customer_naming_by": frappe.get_cached_value("Selling Settings", None, "cust_master_name"),
-		"stock_availability_based_on": settings_doc.stock_availability_based_on,
 		"show_stock_availability": settings_doc.show_stock_availability,
 		"show_item_prices": settings_doc.show_item_prices,
 		"sales_order_email_template": settings_doc.sales_order_email_template,

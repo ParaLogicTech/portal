@@ -1,0 +1,124 @@
+name: UI
+
+on:
+  push:
+    branches:
+      - version-15
+    paths: &paths
+      - "frontend/**"
+      - "portal/**"
+      - "playwright/**"
+      - "playwright.config.js"
+      - "package.json"
+      - "pyproject.toml"
+      - ".github/actions/setup-bench/**"
+      - ".github/workflows/ui-tests.yml"
+      - "!**.md"
+  pull_request:
+    paths: *paths
+  schedule:
+    # Weekly, Sunday 00:00 UTC, to catch frappe, crm and erpnext changes that break the portal's pages
+    - cron: "0 0 * * 0"
+  workflow_dispatch:
+    inputs:
+      frappe_repo:
+        description: "Frappe repository to test against (e.g. a fork with a pending change)"
+        default: "ParaLogicTech/frappe"
+        type: string
+      frappe_branch:
+        description: "Frappe branch"
+        default: "version-15"
+        type: string
+      crm_repo:
+        description: "CRM repository to test against (e.g. a fork with a pending change)"
+        default: "ParaLogicTech/crm"
+        type: string
+      crm_branch:
+        description: "CRM branch"
+        default: "version-15"
+        type: string
+      erpnext_repo:
+        description: "ERPNext repository to test against (e.g. a fork with a pending change)"
+        default: "ParaLogicTech/erpnext"
+        type: string
+      erpnext_branch:
+        description: "ERPNext branch"
+        default: "version-15"
+        type: string
+
+concurrency:
+  group: ui-${{ github.event_name }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: UI Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    services:
+      mariadb:
+        image: mariadb:10.6.24
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v7
+
+      - name: Setup Bench
+        uses: ./.github/actions/setup-bench
+        with:
+          frappe_repo: ${{ inputs.frappe_repo }}
+          frappe_branch: ${{ inputs.frappe_branch }}
+          crm_repo: ${{ inputs.crm_repo }}
+          crm_branch: ${{ inputs.crm_branch }}
+          erpnext_repo: ${{ inputs.erpnext_repo }}
+          erpnext_branch: ${{ inputs.erpnext_branch }}
+          github_token: ${{ github.token }}
+
+      - name: Build
+        working-directory: /home/runner/frappe-bench
+        run: bench build
+
+      - name: Make Test Records
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site execute portal.tests.ui_test_records.make_ui_test_records
+
+      # Setup Bench starts the site without socketio, which only these tests need, for live updates
+      - name: Start Socketio
+        working-directory: /home/runner/frappe-bench
+        run: |
+          node apps/frappe/socketio.js &> logs/socketio.log &
+          timeout 60 bash -c 'until curl -sf -m 5 -o /dev/null "http://test_site:9000/socket.io/?EIO=4&transport=polling"; do sleep 1; done'
+          timeout 60 bash -c "until curl -sf -o /dev/null http://test_site:8000/api/method/ping; do sleep 1; done"
+
+      - name: Run UI Tests
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site run-ui-tests portal --headless
+
+      # Screenshots of failed tests, and traces of their retries
+      - name: Upload Playwright Report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: /home/runner/frappe-bench/apps/portal/playwright-report
+          if-no-files-found: ignore
+
+      - name: Show bench output
+        if: ${{ always() }}
+        run: |
+          # an earlier failure has no bench output to show
+          cd /home/runner/frappe-bench 2>/dev/null || exit 0
+          cat bench_start.log || true
+          for f in logs/*.log*; do
+            echo "Printing log: $f"
+            cat "$f"
+          done

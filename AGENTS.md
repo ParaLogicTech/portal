@@ -27,6 +27,8 @@ never an app above it.
   `permission_query_conditions` functions for Customer, Item, Item Group, Brand, Sales Person, Sales Order, Cart,
   Contact and Address.
 - `portal/overrides/`: hooks into other apps' DocTypes, one `<doctype>_hooks.py` / `.js` per DocType (flat layout).
+- `playwright/`: UI tests of the portal's pages. `support/` has the page helpers and makes each test's records,
+  `portal/tests/ui_test_records.py` makes the ones they share. CI runs them (`ui-tests.yml`).
 
 ## Permissions
 
@@ -47,8 +49,9 @@ never an app above it.
 - **Tests**: add or update tests for changes to permissions, carts, orders and prices. Extend `PortalTestCase`
   (`portal/tests/utils.py`), which has customers, users and items to test with. A test goes in the test module of the
   DocType it's about, or in `portal/tests/`. Run them with `bench --site <test-site> run-tests --app portal` on a site
-  with only portal and the apps it needs, never on a copy of a client's site. The frontend has no tests: check it in the
-  portal itself, as a system user and as a customer user.
+  with only portal and the apps it needs, never on a copy of a client's site. Changes to
+  the portal's main flows get a UI test in `playwright/tests/`. Check other frontend changes in the portal itself, as a
+  system user and as a customer user.
 - **Custom Fields** on other apps' DocTypes are listed by name in the `fixtures` filter in `hooks.py`. Add new ones to
   that list and export with `bench --site <site> export-fixtures --app portal`.
 - **Patches** go in `portal/patches.txt` and must be idempotent. Keep old patches.

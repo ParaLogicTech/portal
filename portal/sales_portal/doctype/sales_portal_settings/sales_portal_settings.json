@@ -1,6 +1,5 @@
 {
  "actions": [],
- "allow_rename": 1,
  "creation": "2024-04-01 17:34:32.082307",
  "default_view": "List",
  "doctype": "DocType",
@@ -37,7 +36,7 @@
    "fieldname": "stock_availability_based_on",
    "fieldtype": "Select",
    "label": "Stock Availability Based On",
-   "options": "Stock Qty\nProjected Qty"
+   "options": "Stock Qty\nAvailable Qty\nProjected Qty"
   },
   {
    "default": "Show Availability with Qty",
@@ -101,7 +100,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-08-20 05:52:01.580174",
+ "modified": "2026-12-24 09:22:02.812067",
  "modified_by": "Administrator",
  "module": "Sales Portal",
  "name": "Sales Portal Settings",

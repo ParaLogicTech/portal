@@ -83,6 +83,22 @@ class TestOrders(PortalTestCase):
 		):
 			self.assertRaises(frappe.PermissionError, get_sales_order_list, **conditions)
 
+	def test_order_with_two_matching_rows(self):
+		order = frappe.get_doc("Sales Order", self.order)
+		order.append("items", frappe.copy_doc(order.items[0]).as_dict())
+		order.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		filters = [["Sales Order Item", "item_code", "=", ITEM]]
+		self.assertEqual([d.name for d in get_sales_order_list(filters=filters, group_by="name")], [self.order])
+
+	def test_order_list_sorting(self):
+		orders = [self.order, make_draft_order(CUSTOMER)]
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual([d.name for d in get_sales_order_list(order_by="name asc")], orders)
+		self.assertEqual([d.name for d in get_sales_order_list(order_by="transaction_date desc, name desc")], orders[::-1])
+
 	def test_user_without_access(self):
 		frappe.get_doc("User", CUSTOMER_USER).remove_roles("Customer")
 		frappe.db.set_value("Customer", OTHER_CUSTOMER, "disabled", 1)

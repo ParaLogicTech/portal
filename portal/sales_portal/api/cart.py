@@ -83,8 +83,19 @@ def make_cart_doc(customer):
 	cart_doc = frappe.new_doc("Cart")
 	cart_doc.company = get_sales_portal_company()
 	cart_doc.customer = customer
+	if customer:
+		clear_customer_defaults(cart_doc)
+
 	process_cart(cart_doc, for_save=False)
 	return cart_doc
+
+
+def clear_customer_defaults(cart_doc):
+	# Only empty fields are filled from the customer, and a new cart starts with the site's currency and price list
+	cart_doc.currency = None
+	cart_doc.conversion_rate = None
+	cart_doc.selling_price_list = None
+	cart_doc.plc_conversion_rate = None
 
 
 @frappe.whitelist(allow_website=True)
@@ -101,14 +112,10 @@ def change_cart_customer(customer, cart_id):
 	cart_doc.customer = customer
 	cart_doc.customer_address = None
 	cart_doc.contact_person = None
-	cart_doc.selling_price_list = None
+	clear_customer_defaults(cart_doc)
 
 	for row in cart_doc.items:
-		row.price_list_rate = None
-		row.rate = None
-		row.discount_percentage = None
-		row.discount_amount = None
-		row.margin_rate_or_amount = None
+		cart_doc.clear_row_rates(row)
 		row.pricing_rules = None
 
 	return update_cart(cart_doc)
@@ -158,11 +165,7 @@ def _update_item_qty(cart_doc, item_code, qty, uom, row_id=None):
 		row.conversion_factor = get_conversion_factor(item_code, row.uom).get("conversion_factor")
 
 		if flt(previous_conversion_factor, 9) != flt(row.conversion_factor, 9):
-			row.price_list_rate = None
-			row.rate = None
-			row.discount_percentage = None
-			row.discount_amount = None
-			row.margin_rate_or_amount = None
+			cart_doc.clear_row_rates(row)
 	else:
 		# Remove Item
 		cart_doc.remove_item_row(item_code)

@@ -41,18 +41,44 @@ class TestOrders(PortalTestCase):
 		frappe.set_user(SALES_USER)
 		self.assertEqual(get_sales_order(self.order).doc.grand_total, 1000)
 
-	def test_customer_cannot_choose_email_recipient(self):
+	def test_email_recipients(self):
+		frappe.db.set_value("Sales Order", self.order, "contact_email", "contact@example.com")
+
 		frappe.set_user(CUSTOMER_USER)
-		self.assertEqual(self.get_email_recipients("someone@example.com"), [CUSTOMER_USER])
+		email = self.send_email(recipient=CUSTOMER_USER, cc="contact@example.com")
+		self.assertEqual((email["recipients"], email["cc"]), ([CUSTOMER_USER], ["contact@example.com"]))
+		email = self.send_email(recipient="someone@example.com", cc="someone@example.com")
+		self.assertEqual((email["recipients"], email["cc"]), (["contact@example.com"], None))
+		email = self.send_email(recipient=CUSTOMER_USER, cc="contact@example.com, someone@example.com")
+		self.assertIsNone(email["cc"])
 
 		frappe.set_user(SALES_USER)
-		self.assertEqual(self.get_email_recipients("someone@example.com"), ["someone@example.com"])
+		email = self.send_email(recipient="someone@example.com", cc="someone.else@example.com")
+		self.assertEqual((email["recipients"], email["cc"]), (["someone@example.com"], ["someone.else@example.com"]))
 
-	def get_email_recipients(self, recipient):
+	def test_email_template(self):
+		template = frappe.get_doc({
+			"doctype": "Email Template",
+			"name": "_Test Portal Order",
+			"subject": "Order {{ name }}",
+			"response": "Thank you",
+		}).insert()
+		frappe.db.set_single_value("Sales Portal Settings", "sales_order_email_template", template.name)
+
+		frappe.set_user(CUSTOMER_USER)
+		email = self.send_email(subject="My subject", message="My message")
+		self.assertEqual(email["subject"], f"Order {self.order}")
+		self.assertIn("Thank you", email["content"])
+
+		frappe.set_user(SALES_USER)
+		email = self.send_email(recipient=SALES_USER, subject="My subject", message="My message")
+		self.assertEqual((email["subject"], email["content"]), ("My subject", "My message"))
+
+	def send_email(self, subject="Order", message="Your order", **kwargs):
 		with patch("frappe.core.doctype.communication.email._make") as make_email:
-			send_sales_order_email(self.order, recipient=recipient, subject="Order", message="Your order")
+			send_sales_order_email(self.order, subject=subject, message=message, **kwargs)
 
-		return make_email.call_args.kwargs["recipients"]
+		return make_email.call_args.kwargs
 
 
 def make_draft_order(customer):

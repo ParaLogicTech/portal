@@ -175,8 +175,15 @@ class TestOrders(PortalTestCase):
 			self.assertNotIn("1,000", html)
 			self.assertNotIn("Thousand", html)
 
+		order = frappe.get_doc("Sales Order", self.order)
+		order.run_method("before_print")
+		self.assertTrue(order.hide_prices_in_print)
+
 		frappe.set_user(SALES_USER)
 		self.assertIn("1,000", frappe.get_print("Sales Order", self.order))
+		order = frappe.get_doc("Sales Order", self.order)
+		order.run_method("before_print")
+		self.assertFalse(order.get("hide_prices_in_print"))
 		self.assertIsNone(self.send_email(recipient=SALES_USER)["print_html"])
 
 	def test_email_recipients(self):

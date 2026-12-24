@@ -40,11 +40,11 @@ test("a user with two customers sees the prices of the one they choose", async (
 	await expect_no_prices(page);
 
 	await portal.select_customer(first);
-	await expect(page.getByText("$7,391.25")).toBeVisible();
+	await expect(visible_text(page, "$7,391.25")).toBeVisible();
 
 	await portal.select_customer(second, first);
-	await expect(page.getByText("$6,182.50")).toBeVisible();
-	await expect(page.getByText("$7,391.25")).toBeHidden();
+	await expect(visible_text(page, "$6,182.50")).toBeVisible();
+	await expect(visible_text(page, "$7,391.25")).toBeHidden();
 });
 
 test("a customer can't find or add an item hidden from customers", async ({page, portal, customer}) => {
@@ -83,4 +83,9 @@ test("a customer can't open another customer's order", async ({browser, portal, 
 
 async function expect_no_prices(page) {
 	await expect(page.getByText("$")).toHaveCount(0);
+}
+
+/** Item cards have their price twice: the grid view's and the list view's, one of them hidden */
+function visible_text(page, text) {
+	return page.getByText(text).filter({visible: true});
 }

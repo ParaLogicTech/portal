@@ -44,8 +44,11 @@ never an app above it.
 - **Style**: tabs, double quotes. ruff `check --fix` and ESLint (with ESLint Stylistic and eslint-plugin-vue) fix
   `.py`, `.js` and `.vue` files but don't reformat them. Run `pre-commit install` once per checkout. Code conventions (comments, names, rounding, form scripts, …) follow
   [erpnext's `AGENTS.md`](https://github.com/ParaLogicTech/erpnext/blob/version-15/AGENTS.md#conventions).
-- **Tests**: there is no test suite yet. Check changes on a site with portal installed, with console scripts that
-  roll back and in the portal itself, as a system user and as a customer user.
+- **Tests**: add or update tests for changes to permissions, carts, orders and prices. Extend `PortalTestCase`
+  (`portal/tests/utils.py`), which has customers, users and items to test with. A test goes in the test module of the
+  DocType it's about, or in `portal/tests/`. Run them with `bench --site <test-site> run-tests --app portal` on a site
+  with only portal and the apps it needs, never on a copy of a client's site. The frontend has no tests: check it in the
+  portal itself, as a system user and as a customer user.
 - **Custom Fields** on other apps' DocTypes are listed by name in the `fixtures` filter in `hooks.py`. Add new ones to
   that list and export with `bench --site <site> export-fixtures --app portal`.
 - **Patches** go in `portal/patches.txt` and must be idempotent. Keep old patches.

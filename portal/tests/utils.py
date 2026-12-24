@@ -66,8 +66,8 @@ def make_portal_customer(customer_name, user):
 	}).insert()
 
 
-def make_portal_item(item_code, **values):
-	"""Costs 100 per _Test UOM, and is also sold in _Test UOM 1, which is 10 of them"""
+def make_portal_item(item_code, rate=100, **values):
+	"""Costs `rate` per _Test UOM, and is also sold in _Test UOM 1, which is 10 of them"""
 	make_item(item_code, {
 		"item_group": "_Test Item Group",
 		"stock_uom": "_Test UOM",
@@ -76,7 +76,7 @@ def make_portal_item(item_code, **values):
 		"show_in_sales_portal": 1,
 		**values,
 	})
-	make_item_price(item_code, PRICE_LIST, 100)
+	make_item_price(item_code, PRICE_LIST, rate)
 
 
 def set_customer_price_list(rate):

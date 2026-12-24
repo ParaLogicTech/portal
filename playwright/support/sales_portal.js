@@ -31,6 +31,13 @@ export class SalesPortal {
 		return this.page.getByRole("heading", {name: item_name, exact: true});
 	}
 
+	/** Selects a customer, in place of `current` if one is selected */
+	async select_customer(customer, current = null) {
+		await this.page.getByRole("button", {name: current?.customer_name || "Select Customer"}).click();
+		await this.page.getByRole("dialog").getByText(customer.customer_name).click();
+		await expect(this.page.getByRole("button", {name: customer.customer_name})).toBeVisible();
+	}
+
 	async open_cart() {
 		await this.page.getByRole("button", {name: "Open Order Cart"}).click();
 		await this.page.waitForURL("**/sales-portal/cart");

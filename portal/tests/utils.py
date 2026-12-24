@@ -3,8 +3,11 @@ from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.tests.utils import get_user_with_roles
 from frappe.tests.utils import FrappeTestCase
 
-COMPANY = "_Test Company"
-PRICE_LIST = "_Test Price List India"
+# Its currency is the test site's default, which new carts get
+COMPANY = "_Test Company 1"
+CURRENCY = "USD"
+WAREHOUSE = "_Test Warehouse 2 - _TC1"
+PRICE_LIST = "_Test Price List Rest of the World"
 
 CUSTOMER = "_Test Portal Customer"
 OTHER_CUSTOMER = "_Test Portal Customer 2"
@@ -68,6 +71,7 @@ def make_portal_item(item_code, **values):
 		"item_group": "_Test Item Group",
 		"stock_uom": "_Test UOM",
 		"uom_conversion_graph": [{"from_qty": 10, "from_uom": "_Test UOM", "to_qty": 1, "to_uom": "_Test UOM 1"}],
+		"item_defaults": [{"company": COMPANY, "default_warehouse": WAREHOUSE}],
 		"show_in_sales_portal": 1,
 		**values,
 	})

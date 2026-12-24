@@ -8,11 +8,8 @@ test.beforeEach(async ({page, portal, customer}) => {
 	await portal.place_order();
 });
 
-test("reordering puts the order's items in the cart", async ({page, portal}) => {
-	await page.getByLabel("Reorder", {exact: true}).click();
-	await page.getByRole("dialog").getByRole("button", {name: "Confirm Reorder"}).click();
-
-	await page.waitForURL("**/sales-portal/cart");
+test("reordering puts the order's items in the cart", async ({portal}) => {
+	await portal.reorder();
 	await expect(portal.qty).toHaveValue("3");
 	await expect(portal.uom).toHaveValue("_Test UOM 1");
 	await expect(portal.total("Grand Total")).toContainText("3,000.00");

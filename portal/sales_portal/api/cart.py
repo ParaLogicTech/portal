@@ -99,7 +99,7 @@ def clear_customer_defaults(cart_doc):
 
 
 @frappe.whitelist(allow_website=True)
-def change_cart_customer(customer, cart_id):
+def change_cart_customer(customer: str | None, cart_id: str | None):
 	if not cart_id:
 		frappe.throw(_("Cart ID is required"))
 	if not customer:

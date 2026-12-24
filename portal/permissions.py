@@ -337,6 +337,8 @@ def get_sales_persons_by_customers(customers):
 def hide_prices_before_print(doc):
 	if not is_system_user() and are_item_prices_hidden(doc.customer):
 		remove_prices_from_transaction(doc)
+		# For print formats that can leave out price columns
+		doc.hide_prices_in_print = 1
 
 
 def remove_prices_from_transaction(doc):

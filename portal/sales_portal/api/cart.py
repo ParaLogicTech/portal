@@ -13,6 +13,7 @@ from portal.permissions import (
 from portal.sales_portal.doctype.cart.cart import make_sales_order, validate_item_uom
 from portal.utils import (
 	get_sales_portal_company,
+	is_offer_free_item,
 	set_is_mix_and_match_for_line_items,
 	set_print_pricing_rule_descriptions,
 	set_thumbnail_for_line_items,
@@ -286,7 +287,7 @@ def reorder_items(sales_order: str, customer: str | None = None, cart_id: str | 
 
 	no_of_items_added = 0
 	for d in sales_order_doc.get("items"):
-		if not d.item_code:
+		if not d.item_code or is_offer_free_item(d):
 			continue
 		if cart_doc.get_item_row(d.item_code):
 			continue

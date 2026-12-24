@@ -114,6 +114,19 @@ class TestCart(PortalTestCase):
 		cart = add_to_cart(ITEM, qty=0)
 		self.assertEqual([d.item_code for d in cart["items"]], [ITEM_IN_SUBGROUP])
 
+	def test_clear_cart(self):
+		frappe.set_user(SALES_USER)
+		sales_user_cart = add_to_cart()
+
+		frappe.set_user(CUSTOMER_USER)
+		cart = add_to_cart()
+		add_to_cart(ITEM_IN_SUBGROUP)
+		cleared_cart = clear_cart(customer=CUSTOMER)["doc"]
+		self.assertEqual((cleared_cart.name, cleared_cart["items"], cleared_cart.grand_total), (cart.name, [], 0))
+		self.assertEqual(add_to_cart().name, cart.name)
+
+		self.assertTrue(frappe.db.exists("Cart Item", {"parent": sales_user_cart.name}))
+
 	def test_sales_user_has_separate_cart(self):
 		customer_cart = add_to_cart()
 
@@ -130,6 +143,20 @@ class TestCart(PortalTestCase):
 		add_to_cart()
 		row = change_rate(80)
 		self.assertEqual((row.rate, row.discount_percentage), (80, 20))
+
+	def test_only_sales_user_can_set_discount(self):
+		add_to_cart()
+		self.assertEqual(change_item("discount_percentage", 20).rate, 100)
+
+		frappe.set_user(SALES_USER)
+		add_to_cart()
+		row = change_item("discount_percentage", 20)
+		self.assertEqual((row.discount_percentage, row.discount_amount, row.rate), (20, 20, 80))
+
+		cart = add_to_cart(qty=2)
+		self.assertEqual((cart["items"][0].rate, cart.grand_total), (80, 160))
+
+		self.assertEqual(change_item("discount_percentage", 0).rate, 100)
 
 	def test_price_fields(self):
 		self.let_customers_save_carts()
@@ -501,7 +528,11 @@ def add_to_cart(item_code=ITEM, qty=1, uom=None):
 
 
 def change_rate(rate):
-	return update_item_value(ITEM, "rate", rate, customer=CUSTOMER)["doc"]["items"][0]
+	return change_item("rate", rate)
+
+
+def change_item(fieldname, value):
+	return update_item_value(ITEM, fieldname, value, customer=CUSTOMER)["doc"]["items"][0]
 
 
 def set_cart_value(fieldname, value):

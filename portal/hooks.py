@@ -8,6 +8,9 @@ app_email = "info@paralogic.io"
 app_license = "GNU General Public License (v3)"
 required_apps = ["ParaLogicTech/erpnext"]
 
+# Whitelisted methods are for desk users; mark any a website user needs with @frappe.whitelist(allow_website=True)
+desk_only_whitelist = True
+
 website_route_rules = [
 	{"from_route": "/sales-portal/<path:app_path>", "to_route": "sales-portal"},
 ]

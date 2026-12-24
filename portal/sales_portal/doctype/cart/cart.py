@@ -22,6 +22,7 @@ class Cart(SellingController):
 		return None
 
 	def validate(self):
+		self.clear_outdated_rates()
 		super().validate()
 		self.set_is_customer_cart()
 		self.set_sales_person_from_user()
@@ -56,6 +57,27 @@ class Cart(SellingController):
 	def set_sales_person_from_user(self):
 		if not self.get("sales_person"):
 			self.sales_person = get_sales_person_from_user()
+
+	def clear_outdated_rates(self):
+		# When a user can't write rates, frappe has put back the saved ones by now, even if they were cleared
+		previous = self.get_doc_before_save()
+		if not previous:
+			return
+
+		previous_uoms = {d.name: d.uom for d in previous.get("items")}
+		for row in self.get("items"):
+			if row.name not in previous_uoms or row.has_permlevel_access_to("rate", permission_type="write"):
+				continue
+
+			if self.customer != previous.customer or row.uom != previous_uoms[row.name]:
+				self.clear_row_rates(row)
+
+	def clear_row_rates(self, row):
+		row.price_list_rate = None
+		row.rate = None
+		row.discount_percentage = None
+		row.discount_amount = None
+		row.margin_rate_or_amount = None
 
 	def validate_order_confirmed(self):
 		if self.order_confirmed and not self.get("items"):

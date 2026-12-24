@@ -5,6 +5,9 @@ from frappe.utils import cint, cstr, strip_html, validate_email_address
 
 from portal.permissions import (
 	are_item_prices_hidden,
+	are_prices_hidden_from_user,
+	check_price_conditions,
+	get_own_fields,
 	is_system_user,
 	remove_prices_from_dict,
 	remove_prices_from_transaction,
@@ -23,6 +26,12 @@ def get_sales_order_list(doctype="Sales Order", fields=None, filters=None, order
 	parent = None
 
 	filters = frappe.parse_json(filters)
+	fields = frappe.parse_json(fields)
+
+	if not is_system_user():
+		fields = get_own_fields(doctype, fields or [])
+	if are_prices_hidden_from_user():
+		check_price_conditions(doctype, filters, order_by, group_by)
 
 	if not fields:
 		fields = ["name"]
@@ -193,6 +202,12 @@ def send_sales_order_email(
 	if not subject or not strip_html(message):
 		frappe.throw(_("Subject and Message cannot be empty"))
 
+	print_format = doc.meta.default_print_format or "Standard"
+	print_html = None
+	if is_customer and are_item_prices_hidden(doc.customer):
+		# Otherwise it's printed while sending, by a system user who sees the prices
+		print_html = frappe.get_print("Sales Order", name, print_format)
+
 	_make(
 		doctype="Sales Order",
 		name=name,
@@ -201,7 +216,8 @@ def send_sales_order_email(
 		subject=subject,
 		content=message,
 		send_email=True,
-		print_format=doc.meta.default_print_format or "Standard",
+		print_format=print_format,
+		print_html=print_html,
 		print_letterhead=True,
 	)
 

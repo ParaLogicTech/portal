@@ -410,6 +410,7 @@
    "fieldname": "apply_taxes_on_retail",
    "fieldtype": "Check",
    "label": "Apply Taxes on Retail Price",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -417,6 +418,7 @@
    "fieldname": "is_free_item",
    "fieldtype": "Check",
    "label": "Is Free Item",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -437,6 +439,7 @@
    "fieldname": "margin_rate_or_amount",
    "fieldtype": "Float",
    "label": "Margin Rate or Amount",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -1001,6 +1004,7 @@
    "fieldtype": "Link",
    "label": "Item Tax Template",
    "options": "Item Tax Template",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -1038,7 +1042,7 @@
  "grid_page_length": 500,
  "istable": 1,
  "links": [],
- "modified": "2026-11-19 06:26:34.104219",
+ "modified": "2026-12-24 02:36:46.455967",
  "modified_by": "Administrator",
  "module": "Sales Portal",
  "name": "Cart Item",

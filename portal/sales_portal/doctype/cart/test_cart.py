@@ -4,7 +4,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 from portal.sales_portal.api.cart import (
 	change_cart_customer,
@@ -16,6 +16,8 @@ from portal.sales_portal.api.cart import (
 	update_item_value,
 )
 from portal.tests.utils import (
+	COMPANY,
+	CURRENCY,
 	CUSTOMER,
 	CUSTOMER_USER,
 	ITEM,
@@ -29,6 +31,15 @@ from portal.tests.utils import (
 	make_address,
 	set_customer_price_list,
 )
+
+LOWER_PRICES = {
+	"price_list_rate": 1,
+	"rate": 1,
+	"discount_percentage": 50,
+	"margin_type": "Amount",
+	"margin_rate_or_amount": -50,
+	"is_free_item": 1,
+}
 
 
 class TestCart(PortalTestCase):
@@ -114,6 +125,58 @@ class TestCart(PortalTestCase):
 		add_to_cart()
 		row = change_rate(80)
 		self.assertEqual((row.rate, row.discount_percentage), (80, 20))
+
+	def test_price_fields(self):
+		add_to_cart()
+		self.assertEqual(self.change_price_fields().grand_total, 100)
+
+		frappe.set_user(SALES_USER)
+		add_to_cart()
+		cart = self.change_price_fields()
+		self.assertEqual((cart.items[0].rate, cart.additional_discount_percentage, cart.grand_total), (80, 50, 40))
+
+	def test_prices_of_new_rows(self):
+		cart = frappe.get_doc("Cart", add_to_cart().name)
+		cart.append("items", {"item_code": ITEM_IN_SUBGROUP, "qty": 1, "uom": "_Test UOM", **LOWER_PRICES})
+		cart.save()
+		self.assertEqual([d.rate for d in cart.items], [100, 100])
+		self.assertEqual([d.is_free_item for d in cart.items], [0, 0])
+
+		frappe.db.set_value("Item Price", {"item_code": ITEM_IN_SUBGROUP}, "price_list_rate", 300)
+		cart.items[0].item_code = ITEM_IN_SUBGROUP
+		cart.save()
+		self.assertEqual(cart.items[0].rate, 300)
+
+	def test_prices_of_new_cart(self):
+		set_customer_price_list(rate=90)
+		for user, rate, total in ((CUSTOMER_USER, 90, 90), (SALES_USER, 80, 40)):
+			frappe.set_user(user)
+			cart = frappe.get_doc({
+				"doctype": "Cart",
+				"customer": CUSTOMER,
+				"company": COMPANY,
+				"currency": CURRENCY,
+				"selling_price_list": PRICE_LIST,
+				"additional_discount_percentage": 50,
+				"items": [{"item_code": ITEM, "qty": 1, "uom": "_Test UOM", "price_list_rate": 100, "discount_percentage": 20}],
+			}).insert()
+			self.assertEqual((cart.items[0].rate, cart.grand_total), (rate, total))
+
+	def test_discount_by_sales_user_is_kept(self):
+		cart = add_to_cart()
+		frappe.set_user(SALES_USER)
+		cart = frappe.get_doc("Cart", cart.name)
+		cart.additional_discount_percentage = 10
+		cart.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(add_to_cart(qty=2).grand_total, 180)
+
+	def test_transaction_date(self):
+		cart = frappe.get_doc("Cart", add_to_cart().name)
+		cart.transaction_date = add_days(nowdate(), -30)
+		cart.save()
+		self.assertEqual(cart.transaction_date, getdate())
 
 	def test_customer_price_list(self):
 		set_customer_price_list(rate=80)
@@ -302,6 +365,13 @@ class TestCart(PortalTestCase):
 
 		frappe.set_user(OTHER_CUSTOMER_USER)
 		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
+
+	def change_price_fields(self):
+		cart = frappe.get_doc("Cart", get_cart(customer=CUSTOMER)["doc"].name)
+		cart.update({"additional_discount_percentage": 50, "apply_discount_on": "Net Total"})
+		cart.items[0].discount_percentage = 20
+		cart.save()
+		return cart
 
 	def set_primary_contact(self, user):
 		contact = get_user_contact(user)

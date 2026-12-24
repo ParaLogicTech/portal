@@ -41,6 +41,49 @@ class TestOrders(PortalTestCase):
 		frappe.set_user(SALES_USER)
 		self.assertEqual(get_sales_order(self.order).doc.grand_total, 1000)
 
+	def test_hidden_prices_in_lists(self):
+		fields = ["name", "grand_total as total", "items.rate as rate", "in_words"]
+		price_conditions = (
+			{"filters": {"grand_total": [">", 1]}},
+			{"filters": [["Sales Order Item", "rate", ">", 1]]},
+			{"order_by": "grand_total desc"},
+			{"group_by": "`tabSales Order`.`grand_total`"},
+		)
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertNotIn("total", get_sales_order_list(fields=fields)[0])
+		for conditions in price_conditions:
+			self.assertEqual(len(get_sales_order_list(**conditions)), 1)
+
+		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)
+		frappe.clear_document_cache("Customer", CUSTOMER)
+		order = get_sales_order_list(fields=frappe.as_json(fields), filters=[["Sales Order", "docstatus", "<", 2]])[0]
+		self.assertIsNone(order.in_words)
+		self.assertFalse({"total", "rate"} & set(order))
+		for conditions in price_conditions:
+			self.assertRaises(frappe.PermissionError, get_sales_order_list, **conditions)
+
+		frappe.set_user(SALES_USER)
+		order = get_sales_order_list(fields=fields, filters={"name": self.order, "grand_total": 1000})[0]
+		self.assertEqual((order.total, order.rate), (1000, 100))
+
+	def test_hidden_prices_in_print(self):
+		frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)
+		frappe.set_user(CUSTOMER_USER)
+		self.assertIn("1,000", frappe.get_print("Sales Order", self.order))
+		self.assertIsNone(self.send_email()["print_html"])
+
+		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)
+		frappe.clear_document_cache("Customer", CUSTOMER)
+		for html in (frappe.get_print("Sales Order", self.order), self.send_email()["print_html"]):
+			self.assertIn(ITEM, html)
+			self.assertNotIn("1,000", html)
+			self.assertNotIn("Thousand", html)
+
+		frappe.set_user(SALES_USER)
+		self.assertIn("1,000", frappe.get_print("Sales Order", self.order))
+		self.assertIsNone(self.send_email(recipient=SALES_USER)["print_html"])
+
 	def test_email_recipients(self):
 		frappe.db.set_value("Sales Order", self.order, "contact_email", "contact@example.com")
 

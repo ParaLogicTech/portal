@@ -1,8 +1,19 @@
+import re
+
 import erpnext.permissions
 import frappe
 from erpnext.setup.doctype.item_group.item_group import get_exploded_item_groups, get_item_groups_with_ancestors
 from frappe import _
 from frappe.utils import cint
+
+# Fields that show prices without being Currency fields
+OTHER_PRICE_FIELDS = [
+	"in_words", "base_in_words",
+	"additional_discount_percentage", "discount_percentage", "margin_rate_or_amount",
+	"base_retail_rate", "other_charges_calculation",
+	"item_tax_detail", "item_tax_detail_before_discount",
+	"item_wise_tax_detail", "manual_distribution_detail",
+]
 
 
 def has_permission_customer(doc, user=None, ptype=None):
@@ -301,7 +312,7 @@ def get_sales_persons_by_customers(customers):
 def remove_prices_from_transaction(doc):
 	def remove_prices_from_doc(doc):
 		for df in doc.meta.fields:
-			if df.fieldtype == "Currency":
+			if is_price_field(df):
 				doc.set(df.fieldname, None)
 
 	remove_prices_from_doc(doc)
@@ -317,8 +328,35 @@ def remove_prices_from_dict(data, doctype):
 			continue
 
 		df = meta.get_field(k)
-		if df and df.fieldtype == "Currency":
+		if df and is_price_field(df):
 			data[k] = None
+
+
+def is_price_field(df):
+	return df.fieldtype == "Currency" or df.fieldname in OTHER_PRICE_FIELDS
+
+
+def get_own_fields(doctype, fields):
+	# remove_prices_from_dict finds prices by their fieldnames, so aliases and child table fields are left out
+	valid_columns = frappe.get_meta(doctype).get_valid_columns()
+	return [f for f in fields if f in valid_columns]
+
+
+def check_price_conditions(doctype, filters=None, order_by=None, group_by=None):
+	# The rows matching a price tell what it is
+	meta = frappe.get_meta(doctype)
+	price_fields = set()
+	for m in [meta] + [frappe.get_meta(df.options) for df in meta.get_table_fields()]:
+		price_fields.update(df.fieldname for df in m.fields if is_price_field(df))
+
+	conditions = [order_by, group_by]
+	if isinstance(filters, dict):
+		conditions += filters.keys()
+	else:
+		conditions += [f[1] if len(f) > 3 else f[0] for f in filters or []]
+
+	if price_fields.intersection(re.findall(r"\w+", frappe.as_json(conditions))):
+		throw_doctype_permission_error(doctype)
 
 
 def are_item_prices_hidden(customer=None, hide_customer_item_prices=None):
@@ -336,6 +374,15 @@ def are_item_prices_hidden(customer=None, hide_customer_item_prices=None):
 			return True
 
 	return False
+
+
+def are_prices_hidden_from_user():
+	return not is_system_user() and any(are_item_prices_hidden(c) for c in get_user_customers())
+
+
+def hide_prices_before_print(doc):
+	if not is_system_user() and are_item_prices_hidden(doc.customer):
+		remove_prices_from_transaction(doc)
 
 
 def get_user_home_page(user):

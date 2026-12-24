@@ -16,7 +16,16 @@ mandatory_item_fields = ["name", "stock_uom", "sales_uom"]
 
 
 @frappe.whitelist(allow_website=True)
-def get_item_list(doctype="Item", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
+def get_item_list(
+	doctype: str = "Item",
+	fields: str | list | None = None,
+	filters: str | list | dict | None = None,
+	order_by: str | None = None,
+	start: int | str = 0,
+	limit: int | str = 20,
+	group_by: str | None = None,
+	parent: str | None = None,
+):
 	doctype = "Item"
 	parent = None
 

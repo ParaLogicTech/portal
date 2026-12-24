@@ -14,8 +14,7 @@ test("reordering lists the items that aren't available any more", async ({page, 
 	});
 
 	await portal.sign_in(customer.user);
-	await portal.search_items(item);
-	await portal.item(item).click();
+	await portal.add_item(item);
 	await portal.open_cart();
 	await portal.place_order();
 

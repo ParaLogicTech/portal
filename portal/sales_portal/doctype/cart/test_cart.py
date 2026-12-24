@@ -1,9 +1,133 @@
 # Copyright (c) 2024, ParaLogic and Contributors
 # See license.txt
 
-# import frappe
-from frappe.tests.utils import FrappeTestCase
+import frappe
+from frappe.utils import add_days, nowdate
+
+from portal.sales_portal.api.cart import (
+	change_cart_customer,
+	get_cart,
+	place_order,
+	reorder_items,
+	update_item_qty,
+	update_item_value,
+)
+from portal.tests.utils import (
+	CUSTOMER,
+	CUSTOMER_USER,
+	ITEM,
+	ITEM_IN_SUBGROUP,
+	OTHER_CUSTOMER,
+	OTHER_CUSTOMER_USER,
+	SALES_USER,
+	PortalTestCase,
+)
 
 
-class TestCart(FrappeTestCase):
-	pass
+class TestCart(PortalTestCase):
+	def setUp(self):
+		super().setUp()
+		frappe.set_user(CUSTOMER_USER)
+
+	def test_change_qty_and_uom(self):
+		cart = add_to_cart(qty=2)
+		self.assertEqual(cart.is_customer_cart, 1)
+		self.assertEqual(cart.grand_total, 200)
+
+		updated_cart = add_to_cart(qty=5)
+		self.assertEqual(updated_cart.name, cart.name)
+		self.assertEqual(len(updated_cart["items"]), 1)
+		self.assertEqual(updated_cart.grand_total, 500)
+
+		row = add_to_cart(qty=1, uom="_Test UOM 1")["items"][0]
+		self.assertEqual((row.uom, row.conversion_factor, row.rate), ("_Test UOM 1", 10, 1000))
+
+		self.assertRaisesRegex(frappe.ValidationError, "not allowed for Item", add_to_cart, qty=1, uom="Nos")
+
+	def test_zero_qty_removes_item(self):
+		add_to_cart(ITEM)
+		add_to_cart(ITEM_IN_SUBGROUP)
+		cart = add_to_cart(ITEM, qty=0)
+		self.assertEqual([d.item_code for d in cart["items"]], [ITEM_IN_SUBGROUP])
+
+	def test_sales_user_has_separate_cart(self):
+		customer_cart = add_to_cart()
+
+		frappe.set_user(SALES_USER)
+		sales_user_cart = add_to_cart()
+		self.assertNotEqual(sales_user_cart.name, customer_cart.name)
+		self.assertEqual(sales_user_cart.is_customer_cart, 0)
+
+	def test_only_sales_user_can_change_rate(self):
+		self.assertEqual(add_to_cart()["items"][0].rate, 100)
+		self.assertEqual(change_rate(80).rate, 100)
+
+		frappe.set_user(SALES_USER)
+		add_to_cart()
+		row = change_rate(80)
+		self.assertEqual((row.rate, row.discount_percentage), (80, 20))
+
+	def test_cart_of_another_customer(self):
+		cart = add_to_cart()
+		self.assertRaises(frappe.PermissionError, change_cart_customer, OTHER_CUSTOMER, cart.name)
+
+		frappe.set_user(OTHER_CUSTOMER_USER)
+		self.assertRaises(frappe.PermissionError, get_cart, cart_id=cart.name)
+		self.assertRaises(frappe.PermissionError, get_cart, customer=CUSTOMER)
+		self.assertRaises(frappe.PermissionError, add_to_cart)
+		self.assertRaises(frappe.PermissionError, place_order, cart_id=cart.name)
+
+	def test_place_order(self):
+		cart = add_to_cart(qty=2)
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+		self.assertEqual(out["doc"]["items"], [])
+		self.assertEqual(frappe.db.get_value("Cart", cart.name, ["docstatus", "status"]), (1, "To Receive"))
+
+		sales_order = frappe.get_doc("Sales Order", out["sales_order"])
+		self.assertEqual((sales_order.docstatus, sales_order.customer, sales_order.cart), (0, CUSTOMER, cart.name))
+		self.assertEqual((sales_order.items[0].item_code, sales_order.grand_total), (ITEM, 200))
+
+		self.assertRaises(frappe.DoesNotExistError, place_order, customer=CUSTOMER, cart_id=cart.name)
+
+		frappe.set_user("Administrator")
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.submit()
+		self.assertEqual(frappe.db.get_value("Cart", cart.name, "status"), "Ordered")
+
+	def test_cannot_place_empty_order(self):
+		cart = add_to_cart(qty=0)
+		self.assertRaisesRegex(
+			frappe.ValidationError, "Cart is empty", place_order, customer=CUSTOMER, cart_id=cart.name,
+		)
+
+	def test_hidden_prices_are_still_ordered(self):
+		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)
+		cart = add_to_cart(qty=2)
+		self.assertIsNone(cart.grand_total)
+		self.assertIsNone(cart["items"][0].rate)
+
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+		self.assertEqual(frappe.db.get_value("Sales Order", out["sales_order"], "grand_total"), 200)
+
+	def test_reorder_items(self):
+		cart = add_to_cart(ITEM, qty=2)
+		sales_order = place_order(customer=CUSTOMER, cart_id=cart.name)["sales_order"]
+
+		add_to_cart(ITEM_IN_SUBGROUP)
+		out = reorder_items(sales_order, customer=CUSTOMER)
+		self.assertEqual(out["no_of_items_added"], 1)
+		self.assertCountEqual([(d.item_code, d.qty) for d in out["doc"]["items"]], [(ITEM_IN_SUBGROUP, 1), (ITEM, 2)])
+
+		# Items already in the cart keep their qty
+		self.assertEqual(reorder_items(sales_order, customer=CUSTOMER)["no_of_items_added"], 0)
+
+		frappe.set_user(OTHER_CUSTOMER_USER)
+		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
+
+
+def add_to_cart(item_code=ITEM, qty=1, uom=None):
+	return update_item_qty(item_code, qty, uom=uom, customer=CUSTOMER)["doc"]
+
+
+def change_rate(rate):
+	return update_item_value(ITEM, "rate", rate, customer=CUSTOMER)["doc"]["items"][0]

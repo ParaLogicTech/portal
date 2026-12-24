@@ -1,10 +1,9 @@
 import {computed} from "vue";
-import {createListResource, createResource} from "frappe-ui";
+import {createListResource, createResource, debounce} from "frappe-ui";
 import {handleRequestError} from "@/utils/alerts";
 import {on_doctype_list_update} from "@/socket";
 import {settings} from "@/data/settings";
 import {reactive} from "vue";
-import debounce from "frappe-ui/src/utils/debounce";
 import {get_customer} from "@/data/customers";
 import {cart} from "@/data/cart";
 

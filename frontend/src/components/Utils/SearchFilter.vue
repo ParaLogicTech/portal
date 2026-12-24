@@ -26,8 +26,7 @@
 </template>
 
 <script>
-import {TextInput, Button} from "frappe-ui";
-import debounce from "frappe-ui/src/utils/debounce";
+import {TextInput, Button, debounce} from "frappe-ui";
 
 export default {
 	name: "SearchFilter",

@@ -59,9 +59,8 @@
 <script>
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
 import {is_mobile} from "@/utils/responsive";
-import {Autocomplete, Button, TextInput} from "frappe-ui";
+import {Autocomplete, Button, TextInput, debounce} from "frappe-ui";
 import {active_brands, active_item_groups, get_item_group_descendants, in_item_group} from "@/data/items";
-import debounce from "frappe-ui/src/utils/debounce";
 
 export default {
 	name: "ItemFilters",

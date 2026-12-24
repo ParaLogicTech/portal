@@ -13,6 +13,15 @@ export class SalesPortal {
 		await this.page.waitForURL("**/sales-portal/items");
 	}
 
+	/** Searches first, since the list shows only the first items of each group */
+	async add_item(item_name) {
+		await this.search_items(item_name);
+		await expect(this.item(item_name)).toBeVisible();
+		// Groups go away once the search is applied. Applying it later would cancel opening the cart.
+		await expect(this.page.getByRole("button", {name: "Show All"})).toHaveCount(0);
+		await this.item(item_name).click();
+	}
+
 	async search_items(text) {
 		await this.page.getByPlaceholder("Search by Item Name").fill(text);
 	}
@@ -27,10 +36,18 @@ export class SalesPortal {
 		await this.page.waitForURL("**/sales-portal/cart");
 	}
 
-	/** Changes the quantity and UOM of the only item in the cart */
 	async set_qty(qty, uom) {
-		await this.page.getByRole("spinbutton", {name: "Quantity"}).fill(String(qty));
-		await this.page.getByRole("combobox", {name: "UOM"}).selectOption(uom);
+		await this.qty.fill(String(qty));
+		await this.uom.selectOption(uom);
+	}
+
+	/** The quantity and UOM fields of the only item in the cart */
+	get qty() {
+		return this.page.getByRole("spinbutton", {name: "Quantity"});
+	}
+
+	get uom() {
+		return this.page.getByRole("combobox", {name: "UOM"});
 	}
 
 	total(label) {

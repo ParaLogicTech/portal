@@ -1,10 +1,6 @@
 import {test, expect} from "../support";
 
-test("a customer signs in and places an order", async ({page, portal, admin}) => {
-	const customer = await admin.make_customer();
-	await portal.sign_in(customer.user);
-	await expect(page.getByRole("button", {name: customer.customer_name})).toBeVisible();
-
+test("a customer signs in and places an order", async ({page, portal, customer}) => {
 	await portal.search_items("Hammer");
 	await expect(portal.item("Blue Paint")).toBeHidden();
 	await portal.item("Steel Hammer").click();

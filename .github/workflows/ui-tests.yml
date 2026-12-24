@@ -83,6 +83,13 @@ jobs:
           erpnext_branch: ${{ inputs.erpnext_branch }}
           github_token: ${{ github.token }}
 
+      # For printing orders, the same version as in frappe's CI
+      - name: Install wkhtmltopdf
+        working-directory: ${{ runner.temp }}
+        run: |
+          wget -q --tries=3 --waitretry=5 --retry-connrefused https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-2/wkhtmltox_0.12.6.1-2.jammy_amd64.deb
+          sudo apt-get -qq install -y --no-install-recommends ./wkhtmltox_0.12.6.1-2.jammy_amd64.deb
+
       - name: Build
         working-directory: /home/runner/frappe-bench
         run: bench build

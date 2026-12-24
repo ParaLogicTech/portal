@@ -34,9 +34,9 @@ export default {
 				return "";
 			}
 
-			if (flt(this.available_qty, 2) > 0 || !this.item.is_stock_item) {
+			if (this.stock_data?.is_available || !this.item.is_stock_item) {
 				if (this.show_qty) {
-					return `Available: ${format_number(this.available_qty, null, 1)} ${this.stock_data?.uom || ""}`;
+					return `Available: ${format_number(this.stock_data?.available_qty, null, 1)} ${this.stock_data?.uom || ""}`;
 				} else {
 					return "Available";
 				}
@@ -51,21 +51,13 @@ export default {
 			} else if (item_stock.fetched) {
 				if (!this.item.is_stock_item) {
 					return ["text-blue-700", "bg-blue-200"];
-				} else if (flt(this.available_qty, 2) > 0) {
+				} else if (this.stock_data?.is_available) {
 					return ["text-green-800", "bg-green-200"];
 				} else {
 					return ["text-red-800", "bg-red-200"];
 				}
 			} else {
 				return [];
-			}
-		},
-
-		available_qty() {
-			if (settings.value.stock_availability_based_on == "Projected Qty") {
-				return flt(this.stock_data?.projected_qty);
-			} else {
-				return flt(this.stock_data?.actual_qty);
 			}
 		},
 

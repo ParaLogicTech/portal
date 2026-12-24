@@ -1,6 +1,8 @@
 # Copyright (c) 2024, ParaLogic and Contributors
 # See license.txt
 
+import unittest
+
 import frappe
 from frappe.utils import add_days, nowdate
 
@@ -21,6 +23,7 @@ from portal.tests.utils import (
 	OTHER_CUSTOMER_USER,
 	SALES_USER,
 	PortalTestCase,
+	set_customer_price_list,
 )
 
 
@@ -66,6 +69,13 @@ class TestCart(PortalTestCase):
 		add_to_cart()
 		row = change_rate(80)
 		self.assertEqual((row.rate, row.discount_percentage), (80, 20))
+
+	# A new cart gets the site's default price list, though the item list shows prices from the customer's.
+	# Remove the mark once that's fixed
+	@unittest.expectedFailure
+	def test_customer_price_list(self):
+		set_customer_price_list(rate=80)
+		self.assertEqual(add_to_cart()["items"][0].rate, 80)
 
 	def test_cart_of_another_customer(self):
 		cart = add_to_cart()

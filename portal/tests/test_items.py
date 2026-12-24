@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import frappe
 from erpnext.stock.utils import get_bin
 
@@ -35,6 +37,39 @@ class TestItemStock(PortalTestCase):
 
 		frappe.set_user(CUSTOMER_USER)
 		self.assertEqual(get_stock(ITEM), {"is_available": False, "available_qty": -2, "uom": "_Test UOM"})
+
+	def test_available_to_promise(self):
+		set_stock_settings("Show Availability with Qty", based_on="Available Qty")
+		set_stock(
+			ITEM,
+			actual_qty=50,
+			projected_qty=100,
+			reserved_qty=20,
+			packed_qty=5,
+			packed_qty_for_customers=4,
+			reserved_qty_for_production=3,
+			reserved_qty_for_sub_contract=2,
+		)
+		self.assert_available_qty(21)
+
+		# A shortage in one warehouse counts against the others
+		set_stock(ITEM, actual_qty=1, reserved_qty=12, warehouse=OTHER_WAREHOUSE)
+		self.assert_available_qty(10)
+
+		# Reservations that the orders' own Work Orders will produce don't count
+		covered_qty = {(ITEM, WAREHOUSE): {"SO-1": 5, "SO-2": 1}, (ITEM, OTHER_WAREHOUSE): {"SO-1": 2}}
+		with patch(
+			"erpnext.stock.stock_availability.get_reservations_covered_by_production", return_value=covered_qty,
+		):
+			self.assert_available_qty(18)
+
+	def test_all_stock_reserved(self):
+		set_stock(ITEM, actual_qty=5, projected_qty=10, reserved_qty=8)
+		set_stock_settings("Show Availability with Qty", based_on="Available Qty")
+		self.assert_available_qty(-3)
+
+		set_stock_settings("Show Availability without Qty", based_on="Available Qty")
+		self.assertEqual(get_stock(ITEM), {"is_available": False})
 
 	def test_qty_in_sales_uom(self):
 		set_stock(ITEM, actual_qty=25)
@@ -92,6 +127,12 @@ class TestItemStock(PortalTestCase):
 		frappe.set_user(CUSTOMER_USER)
 		self.assertEqual(get_items_with_stock_data(), [ITEM_IN_SUBGROUP])
 
+	def assert_available_qty(self, qty):
+		for user in (CUSTOMER_USER, SALES_USER):
+			frappe.set_user(user)
+			self.assertEqual(get_stock(ITEM), {"is_available": qty > 0, "available_qty": qty, "uom": "_Test UOM"})
+		frappe.set_user("Administrator")
+
 
 def get_stock(item_code):
 	return get_item_stock_data()[item_code]
@@ -101,8 +142,8 @@ def get_items_with_stock_data():
 	return [item_code for item_code in get_item_stock_data() if item_code in ITEMS]
 
 
-def set_stock(item_code, actual_qty, projected_qty=0, warehouse=WAREHOUSE):
-	get_bin(item_code, warehouse).db_set({"actual_qty": actual_qty, "projected_qty": projected_qty})
+def set_stock(item_code, actual_qty, projected_qty=0, warehouse=WAREHOUSE, **quantities):
+	get_bin(item_code, warehouse).db_set({"actual_qty": actual_qty, "projected_qty": projected_qty, **quantities})
 
 
 def set_stock_settings(show_stock_availability, based_on="Stock Qty"):

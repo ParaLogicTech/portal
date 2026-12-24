@@ -6,7 +6,6 @@ from erpnext.setup.doctype.item_group.item_group import get_exploded_item_groups
 from frappe import _
 from frappe.utils import cint
 
-# Fields that show prices without being Currency fields
 OTHER_PRICE_FIELDS = [
 	"in_words", "base_in_words",
 	"additional_discount_percentage", "discount_percentage", "margin_rate_or_amount",
@@ -338,13 +337,13 @@ def remove_prices_from_dict(data, doctype):
 
 
 def get_own_fields(doctype, fields):
-	# remove_prices_from_dict finds prices by their fieldnames, so aliases and child table fields are left out
+	# Aliases would get past remove_prices_from_dict
 	valid_columns = frappe.get_meta(doctype).get_valid_columns()
 	return [f for f in fields if f in valid_columns]
 
 
 def check_price_conditions(doctype, filters=None, order_by=None, group_by=None):
-	# The rows matching a price tell what it is
+	# Filtering by a price reveals it
 	meta = frappe.get_meta(doctype)
 	price_fields = set()
 	for m in [meta] + [frappe.get_meta(df.options) for df in meta.get_table_fields()]:

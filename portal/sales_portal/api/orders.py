@@ -215,7 +215,7 @@ def send_sales_order_email(
 	print_format = doc.meta.default_print_format or "Standard"
 	print_html = None
 	if is_customer and are_item_prices_hidden(doc.customer):
-		# Otherwise it's printed while sending, by a system user who sees the prices
+		# Otherwise a system user prints it while sending
 		print_html = frappe.get_print("Sales Order", name, print_format)
 
 	_make(

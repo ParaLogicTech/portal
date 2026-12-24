@@ -228,7 +228,7 @@ export default {
 		},
 
 		cart_row() {
-			let rows = this.cart_rows.filter(row => !cart.is_offer_free_item(row));
+			let rows = this.cart_rows.filter(row => !cart.is_pricing_rule_free_item(row));
 			let priority_rows = rows.filter(row => !row.is_free_item);
 			if (priority_rows.length) {
 				return priority_rows[0];

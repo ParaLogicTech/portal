@@ -6,7 +6,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import cint, flt, getdate
 
 from portal.permissions import hide_prices_before_print, is_system_user
-from portal.utils import is_offer_free_item, notify_portal_users
+from portal.utils import is_pricing_rule_free_item, notify_portal_users
 
 
 class Cart(SellingController):
@@ -192,7 +192,7 @@ class Cart(SellingController):
 
 	def get_item_row(self, item_code, add_row_if_missing=False, row_id=None):
 		row = None
-		item_rows = self.get_changeable_item_rows(item_code)
+		item_rows = self.get_editable_item_rows(item_code)
 
 		if row_id:
 			for d in item_rows:
@@ -214,7 +214,7 @@ class Cart(SellingController):
 		return row
 
 	def remove_item_row(self, item_code):
-		to_remove = self.get_changeable_item_rows(item_code)
+		to_remove = self.get_editable_item_rows(item_code)
 		if to_remove:
 			for d in to_remove:
 				self.remove(d)
@@ -222,8 +222,8 @@ class Cart(SellingController):
 			for i, d in enumerate(self.get("items")):
 				d.idx = i + 1
 
-	def get_changeable_item_rows(self, item_code):
-		return [d for d in self.get("items") if d.item_code == item_code and not is_offer_free_item(d)]
+	def get_editable_item_rows(self, item_code):
+		return [d for d in self.get("items") if d.item_code == item_code and not is_pricing_rule_free_item(d)]
 
 	def set_status(self, update=False, status=None, update_modified=True):
 		if self.is_new():

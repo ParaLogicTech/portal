@@ -184,7 +184,7 @@ export const cart = reactive({
 			return false;
 		}
 
-		return !this.is_offer_free_item(row);
+		return !this.is_pricing_rule_free_item(row);
 	},
 
 	can_edit_rate(row) {
@@ -202,8 +202,8 @@ export const cart = reactive({
 		return !!settings.value.is_system_user;
 	},
 
-	// Mix and match makes rows that were added to the cart free, so those can still be changed
-	is_offer_free_item(row) {
+	// Not for mix and match, which makes rows that were added to the cart free
+	is_pricing_rule_free_item(row) {
 		return !!(row.is_free_item && row.pricing_rules && !row.mix_and_match);
 	},
 
@@ -217,7 +217,7 @@ export const cart = reactive({
 	},
 
 	has_item(item_code) {
-		return this.get_rows_by_item(item_code).some(row => !this.is_offer_free_item(row));
+		return this.get_rows_by_item(item_code).some(row => !this.is_pricing_rule_free_item(row));
 	},
 
 	get_row_by_item(item_code, is_free_item) {

@@ -1,6 +1,6 @@
 import erpnext
 import frappe
-from erpnext.accounts.doctype.pricing_rule.utils import get_applied_pricing_rules
+from erpnext.accounts.doctype.pricing_rule.utils import get_applied_pricing_rules, is_product_discount_rule_free_item
 from frappe.utils import cint
 
 
@@ -26,9 +26,9 @@ def set_is_mix_and_match_for_line_items(doc_dict):
 		row.mix_and_match = cint(is_mix_and_match(row))
 
 
-def is_offer_free_item(row):
-	"""A free row that an offer adds. Mix and match makes rows that were added to the cart free instead"""
-	return bool(row.get("is_free_item") and row.get("pricing_rules")) and not is_mix_and_match(row)
+def is_pricing_rule_free_item(row):
+	"""A free item row added by a Pricing Rule. Mix and match makes rows that were added to the cart free instead"""
+	return is_product_discount_rule_free_item(row) and not is_mix_and_match(row)
 
 
 def is_mix_and_match(row):

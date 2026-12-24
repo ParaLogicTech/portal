@@ -286,12 +286,15 @@ def reorder_items(sales_order: str, customer: str | None = None, cart_id: str | 
 	check_order_permission(sales_order_doc)
 
 	no_of_items_added = 0
+	unavailable_items = []
 	for d in sales_order_doc.get("items"):
 		if not d.item_code or is_pricing_rule_free_item(d):
 			continue
 		if cart_doc.get_item_row(d.item_code):
 			continue
-		if not is_system_user() and not frappe.has_permission("Item", doc=d.item_code):
+		if not can_order_item(d.item_code):
+			if d.item_name not in unavailable_items:
+				unavailable_items.append(d.item_name)
 			continue
 
 		_update_item_qty(cart_doc, d.item_code, d.qty, d.uom)
@@ -299,9 +302,17 @@ def reorder_items(sales_order: str, customer: str | None = None, cart_id: str | 
 
 	out = update_cart(cart_doc)
 	out["no_of_items_added"] = no_of_items_added
+	out["unavailable_items"] = unavailable_items
 	out["sales_order"] = sales_order_doc.name
 
 	return out
+
+
+def can_order_item(item_code):
+	if frappe.get_cached_value("Item", item_code, "disabled"):
+		return False
+
+	return is_system_user() or frappe.has_permission("Item", doc=item_code)
 
 
 @frappe.whitelist(allow_website=True)

@@ -8,6 +8,7 @@ from portal.permissions import (
 	check_customer_permission,
 	check_price_conditions,
 	get_own_fields,
+	is_system_user,
 	remove_prices_from_dict,
 )
 from portal.utils import get_sales_portal_company
@@ -140,7 +141,7 @@ def get_item_prices(customer: str | None = None):
 		"price_list_currency": None,
 	})
 
-	if are_item_prices_hidden(customer) or (not customer and are_prices_hidden_from_user()):
+	if are_item_prices_hidden(customer) or (not customer and not is_system_user()):
 		return out
 
 	# Determine Price List

@@ -95,6 +95,7 @@ scheduler_events = {
 	],
 }
 
+after_install = "portal.install.after_install"
 after_migrate = "portal.install.setup_customer_role_profile"
 
 before_tests = "erpnext.setup.utils.before_tests"

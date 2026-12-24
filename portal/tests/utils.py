@@ -31,8 +31,6 @@ class PortalTestCase(FrappeTestCase):
 	def setUpClass(cls):
 		super().setUpClass()
 
-		# On a new site the role gets desk access, which would make portal users System Users
-		frappe.db.set_value("Role", "Customer", "desk_access", 0)
 		frappe.db.set_single_value("Sales Portal Settings", "company", COMPANY)
 
 		get_user_with_roles(SALES_USER, "Sales User")

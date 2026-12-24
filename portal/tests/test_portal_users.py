@@ -1,5 +1,6 @@
 import frappe
 
+from portal.install import setup_customer_role_profile
 from portal.tests.utils import CUSTOMER, CUSTOMER_USER, SALES_USER, PortalTestCase, get_user_contact
 
 
@@ -22,3 +23,8 @@ class TestPortalUsers(PortalTestCase):
 		user = frappe.get_doc("User", SALES_USER)
 		user.add_roles("Customer")
 		self.assertEqual([d.role for d in user.roles], ["Sales User"])
+
+	def test_customer_role_has_no_desk_access(self):
+		frappe.db.set_value("Role", "Customer", "desk_access", 1)
+		setup_customer_role_profile()
+		self.assertEqual(frappe.db.get_value("Role", "Customer", "desk_access"), 0)

@@ -9,6 +9,7 @@ test("a customer signs in and places an order", async ({page, portal, admin}) =>
 	await expect(portal.item("Blue Paint")).toBeHidden();
 	await portal.item("Steel Hammer").click();
 	await portal.set_qty(3, "_Test UOM 1");
+	await expect(page.getByText("$3,000.00", {exact: true})).toBeVisible();
 
 	await portal.open_cart();
 	await expect(portal.total("Grand Total")).toContainText("3,000.00");

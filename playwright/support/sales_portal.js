@@ -27,10 +27,18 @@ export class SalesPortal {
 		await this.page.waitForURL("**/sales-portal/cart");
 	}
 
-	/** Changes the quantity and UOM of the only item in the cart */
 	async set_qty(qty, uom) {
-		await this.page.getByRole("spinbutton", {name: "Quantity"}).fill(String(qty));
-		await this.page.getByRole("combobox", {name: "UOM"}).selectOption(uom);
+		await this.qty.fill(String(qty));
+		await this.uom.selectOption(uom);
+	}
+
+	/** The quantity and UOM fields of the only item in the cart */
+	get qty() {
+		return this.page.getByRole("spinbutton", {name: "Quantity"});
+	}
+
+	get uom() {
+		return this.page.getByRole("combobox", {name: "UOM"});
 	}
 
 	total(label) {

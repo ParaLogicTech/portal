@@ -14,6 +14,14 @@ export const test = base.extend({
 	portal: async ({page}, use) => {
 		await use(new SalesPortal(page));
 	},
+
+	/** A new customer, signed in and selected in the portal */
+	customer: async ({page, admin, portal}, use) => {
+		const customer = await admin.make_customer();
+		await portal.sign_in(customer.user);
+		await expect(page.getByRole("button", {name: customer.customer_name})).toBeVisible();
+		await use(customer);
+	},
 });
 
 export {expect};

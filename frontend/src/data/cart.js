@@ -694,7 +694,16 @@ const reorder_items_resource = createResource({
 				"message": `<b>${data.no_of_items_added}</b> Items added to cart from Order ${data.sales_order}`,
 				"variant": "success",
 			});
-		} else {
+		}
+
+		if (data.unavailable_items.length) {
+			createAlert({
+				"title": "Items Not Available",
+				"message": `Not added from Order ${data.sales_order}: <b>${data.unavailable_items.join(", ")}</b>`,
+				"variant": "warning",
+				"timeout": 10,
+			});
+		} else if (!cint(data.no_of_items_added)) {
 			createAlert({
 				"title": "Items Already Added",
 				"message": `All Items from Order ${data.sales_order} are already added to cart`,

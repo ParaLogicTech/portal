@@ -1,9 +1,10 @@
 import frappe
 from erpnext.setup.utils import make_global_test_records
 
+from portal.tests.test_offers import make_free_item_offer
 from portal.tests.utils import COMPANY, make_portal_item
 
-ITEMS = ["Blue Paint", "Steel Hammer"]
+ITEMS = ["Blue Paint", "Steel Hammer", "Garden Hose", "Hose Nozzle"]
 
 
 def make_ui_test_records():
@@ -16,3 +17,5 @@ def make_ui_test_records():
 	frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)
 	for item in ITEMS:
 		make_portal_item(item)
+
+	make_free_item_offer(items=[{"item_code": "Garden Hose"}], free_item="Hose Nozzle")

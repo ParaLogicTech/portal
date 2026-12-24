@@ -50,11 +50,15 @@ def set_print_pricing_rule_descriptions(doc, doc_dict):
 
 def notify_portal_users(doc, users=None):
 	"""Customers can't subscribe to orders and carts"""
-	if frappe.flags.in_patch or not doc.customer or frappe.db.get_value("Customer", doc.customer, "disabled"):
+	if frappe.flags.in_patch or not doc.customer:
+		return
+
+	customer = frappe.get_cached_doc("Customer", doc.customer)
+	if customer.disabled:
 		return
 
 	if users is None:
-		users = frappe.get_all("Customer Portal User", {"parenttype": "Customer", "parent": doc.customer}, pluck="user")
+		users = [d.user for d in customer.portal_users]
 
 	message = {"modified": doc.modified, "doctype": doc.doctype, "name": doc.name}
 	for user in users:

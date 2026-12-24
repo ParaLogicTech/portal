@@ -23,7 +23,7 @@ class Cart(SellingController):
 
 	def validate(self):
 		self.clear_outdated_rates()
-		self.validate_customer_address_and_contact()
+		self.clear_unpermitted_address_and_contact()
 		super().validate()
 		self.set_is_customer_cart()
 		self.set_sales_person_from_user()
@@ -80,27 +80,24 @@ class Cart(SellingController):
 		row.discount_amount = None
 		row.margin_rate_or_amount = None
 
-	def validate_customer_address_and_contact(self):
+	def clear_unpermitted_address_and_contact(self):
 		if is_system_user():
 			return
 
-		# Always the default one: customers don't choose it
-		self.company_address = None
-
-		for fieldname, primary_fieldname in (
-			("customer_address", "customer_primary_address"),
-			("shipping_address_name", "customer_primary_address"),
-			("contact_person", "customer_primary_contact"),
+		# Empty fields get the customer's defaults in set_missing_values
+		for doctype, fieldname in (
+			("Address", "customer_address"),
+			("Address", "shipping_address_name"),
+			("Contact", "contact_person"),
 		):
-			value = self.get(fieldname)
-			if not value or not self.has_value_changed(fieldname):
-				continue
+			if self.get(fieldname) and not frappe.has_permission(doctype, doc=self.get(fieldname)):
+				self.set(fieldname, None)
 
-			# The customer's primary address or contact is set by default, even if it isn't linked to the customer
-			if value == frappe.get_cached_value("Customer", self.customer, primary_fieldname):
-				continue
+		if not self.shipping_address_name:
+			self.shipping_address = None
 
-			frappe.has_permission(self.meta.get_field(fieldname).options, "read", doc=value, throw=True)
+		# Customers don't choose the company's address
+		self.company_address = None
 
 	def validate_order_confirmed(self):
 		if self.order_confirmed and not self.get("items"):

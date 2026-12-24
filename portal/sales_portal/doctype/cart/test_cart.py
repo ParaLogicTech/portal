@@ -125,13 +125,57 @@ class TestCart(PortalTestCase):
 		other_address = make_address(OTHER_CUSTOMER)
 		contact = get_user_contact(CUSTOMER_USER)
 		other_contact = get_user_contact(OTHER_CUSTOMER_USER)
+		frappe.db.set_value("Contact", other_contact, {
+			"email_id": "other@example.com", "mobile_no": "0300", "phone": "0420",
+		})
+		frappe.clear_document_cache("Contact", other_contact)
 
 		frappe.set_user(CUSTOMER_USER)
 		add_to_cart()
 		self.assertEqual(set_cart_value("customer_address", address).customer_address, address)
 		self.assertEqual(set_cart_value("contact_person", contact).contact_person, contact)
-		self.assertRaises(frappe.PermissionError, set_cart_value, "customer_address", other_address)
-		self.assertRaises(frappe.PermissionError, set_cart_value, "contact_person", other_contact)
+
+		# Replaced by the customer's own, with its details
+		contact_details = frappe.db.get_value("Contact", contact, ["email_id", "mobile_no", "phone"])
+		for cart in (
+			set_cart_value("customer_address", other_address),
+			set_cart_value("contact_person", other_contact),
+		):
+			self.assertEqual((cart.customer_address, cart.contact_person), (address, contact))
+			self.assertEqual(
+				[cart.contact_email or None, cart.contact_mobile or None, cart.contact_phone or None],
+				[d or None for d in contact_details],
+			)
+			self.assertNotIn(OTHER_CUSTOMER_USER, cart.contact_display)
+
+	def test_address_and_contact_without_default(self):
+		frappe.set_user("Administrator")
+		other_address = make_address(OTHER_CUSTOMER)
+		other_contact = get_user_contact(OTHER_CUSTOMER_USER)
+		frappe.db.delete("Dynamic Link", {"link_doctype": "Customer", "link_name": CUSTOMER})
+
+		frappe.set_user(CUSTOMER_USER)
+		add_to_cart()
+		set_cart_value("customer_address", other_address)
+		cart = set_cart_value("contact_person", other_contact)
+		for fieldname in (
+			"customer_address", "address_display", "contact_person", "contact_display", "contact_email",
+			"contact_mobile", "contact_phone",
+		):
+			self.assertFalse(cart.get(fieldname), fieldname)
+
+	def test_shipping_and_company_address(self):
+		frappe.set_user("Administrator")
+		address = make_address(CUSTOMER)
+		other_address = make_address(OTHER_CUSTOMER)
+
+		frappe.set_user(CUSTOMER_USER)
+		cart = frappe.get_doc("Cart", add_to_cart().name)
+		company_address = cart.company_address
+		cart.update({"shipping_address_name": other_address, "company_address": other_address})
+		cart.save()
+		self.assertEqual((cart.shipping_address_name, cart.company_address), (address, company_address))
+		self.assertNotIn(OTHER_CUSTOMER, cart.shipping_address)
 
 	def test_primary_contact_without_link(self):
 		contact = get_user_contact(OTHER_CUSTOMER_USER)

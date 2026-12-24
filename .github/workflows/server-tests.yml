@@ -143,6 +143,52 @@ jobs:
             cat "$f"
           done
 
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    services:
+      mariadb:
+        image: mariadb:10.6.24
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v7
+
+      - name: Setup Bench
+        uses: ./.github/actions/setup-bench
+        with:
+          frappe_repo: ${{ inputs.frappe_repo }}
+          frappe_branch: ${{ inputs.frappe_branch }}
+          crm_repo: ${{ inputs.crm_repo }}
+          crm_branch: ${{ inputs.crm_branch }}
+          erpnext_repo: ${{ inputs.erpnext_repo }}
+          erpnext_branch: ${{ inputs.erpnext_branch }}
+          github_token: ${{ github.token }}
+
+      - name: Run Tests
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site set-config allow_tests true
+          bench --site test_site run-tests --app portal
+
+      - name: Show bench output
+        if: ${{ always() }}
+        run: |
+          # an earlier failure has no bench output to show
+          cd /home/runner/frappe-bench 2>/dev/null || exit 0
+          cat bench_start.log || true
+          for f in logs/*.log*; do
+            echo "Printing log: $f"
+            cat "$f"
+          done
+
   # Updates a site from the code before the change to the code after it, as a deploy does: a site installed from
   # the base commit, then migrated on this commit. This runs the new patches and syncs changed DocTypes over an
   # existing schema, which the install job can't check (a fresh install marks every patch as done).

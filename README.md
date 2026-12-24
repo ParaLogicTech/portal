@@ -84,8 +84,8 @@ The frontend is a Vue 3 app using [frappe-ui](https://github.com/frappe/frappe-u
 ## Contributing
 
 1. Branch from `version-15` and open a pull request against `version-15` on this repository.
-2. There is no test suite yet. Check changes on a site with the portal installed, both as a sales person and as a
-   customer user.
+2. Add or update tests, and run them on a test site: `bench --site <test-site> run-tests --app portal`. Check frontend
+   changes in the portal, both as a sales person and as a customer user.
 3. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`fix: …`, `feat: …`).
    So do pull request titles: they decide the next version.
 4. Fill in the "Release notes" section of the pull request template for changes users will notice, in plain words

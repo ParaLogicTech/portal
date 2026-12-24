@@ -23,6 +23,7 @@ class Cart(SellingController):
 
 	def validate(self):
 		self.clear_outdated_rates()
+		self.validate_customer_address_and_contact()
 		super().validate()
 		self.set_is_customer_cart()
 		self.set_sales_person_from_user()
@@ -78,6 +79,28 @@ class Cart(SellingController):
 		row.discount_percentage = None
 		row.discount_amount = None
 		row.margin_rate_or_amount = None
+
+	def validate_customer_address_and_contact(self):
+		if is_system_user():
+			return
+
+		# Always the default one: customers don't choose it
+		self.company_address = None
+
+		for fieldname, primary_fieldname in (
+			("customer_address", "customer_primary_address"),
+			("shipping_address_name", "customer_primary_address"),
+			("contact_person", "customer_primary_contact"),
+		):
+			value = self.get(fieldname)
+			if not value or not self.has_value_changed(fieldname):
+				continue
+
+			# The customer's primary address or contact is set by default, even if it isn't linked to the customer
+			if value == frappe.get_cached_value("Customer", self.customer, primary_fieldname):
+				continue
+
+			frappe.has_permission(self.meta.get_field(fieldname).options, "read", doc=value, throw=True)
 
 	def validate_order_confirmed(self):
 		if self.order_confirmed and not self.get("items"):

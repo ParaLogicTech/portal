@@ -11,6 +11,7 @@ from portal.sales_portal.api.cart import (
 	get_cart,
 	place_order,
 	reorder_items,
+	update_cart_value,
 	update_item_qty,
 	update_item_value,
 )
@@ -24,6 +25,8 @@ from portal.tests.utils import (
 	PRICE_LIST,
 	SALES_USER,
 	PortalTestCase,
+	get_user_contact,
+	make_address,
 	set_customer_price_list,
 )
 
@@ -116,6 +119,26 @@ class TestCart(PortalTestCase):
 		self.assertRaises(frappe.PermissionError, add_to_cart)
 		self.assertRaises(frappe.PermissionError, place_order, cart_id=cart.name)
 
+	def test_address_and_contact(self):
+		frappe.set_user("Administrator")
+		address = make_address(CUSTOMER)
+		other_address = make_address(OTHER_CUSTOMER)
+		contact = get_user_contact(CUSTOMER_USER)
+		other_contact = get_user_contact(OTHER_CUSTOMER_USER)
+
+		frappe.set_user(CUSTOMER_USER)
+		add_to_cart()
+		self.assertEqual(set_cart_value("customer_address", address).customer_address, address)
+		self.assertEqual(set_cart_value("contact_person", contact).contact_person, contact)
+		self.assertRaises(frappe.PermissionError, set_cart_value, "customer_address", other_address)
+		self.assertRaises(frappe.PermissionError, set_cart_value, "contact_person", other_contact)
+
+	def test_primary_contact_without_link(self):
+		contact = get_user_contact(OTHER_CUSTOMER_USER)
+		frappe.db.set_value("Customer", CUSTOMER, "customer_primary_contact", contact)
+		frappe.clear_document_cache("Customer", CUSTOMER)
+		self.assertEqual(add_to_cart().contact_person, contact)
+
 	def test_place_order(self):
 		cart = add_to_cart(qty=2)
 		out = place_order(customer=CUSTOMER, cart_id=cart.name)
@@ -170,3 +193,7 @@ def add_to_cart(item_code=ITEM, qty=1, uom=None):
 
 def change_rate(rate):
 	return update_item_value(ITEM, "rate", rate, customer=CUSTOMER)["doc"]["items"][0]
+
+
+def set_cart_value(fieldname, value):
+	return update_cart_value(fieldname, value, customer=CUSTOMER)["doc"]

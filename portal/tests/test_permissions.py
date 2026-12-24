@@ -14,6 +14,7 @@ from portal.tests.utils import (
 	SALES_USER,
 	PortalTestCase,
 	get_user_contact,
+	make_address,
 )
 
 
@@ -95,16 +96,3 @@ class TestPermissions(PortalTestCase):
 
 def get_listed_items():
 	return [d.name for d in get_item_list(filters={"name": ["in", ITEMS]})]
-
-
-def make_address(customer):
-	return frappe.get_doc({
-		"doctype": "Address",
-		"address_title": customer,
-		"address_type": "Office",
-		"address_line1": "Station Road",
-		"city": "_Test City",
-		"state": "Test State",
-		"country": "India",
-		"links": [{"link_doctype": "Customer", "link_name": customer}],
-	}).insert().name

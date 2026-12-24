@@ -96,6 +96,12 @@ class Cart(SellingController):
 		# Customers don't choose the company's address
 		self.company_address = None
 
+	def set_missing_lead_customer_details(self):
+		if self.customer and not self.contact_person:
+			self.contact_person = get_portal_user_contact(self.customer)
+
+		super().set_missing_lead_customer_details()
+
 	def validate_order_confirmed(self):
 		if self.order_confirmed and not self.get("items"):
 			frappe.throw(_("Cannot Confirm Order because Cart is empty"))
@@ -189,6 +195,15 @@ class Cart(SellingController):
 			self.flags.previous_status = self.db_get("status")
 
 		super().set_status(update=update, status=status, update_modified=update_modified)
+
+
+def get_portal_user_contact(customer):
+	portal_users = frappe.get_cached_doc("Customer", customer).portal_users
+	contact = next((d.user_contact for d in portal_users if d.user == frappe.session.user), None)
+
+	# If its link to the customer was removed, the primary contact is used
+	if contact and frappe.has_permission("Contact", "read", doc=contact):
+		return contact
 
 
 def validate_item_uom(item_code, uom):

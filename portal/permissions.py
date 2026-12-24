@@ -336,6 +336,11 @@ def get_sales_persons_by_customers(customers):
 	return sales_persons
 
 
+def hide_prices_before_print(doc):
+	if not is_system_user() and are_item_prices_hidden(doc.customer):
+		remove_prices_from_transaction(doc)
+
+
 def remove_prices_from_transaction(doc):
 	def remove_prices_from_doc(doc):
 		for df in doc.meta.fields:
@@ -357,10 +362,6 @@ def remove_prices_from_dict(data, doctype):
 		df = meta.get_field(k)
 		if df and is_price_field(df):
 			data[k] = None
-
-
-def is_price_field(df):
-	return df.fieldtype == "Currency" or df.fieldname in OTHER_PRICE_FIELDS
 
 
 def get_own_fields(doctype, fields):
@@ -394,6 +395,14 @@ def check_price_conditions(doctype, filters=None, order_by=None, group_by=None):
 		throw_doctype_permission_error(doctype)
 
 
+def is_price_field(df):
+	return df.fieldtype == "Currency" or df.fieldname in OTHER_PRICE_FIELDS
+
+
+def are_prices_hidden_from_user():
+	return not is_system_user() and any(are_item_prices_hidden(c) for c in get_user_customers())
+
+
 def are_item_prices_hidden(customer=None, hide_customer_item_prices=None):
 	show_item_prices = frappe.db.get_single_value("Sales Portal Settings", "show_item_prices")
 	if show_item_prices == "Hide Item Prices":
@@ -409,15 +418,6 @@ def are_item_prices_hidden(customer=None, hide_customer_item_prices=None):
 			return True
 
 	return False
-
-
-def are_prices_hidden_from_user():
-	return not is_system_user() and any(are_item_prices_hidden(c) for c in get_user_customers())
-
-
-def hide_prices_before_print(doc):
-	if not is_system_user() and are_item_prices_hidden(doc.customer):
-		remove_prices_from_transaction(doc)
 
 
 def get_user_home_page(user):

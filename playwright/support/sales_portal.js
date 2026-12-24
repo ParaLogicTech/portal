@@ -58,6 +58,11 @@ export class SalesPortal {
 		return this.page.getByRole("combobox", {name: "UOM"});
 	}
 
+	/** Waits until the page gets live updates */
+	async wait_for_socket() {
+		await this.page.waitForFunction(() => window.$socket?.connected);
+	}
+
 	total(label) {
 		return this.page.getByText(label, {exact: true}).locator("..");
 	}

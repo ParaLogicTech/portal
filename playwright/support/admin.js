@@ -13,7 +13,7 @@ export class Admin {
 
 	/** `user` signs in for the customer. A new one is made unless given. */
 	async make_customer(values = {}, user = null) {
-		user ||= await this.make_customer_user();
+		user ||= await this.make_user("Customer");
 		const customer = await this.insert("Customer", {
 			customer_name: `Customer ${randomUUID()}`,
 			customer_type: "Individual",
@@ -26,14 +26,14 @@ export class Admin {
 		return {name: customer.name, customer_name: customer.customer_name, user};
 	}
 
-	async make_customer_user() {
+	async make_user(role) {
 		const user = {email: `${randomUUID()}@example.com`, password: randomUUID()};
 		await this.insert("User", {
 			email: user.email,
-			first_name: "Portal Customer",
+			first_name: "Portal User",
 			new_password: user.password,
 			send_welcome_email: 0,
-			roles: [{role: "Customer"}],
+			roles: [{role}],
 		});
 
 		return user;
@@ -43,8 +43,16 @@ export class Admin {
 		return (await this.post(`/api/resource/${doctype}`, values)).data;
 	}
 
+	async update(doctype, name, values) {
+		return (await this.send("put", `/api/resource/${doctype}/${name}`, values)).data;
+	}
+
 	async post(url, data) {
-		const response = await this.request.post(url, {data});
+		return await this.send("post", url, data);
+	}
+
+	async send(method, url, data) {
+		const response = await this.request[method](url, {data});
 		expect(response.ok(), `${url}: ${response.status()} ${await response.text()}`).toBeTruthy();
 		return await response.json();
 	}

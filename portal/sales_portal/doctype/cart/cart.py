@@ -198,11 +198,8 @@ class Cart(SellingController):
 
 
 def get_portal_user_contact(customer):
-	contact = frappe.db.get_value("Customer Portal User", {
-		"parenttype": "Customer",
-		"parent": customer,
-		"user": frappe.session.user,
-	}, "user_contact")
+	portal_users = frappe.get_cached_doc("Customer", customer).portal_users
+	contact = next((d.user_contact for d in portal_users if d.user == frappe.session.user), None)
 
 	# If its link to the customer was removed, the primary contact is used
 	if contact and frappe.has_permission("Contact", "read", doc=contact):

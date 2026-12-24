@@ -186,7 +186,7 @@ class TestCart(PortalTestCase):
 		other_address = make_address(OTHER_CUSTOMER)
 		other_contact = get_user_contact(OTHER_CUSTOMER_USER)
 		frappe.db.delete("Dynamic Link", {"link_doctype": "Customer", "link_name": CUSTOMER})
-		frappe.db.set_value("Customer Portal User", {"parent": CUSTOMER}, "user_contact", None)
+		self.set_user_contact(None)
 
 		frappe.set_user(CUSTOMER_USER)
 		add_to_cart()
@@ -311,6 +311,7 @@ class TestCart(PortalTestCase):
 
 	def set_user_contact(self, contact):
 		frappe.db.set_value("Customer Portal User", {"parent": CUSTOMER, "user": CUSTOMER_USER}, "user_contact", contact)
+		frappe.clear_document_cache("Customer", CUSTOMER)
 
 	def disable_item(self, item_code):
 		frappe.db.set_value("Item", item_code, "disabled", 1)

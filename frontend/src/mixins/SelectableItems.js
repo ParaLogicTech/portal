@@ -25,7 +25,7 @@ const SelectableItems = {
 		},
 
 		get_row_by_item_code(item_code) {
-			return this.selectable_items_list.find(d => d.item_code === item_code);
+			return this.selectable_items_elements.find(d => d.item_code === item_code);
 		},
 	},
 };

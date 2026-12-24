@@ -184,12 +184,7 @@ export const cart = reactive({
 			return false;
 		}
 
-		if (row.is_free_item && !row.mix_and_match) {
-			let paid_row = cart.get_row_by_item(row.item_code, 0);
-			return !paid_row;
-		} else {
-			return true;
-		}
+		return !this.is_offer_free_item(row);
 	},
 
 	can_edit_rate(row) {
@@ -207,6 +202,11 @@ export const cart = reactive({
 		return !!settings.value.is_system_user;
 	},
 
+	// Mix and match makes rows that were added to the cart free, so those can still be changed
+	is_offer_free_item(row) {
+		return !!(row.is_free_item && row.pricing_rules && !row.mix_and_match);
+	},
+
 	has_mix_and_match_free_item(row) {
 		if (!row?.item_code) {
 			return false;
@@ -217,7 +217,7 @@ export const cart = reactive({
 	},
 
 	has_item(item_code) {
-		return this.get_rows_by_item(item_code).length > 0;
+		return this.get_rows_by_item(item_code).some(row => !this.is_offer_free_item(row));
 	},
 
 	get_row_by_item(item_code, is_free_item) {

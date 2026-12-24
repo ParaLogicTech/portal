@@ -1,6 +1,7 @@
 import erpnext
 import frappe
 from erpnext.accounts.doctype.pricing_rule.utils import get_applied_pricing_rules
+from frappe.utils import cint
 
 
 def get_sales_portal_company():
@@ -22,18 +23,23 @@ def set_thumbnail_for_line_items(doc_dict):
 
 def set_is_mix_and_match_for_line_items(doc_dict):
 	for row in doc_dict.get("items"):
-		row.mix_and_match = 0
-		if not row.get("pricing_rules") and not row.get("is_free_item"):
-			continue
+		row.mix_and_match = cint(is_mix_and_match(row))
 
-		pricing_rules = get_applied_pricing_rules(row.get("pricing_rules"))
-		for pricing_rule in pricing_rules:
-			try:
-				pr_doc = frappe.get_cached_doc("Pricing Rule", pricing_rule)
-				if pr_doc.get("mix_and_match"):
-					row.mix_and_match = 1
-			except frappe.DoesNotExistError:
-				pass
+
+def is_offer_free_item(row):
+	"""A free row that an offer adds. Mix and match makes rows that were added to the cart free instead"""
+	return bool(row.get("is_free_item") and row.get("pricing_rules")) and not is_mix_and_match(row)
+
+
+def is_mix_and_match(row):
+	for pricing_rule in get_applied_pricing_rules(row.get("pricing_rules")):
+		try:
+			if frappe.get_cached_doc("Pricing Rule", pricing_rule).get("mix_and_match"):
+				return True
+		except frappe.DoesNotExistError:
+			pass
+
+	return False
 
 
 def set_print_pricing_rule_descriptions(doc, doc_dict):

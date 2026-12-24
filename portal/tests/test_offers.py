@@ -1,7 +1,7 @@
 import frappe
 from erpnext.accounts.doctype.pricing_rule.test_pricing_rule import create_pricing_rule
 
-from portal.sales_portal.api.cart import change_cart_customer, get_cart, place_order, update_item_qty
+from portal.sales_portal.api.cart import change_cart_customer, get_cart, place_order, reorder_items, update_item_qty
 from portal.sales_portal.api.items import get_item_prices
 from portal.tests.utils import (
 	COMPANY,
@@ -72,16 +72,62 @@ class TestOffers(PortalTestCase):
 
 	def test_free_item_that_is_also_bought(self):
 		make_free_item_offer()
+		offer_rows = [(ITEM, 2, 0, 100), (ITEM_IN_SUBGROUP, 1, 1, 0)]
+
+		for user in (CUSTOMER_USER, SALES_USER):
+			for bought_first in (True, False):
+				frappe.set_user(user)
+				if bought_first:
+					add_to_cart(ITEM_IN_SUBGROUP, qty=3)
+				add_to_cart(ITEM, qty=2)
+				for qty in (3, 5):
+					cart = add_to_cart(ITEM_IN_SUBGROUP, qty=qty)
+					self.assertCountEqual(get_rows(cart), [*offer_rows, (ITEM_IN_SUBGROUP, qty, 0, 100)])
+					self.assertEqual(cart.grand_total, 200 + qty * 100)
+
+				cart = add_to_cart(ITEM_IN_SUBGROUP, qty=0)
+				self.assertCountEqual(get_rows(cart), offer_rows)
+
+				cart = add_to_cart(ITEM_IN_SUBGROUP, qty=1)
+				self.assertEqual(cart.grand_total, 300)
+				self.assert_order_matches_cart(cart)
+
+	def test_free_row_cannot_be_changed(self):
+		make_free_item_offer()
 
 		frappe.set_user(CUSTOMER_USER)
-		add_to_cart(ITEM_IN_SUBGROUP, qty=3)
+		free_row = add_to_cart(ITEM, qty=2)["items"][1]
+		for qty, bought_rows in ((0, []), (4, [(ITEM_IN_SUBGROUP, 4, 0, 100)])):
+			cart = update_item_qty(ITEM_IN_SUBGROUP, qty, customer=CUSTOMER, row_id=free_row.name)["doc"]
+			self.assertCountEqual(get_rows(cart), [(ITEM, 2, 0, 100), (ITEM_IN_SUBGROUP, 1, 1, 0), *bought_rows])
+
+	def test_same_item_free(self):
+		make_free_item_offer(free_item=None, same_item=1)
+
+		frappe.set_user(CUSTOMER_USER)
+		for qty in (2, 4):
+			cart = add_to_cart(ITEM, qty=qty)
+			self.assertEqual(get_rows(cart), [(ITEM, qty, 0, 100), (ITEM, 1, 1, 0)])
+		self.assert_order_matches_cart(cart)
+
+		frappe.set_user(CUSTOMER_USER)
+		add_to_cart(ITEM, qty=2)
+		self.assertEqual(get_rows(add_to_cart(ITEM, qty=0)), [])
+
+	def test_reorder(self):
+		make_free_item_offer()
+
+		frappe.set_user(CUSTOMER_USER)
 		cart = add_to_cart(ITEM, qty=2)
-		self.assertCountEqual(get_rows(cart), [
-			(ITEM, 2, 0, 100),
-			(ITEM_IN_SUBGROUP, 1, 1, 0),
-			(ITEM_IN_SUBGROUP, 3, 0, 100),
-		])
-		self.assertEqual(cart.grand_total, 500)
+		sales_order = place_order(customer=CUSTOMER, cart_id=cart.name)["sales_order"]
+		out = reorder_items(sales_order, customer=CUSTOMER)
+		self.assertEqual(out["no_of_items_added"], 1)
+		self.assertEqual(get_rows(out["doc"]), get_rows(cart))
+
+		# Without the offer, the item that was free isn't bought instead
+		add_to_cart(ITEM, qty=0)
+		frappe.db.set_value("Pricing Rule", {"free_item": ITEM_IN_SUBGROUP}, "disable", 1)
+		self.assertEqual(get_rows(reorder_items(sales_order, customer=CUSTOMER)["doc"]), [(ITEM, 2, 0, 100)])
 
 	def test_free_item_hidden_from_customers(self):
 		make_free_item_offer(free_item=ITEM_HIDDEN_FROM_CUSTOMERS)

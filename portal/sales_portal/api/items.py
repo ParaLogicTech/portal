@@ -125,7 +125,7 @@ def get_brand_list(doctype="Brand", fields=None, filters=None, order_by=None, st
 
 
 @frappe.whitelist(allow_website=True)
-def get_item_prices(customer=None):
+def get_item_prices(customer: str | None = None):
 	from erpnext.accounts.party import get_default_price_list, get_party_default_currency
 	from erpnext.stock.report.item_prices.item_prices import get_item_price_data, process_filters
 
@@ -140,7 +140,7 @@ def get_item_prices(customer=None):
 		"price_list_currency": None,
 	})
 
-	if are_item_prices_hidden(customer):
+	if are_item_prices_hidden(customer) or (not customer and are_prices_hidden_from_user()):
 		return out
 
 	# Determine Price List

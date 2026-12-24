@@ -53,6 +53,17 @@ class TestSalesPortalSettings(PortalTestCase):
 		set_show_item_prices("Hide Item Prices")
 		self.assertEqual(get_item_prices(CUSTOMER).item_prices_map, {})
 
+	def test_standard_prices(self):
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(get_item_prices().item_prices_map[ITEM]["price_list_rate"], 100)
+
+		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)
+		frappe.clear_document_cache("Customer", CUSTOMER)
+		self.assertEqual(get_item_prices().item_prices_map, {})
+
+		frappe.set_user(SALES_USER)
+		self.assertEqual(get_item_prices().item_prices_map[ITEM]["price_list_rate"], 100)
+
 	def test_customer_price_list(self):
 		set_customer_price_list(rate=80)
 

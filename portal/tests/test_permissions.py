@@ -1,5 +1,6 @@
 import frappe
 
+from portal.sales_portal.api.cart import get_cart
 from portal.sales_portal.api.items import get_item_list
 from portal.tests.utils import (
 	CUSTOMER,
@@ -19,6 +20,16 @@ from portal.tests.utils import (
 
 
 class TestPermissions(PortalTestCase):
+	def test_methods_are_for_desk_users(self):
+		unmarked_method = frappe.whitelist()(lambda: None)
+
+		frappe.set_user(SALES_USER)
+		frappe.is_whitelisted(unmarked_method)
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertRaises(frappe.PermissionError, frappe.is_whitelisted, unmarked_method)
+		frappe.is_whitelisted(get_cart)
+
 	def test_customers(self):
 		frappe.set_user(CUSTOMER_USER)
 		self.assertEqual(frappe.get_list("Customer", pluck="name"), [CUSTOMER])

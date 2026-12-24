@@ -4,10 +4,13 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.permissions import add_permission, update_permission_property
+from frappe.realtime import can_subscribe_doc
 from frappe.utils import add_days, getdate, nowdate
 
 from portal.sales_portal.api.cart import (
 	change_cart_customer,
+	clear_cart,
 	get_cart,
 	place_order,
 	reorder_items,
@@ -127,6 +130,7 @@ class TestCart(PortalTestCase):
 		self.assertEqual((row.rate, row.discount_percentage), (80, 20))
 
 	def test_price_fields(self):
+		self.let_customers_save_carts()
 		add_to_cart()
 		self.assertEqual(self.change_price_fields().grand_total, 100)
 
@@ -136,6 +140,7 @@ class TestCart(PortalTestCase):
 		self.assertEqual((cart.items[0].rate, cart.additional_discount_percentage, cart.grand_total), (80, 50, 40))
 
 	def test_prices_of_new_rows(self):
+		self.let_customers_save_carts()
 		cart = frappe.get_doc("Cart", add_to_cart().name)
 		cart.append("items", {"item_code": ITEM_IN_SUBGROUP, "qty": 1, "uom": "_Test UOM", **LOWER_PRICES})
 		cart.save()
@@ -148,6 +153,7 @@ class TestCart(PortalTestCase):
 		self.assertEqual(cart.items[0].rate, 300)
 
 	def test_prices_of_new_cart(self):
+		self.let_customers_save_carts()
 		set_customer_price_list(rate=90)
 		for user, rate, total in ((CUSTOMER_USER, 90, 90), (SALES_USER, 80, 40)):
 			frappe.set_user(user)
@@ -173,6 +179,7 @@ class TestCart(PortalTestCase):
 		self.assertEqual(add_to_cart(qty=2).grand_total, 180)
 
 	def test_transaction_date(self):
+		self.let_customers_save_carts()
 		cart = frappe.get_doc("Cart", add_to_cart().name)
 		cart.transaction_date = add_days(nowdate(), -30)
 		cart.save()
@@ -214,6 +221,70 @@ class TestCart(PortalTestCase):
 		self.assertRaises(frappe.PermissionError, get_cart, customer=CUSTOMER)
 		self.assertRaises(frappe.PermissionError, add_to_cart)
 		self.assertRaises(frappe.PermissionError, place_order, cart_id=cart.name)
+
+	def test_carts_only_through_portal(self):
+		cart = frappe.get_doc("Cart", add_to_cart().name)
+		cart.remarks = "Changed"
+		self.assertRaises(frappe.PermissionError, cart.save)
+		self.assertRaises(frappe.PermissionError, cart.submit)
+		self.assertRaises(frappe.PermissionError, frappe.copy_doc(cart).insert)
+		self.assertRaises(frappe.PermissionError, cart.check_permission, "read")
+		self.assertRaises(frappe.PermissionError, frappe.get_list, "Cart")
+		self.assertRaises(frappe.PermissionError, frappe.get_print, "Cart", cart.name)
+		self.assertRaises(frappe.PermissionError, can_subscribe_doc, "Cart", cart.name)
+
+	def test_cart_methods_for_another_customer(self):
+		cart = add_to_cart().name
+		frappe.set_user(OTHER_CUSTOMER_USER)
+		own_cart = update_item_qty(ITEM, 1, customer=OTHER_CUSTOMER)["doc"].name
+
+		for cart_args in ({"cart_id": cart}, {"customer": CUSTOMER}, {"customer": OTHER_CUSTOMER, "cart_id": cart}):
+			for method, args in (
+				(get_cart, ()),
+				(update_item_qty, (ITEM, 5)),
+				(update_item_value, (ITEM, "rate", 1)),
+				(update_cart_value, ("remarks", "Changed")),
+				(clear_cart, ()),
+				(reorder_items, ("SO",)),
+				(place_order, ()),
+			):
+				self.assertRaises(frappe.PermissionError, method, *args, **cart_args)
+		self.assertRaises(frappe.PermissionError, change_cart_customer, OTHER_CUSTOMER, cart)
+		self.assertRaises(frappe.PermissionError, change_cart_customer, CUSTOMER, own_cart)
+		self.assertEqual(frappe.db.get_value("Cart", own_cart, "customer"), OTHER_CUSTOMER)
+
+		doc = frappe.get_doc("Cart", cart)
+		self.assertEqual((doc.docstatus, doc.customer, doc.remarks, doc.items[0].qty), (0, CUSTOMER, "", 1))
+
+	def test_users_of_one_customer_have_separate_carts(self):
+		cart = add_to_cart().name
+		frappe.db.set_value("Customer Portal User", {"user": OTHER_CUSTOMER_USER}, "parent", CUSTOMER)
+
+		frappe.set_user(OTHER_CUSTOMER_USER)
+		self.assertRaises(frappe.PermissionError, get_cart, cart_id=cart)
+		self.assertNotEqual(add_to_cart().name, cart)
+
+	def test_user_without_access(self):
+		cart = add_to_cart().name
+		frappe.set_user("Administrator")
+		frappe.get_doc("User", CUSTOMER_USER).remove_roles("Customer")
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertRaises(frappe.PermissionError, get_cart, cart_id=cart)
+		self.assertRaises(frappe.PermissionError, add_to_cart)
+
+		frappe.set_user("Guest")
+		self.assertRaises(frappe.PermissionError, get_cart, cart_id=cart)
+
+	def test_live_updates(self):
+		def get_notified_users():
+			with patch("frappe.publish_realtime") as publish:
+				add_to_cart(qty=2)
+			return [d.kwargs["user"] for d in publish.call_args_list if d.args[0] == "portal_doc_update"]
+
+		self.assertEqual(set(get_notified_users()), {CUSTOMER_USER})
+		frappe.set_user(SALES_USER)
+		self.assertEqual(get_notified_users(), [])
 
 	def test_address_and_contact(self):
 		frappe.set_user("Administrator")
@@ -262,6 +333,7 @@ class TestCart(PortalTestCase):
 			self.assertFalse(cart.get(fieldname), fieldname)
 
 	def test_shipping_and_company_address(self):
+		self.let_customers_save_carts()
 		frappe.set_user("Administrator")
 		address = make_address(CUSTOMER)
 		other_address = make_address(OTHER_CUSTOMER)
@@ -365,6 +437,15 @@ class TestCart(PortalTestCase):
 
 		frappe.set_user(OTHER_CUSTOMER_USER)
 		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
+
+	def let_customers_save_carts(self):
+		user = frappe.session.user
+		frappe.set_user("Administrator")
+		self.addCleanup(frappe.clear_cache, doctype="Cart")
+		add_permission("Cart", "Customer")
+		for ptype in ("create", "write"):
+			update_permission_property("Cart", "Customer", 0, ptype, 1)
+		frappe.set_user(user)
 
 	def change_price_fields(self):
 		cart = frappe.get_doc("Cart", get_cart(customer=CUSTOMER)["doc"].name)

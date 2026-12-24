@@ -6,7 +6,7 @@ def after_install():
 
 
 def setup_customer_role_profile():
-	remove_customer_role_desk_access()
+	setup_customer_role()
 
 	changed = False
 
@@ -25,7 +25,11 @@ def setup_customer_role_profile():
 		doc.save()
 
 
-def remove_customer_role_desk_access():
+def setup_customer_role():
+	if not frappe.db.exists("Role", "Customer"):
+		frappe.get_doc({"doctype": "Role", "role_name": "Customer", "desk_access": 0}).insert(ignore_permissions=True)
+		return
+
 	# frappe creates roles with desk access, which makes portal users System Users
 	role = frappe.get_doc("Role", "Customer")
 	if role.desk_access:

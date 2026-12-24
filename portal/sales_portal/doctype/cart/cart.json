@@ -1183,7 +1183,7 @@
  "icon": "fa fa-file-text",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-24 02:36:45.963041",
+ "modified": "2026-12-24 02:52:12.053168",
  "modified_by": "Administrator",
  "module": "Sales Portal",
  "name": "Cart",
@@ -1264,20 +1264,6 @@
    "permlevel": 2,
    "read": 1,
    "role": "Sales User (Read Only)"
-  },
-  {
-   "create": 1,
-   "if_owner": 1,
-   "read": 1,
-   "role": "Customer",
-   "submit": 1,
-   "write": 1
-  },
-  {
-   "if_owner": 1,
-   "permlevel": 2,
-   "read": 1,
-   "role": "Customer"
   },
   {
    "permlevel": 1,

@@ -5,6 +5,7 @@ from frappe.utils import cast, cint, flt, getdate
 
 from portal.permissions import (
 	are_item_prices_hidden,
+	check_cart_permission,
 	check_order_permission,
 	is_system_user,
 	remove_prices_from_transaction,
@@ -49,12 +50,22 @@ def get_cart_by_customer(customer, check_customer_exists=False):
 	if check_customer_exists and not frappe.db.exists("Customer", customer):
 		frappe.throw(_("Customer {0} does not exist").format(customer), exc=frappe.DoesNotExistError)
 
-	carts = frappe.get_list("Cart", filters={
+	filters = {
 		"customer": customer,
 		"status": "Draft",
 		"docstatus": 0,
 		"is_customer_cart": cint(not is_system_user()),
-	}, fields=["name", "owner"], order_by="creation desc")
+	}
+	if not is_system_user():
+		filters["owner"] = frappe.session.user
+
+	carts = frappe.get_list(
+		"Cart",
+		filters=filters,
+		fields=["name", "owner"],
+		order_by="creation desc",
+		ignore_permissions=not is_system_user(),
+	)
 
 	cart_same_owner = [d for d in carts if d.owner == frappe.session.user]
 
@@ -76,7 +87,7 @@ def get_cart_by_id(cart_id):
 
 	try:
 		cart_doc = frappe.get_doc("Cart", cart_id)
-		cart_doc.check_permission("read")
+		check_cart_permission(cart_doc)
 		if cart_doc.docstatus == 0 and cart_doc.status == "Draft":
 			return cart_doc
 
@@ -326,7 +337,7 @@ def update_cart(cart_doc):
 
 
 def process_cart(cart_doc, for_save):
-	cart_doc.check_permission("write" if for_save else "read")
+	check_cart_permission(cart_doc, "write" if for_save else "read")
 
 	cart_doc.transaction_date = getdate()
 

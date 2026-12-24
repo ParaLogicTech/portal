@@ -103,7 +103,7 @@ class TestOrders(PortalTestCase):
 		with patch("frappe.publish_realtime") as publish:
 			order.save()
 
-		users = [d.kwargs["user"] for d in publish.call_args_list if d.args[0] == "doc_update" and d.kwargs.get("user")]
+		users = [d.kwargs["user"] for d in publish.call_args_list if d.args[0] == "portal_doc_update"]
 		self.assertEqual(users, [CUSTOMER_USER])
 
 	def test_hidden_prices(self):

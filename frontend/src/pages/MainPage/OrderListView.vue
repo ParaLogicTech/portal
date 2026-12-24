@@ -139,13 +139,12 @@ export default {
 		this.reload();
 		subscribe_doctype($socket, "Sales Order");
 		$socket.on("list_update", this.handle_realtime_update);
-		// Customers only get this one
-		$socket.on("doc_update", this.handle_realtime_update);
+		$socket.on("portal_doc_update", this.handle_realtime_update);
 	},
 
 	deactivated() {
 		$socket.off("list_update", this.handle_realtime_update);
-		$socket.off("doc_update", this.handle_realtime_update);
+		$socket.off("portal_doc_update", this.handle_realtime_update);
 	},
 
 	resources: {

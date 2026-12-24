@@ -63,11 +63,13 @@ export default {
 		setup_realtime_updates() {
 			subscribe_doc($socket, "Sales Order", this.name);
 			$socket.on("doc_update", this.handle_realtime_update);
+			$socket.on("portal_doc_update", this.handle_realtime_update);
 		},
 
 		stop_realtime_updates(name) {
 			unsubscribe_doc($socket, "Sales Order", name);
 			$socket.off("doc_update", this.handle_realtime_update);
+			$socket.off("portal_doc_update", this.handle_realtime_update);
 		},
 
 		handle_realtime_update(data) {

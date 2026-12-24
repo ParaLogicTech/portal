@@ -1,6 +1,6 @@
 import frappe
 from frappe.client import get_list
-from frappe.utils import cint, cstr, getdate
+from frappe.utils import cint, cstr, flt, getdate
 
 from portal.permissions import (
 	are_item_prices_hidden,
@@ -208,6 +208,14 @@ def get_item_stock_data():
 	from portal.permissions import permission_query_conditions_item
 
 	frappe.has_permission("Item", "read", throw=True)
+
+	settings = frappe.get_cached_doc("Sales Portal Settings")
+	if settings.show_stock_availability == "Hide Stock Availability":
+		return {}
+
+	show_qty = settings.show_stock_availability == "Show Availability with Qty"
+	qty_field = "projected_qty" if settings.stock_availability_based_on == "Projected Qty" else "actual_qty"
+
 	item_permission_cond = cstr(permission_query_conditions_item()).replace("`tabItem`", "`item`")
 	item_permission_cond = f" and {item_permission_cond}" if item_permission_cond else ""
 
@@ -226,10 +234,11 @@ def get_item_stock_data():
 
 	out = {}
 	for d in bin_data:
-		d.uom = d.sales_uom or d.stock_uom
-		d.actual_qty = convert_item_uom_for(d.actual_qty, d.item_code, d.stock_uom, d.uom)
-		d.projected_qty = convert_item_uom_for(d.projected_qty, d.item_code, d.stock_uom, d.uom)
+		uom = d.sales_uom or d.stock_uom
+		available_qty = convert_item_uom_for(d[qty_field], d.item_code, d.stock_uom, uom)
 
-		out[d.item_code] = d
+		out[d.item_code] = {"is_available": flt(available_qty, 2) > 0}
+		if show_qty:
+			out[d.item_code].update({"available_qty": available_qty, "uom": uom})
 
 	return out

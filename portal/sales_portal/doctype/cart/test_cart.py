@@ -240,6 +240,8 @@ class TestCart(PortalTestCase):
 		set_cart_value("contact_person", primary_contact)
 		self.assertEqual(add_to_cart(qty=2).contact_person, primary_contact)
 
+		self.assertEqual(set_cart_value("contact_person", None).contact_person, get_user_contact(CUSTOMER_USER))
+
 	def test_unlinked_contact_of_portal_user(self):
 		primary_contact = self.set_primary_contact(CUSTOMER_USER)
 		self.set_user_contact(get_user_contact(OTHER_CUSTOMER_USER))

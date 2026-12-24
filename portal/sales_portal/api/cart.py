@@ -85,7 +85,6 @@ def make_cart_doc(customer):
 	cart_doc.customer = customer
 	if customer:
 		clear_customer_defaults(cart_doc)
-		cart_doc.contact_person = get_portal_user_contact(customer)
 
 	process_cart(cart_doc, for_save=False)
 	return cart_doc
@@ -97,18 +96,6 @@ def clear_customer_defaults(cart_doc):
 	cart_doc.conversion_rate = None
 	cart_doc.selling_price_list = None
 	cart_doc.plc_conversion_rate = None
-
-
-def get_portal_user_contact(customer):
-	contact = frappe.db.get_value("Customer Portal User", {
-		"parenttype": "Customer",
-		"parent": customer,
-		"user": frappe.session.user,
-	}, "user_contact")
-
-	# If its link to the customer was removed, the primary contact is used
-	if contact and frappe.has_permission("Contact", "read", doc=contact):
-		return contact
 
 
 @frappe.whitelist(allow_website=True)
@@ -124,7 +111,7 @@ def change_cart_customer(customer: str | None, cart_id: str | None):
 
 	cart_doc.customer = customer
 	cart_doc.customer_address = None
-	cart_doc.contact_person = get_portal_user_contact(customer)
+	cart_doc.contact_person = None
 	clear_customer_defaults(cart_doc)
 
 	for row in cart_doc.items:

@@ -4,7 +4,7 @@ test("a sales person changes the rate and discount, and places the order", async
 	const customer = await admin.make_customer();
 	await portal.sign_in(await admin.make_user("Sales User"));
 	await portal.select_customer(customer);
-	await portal.item("Steel Hammer").click();
+	await portal.add_item("Steel Hammer");
 	await portal.open_cart();
 
 	const rate = page.getByLabel("Rate", {exact: true});

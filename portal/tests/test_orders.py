@@ -67,6 +67,8 @@ class TestOrders(PortalTestCase):
 		frappe.set_user(CUSTOMER_USER)
 		orders = get_sales_order_list(
 			filters=[["Sales Order", "docstatus", "<", 2], ["Sales Order Item", "item_code", "=", ITEM]],
+			order_by="transaction_date desc, name desc",
+			group_by="name",
 		)
 		self.assertEqual([d.name for d in orders], [self.order])
 		self.assertNotIn("ignore_pricing_rule", get_sales_order_list(fields=["name", "ignore_pricing_rule"])[0])
@@ -74,23 +76,12 @@ class TestOrders(PortalTestCase):
 		for conditions in (
 			{"filters": [["User", "name", "like", "%"]]},
 			{"filters": {"ignore_pricing_rule": 1}},
+			{"order_by": "`tabUser`.`name`"},
+			{"order_by": "ignore_pricing_rule"},
+			{"order_by": "(select 1)"},
+			{"group_by": "sleep(1)"},
 		):
 			self.assertRaises(frappe.PermissionError, get_sales_order_list, **conditions)
-
-	def test_order_list_sorting(self):
-		order = frappe.get_doc("Sales Order", self.order)
-		order.append("items", frappe.copy_doc(order.items[0]).as_dict())
-		order.save()
-		orders = [make_draft_order(CUSTOMER), self.order]
-
-		frappe.set_user(CUSTOMER_USER)
-		filters = [["Sales Order Item", "item_code", "=", ITEM]]
-		for conditions in ({}, {"order_by": "name asc"}, {"order_by": "(select 1)"}, {"group_by": "customer"}):
-			self.assertEqual([d.name for d in get_sales_order_list(filters=filters, **conditions)], orders)
-
-		frappe.set_user(SALES_USER)
-		orders = get_sales_order_list(filters={"customer": CUSTOMER}, order_by="name asc")
-		self.assertEqual(orders[0].name, self.order)
 
 	def test_user_without_access(self):
 		frappe.get_doc("User", CUSTOMER_USER).remove_roles("Customer")
@@ -132,6 +123,8 @@ class TestOrders(PortalTestCase):
 		price_conditions = (
 			{"filters": {"grand_total": [">", 1]}},
 			{"filters": [["Sales Order Item", "rate", ">", 1]]},
+			{"order_by": "grand_total desc"},
+			{"group_by": "`tabSales Order`.`grand_total`"},
 		)
 
 		frappe.set_user(CUSTOMER_USER)

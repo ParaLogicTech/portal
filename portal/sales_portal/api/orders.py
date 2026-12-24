@@ -1,3 +1,5 @@
+import re
+
 import frappe
 from frappe import _
 from frappe.client import get_list
@@ -46,7 +48,7 @@ def get_sales_order_list(
 	if not is_system_user():
 		fields = get_own_fields(doctype, fields or [])
 	if are_prices_hidden_from_user():
-		check_price_conditions(doctype, filters)
+		check_price_conditions(doctype, filters, order_by, group_by)
 
 	if not fields:
 		fields = ["name"]
@@ -65,7 +67,7 @@ def get_sales_order_list(
 			parent=parent,
 		)
 	else:
-		out = get_customer_order_list(fields, filters, start, limit)
+		out = get_customer_order_list(fields, filters, order_by, group_by, start, limit)
 
 	# Hide Prices if necessary
 	customers = set([d.customer for d in out if d.get("customer")])
@@ -114,16 +116,16 @@ def get_sales_order_list(
 	return out
 
 
-def get_customer_order_list(fields, filters, start, limit):
-	"""Ignores permissions, so filters are checked here"""
+def get_customer_order_list(fields, filters, order_by, group_by, start, limit):
+	"""Ignores permissions, so filters and sorting are checked here"""
 	check_customer_permission()
 
 	return frappe.get_list(
 		"Sales Order",
 		fields=fields,
 		filters=[*get_order_filters(filters), ["Sales Order", "customer", "in", get_user_customers()]],
-		order_by="`tabSales Order`.transaction_date desc, `tabSales Order`.name desc",
-		group_by="`tabSales Order`.name",
+		order_by=get_order_sorting(order_by),
+		group_by=get_order_sorting(group_by),
 		limit_start=start,
 		limit_page_length=cint(limit) or 20,
 		ignore_permissions=True,
@@ -145,6 +147,21 @@ def get_order_filters(filters):
 		out.append([f.doctype, f.fieldname, f.operator, f.value])
 
 	return out
+
+
+def get_order_sorting(sorting):
+	if not sorting:
+		return None
+
+	out = []
+	for column in sorting.split(","):
+		match = re.fullmatch(r"(?:`tabSales Order`\.)?`?(\w+)`?(?:\s+(asc|desc))?", column.strip(), re.IGNORECASE)
+		if not match or not is_own_field("Sales Order", match[1]):
+			throw_doctype_permission_error("Sales Order")
+
+		out.append(f"`tabSales Order`.`{match[1]}` {match[2] or ''}".strip())
+
+	return ", ".join(out)
 
 
 @frappe.whitelist(allow_website=True)

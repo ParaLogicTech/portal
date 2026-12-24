@@ -49,7 +49,7 @@ export class SalesPortal {
 		await this.uom.selectOption(uom);
 	}
 
-	/** The quantity and UOM fields of the only item in the cart */
+	/** The quantity and UOM fields of the items in the cart that can be changed */
 	get qty() {
 		return this.page.getByRole("spinbutton", {name: "Quantity"});
 	}
@@ -73,5 +73,12 @@ export class SalesPortal {
 		await this.page.getByRole("dialog").getByRole("button", {name: "Confirm"}).click();
 		await expect(this.page.getByRole("heading", {name: "Sales Order"})).toBeVisible();
 		return decodeURIComponent(new URL(this.page.url()).pathname.split("/").pop());
+	}
+
+	/** Puts the items of the open order in the cart */
+	async reorder() {
+		await this.page.getByLabel("Reorder", {exact: true}).click();
+		await this.page.getByRole("dialog").getByRole("button", {name: "Confirm Reorder"}).click();
+		await this.page.waitForURL("**/sales-portal/cart");
 	}
 }

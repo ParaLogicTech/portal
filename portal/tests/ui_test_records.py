@@ -2,9 +2,10 @@ import frappe
 from erpnext.accounts.doctype.pricing_rule.test_pricing_rule import make_item_price
 from erpnext.setup.utils import make_global_test_records
 
+from portal.tests.test_pricing_rules import make_free_item_pricing_rule
 from portal.tests.utils import COMPANY, make_portal_item
 
-ITEMS = ["Blue Paint", "Steel Hammer"]
+ITEMS = ["Blue Paint", "Steel Hammer", "Garden Hose", "Hose Nozzle"]
 OTHER_PRICE_LIST = "_Test Price List Rest of the World"
 
 
@@ -22,3 +23,5 @@ def make_ui_test_records():
 	make_portal_item("Copper Pipe", rate=7391.25)
 	make_item_price("Copper Pipe", OTHER_PRICE_LIST, 6182.5)
 	make_portal_item("Brass Lamp", hide_from_customer_portal=1)
+
+	make_free_item_pricing_rule(items=[{"item_code": "Garden Hose"}], free_item="Hose Nozzle")

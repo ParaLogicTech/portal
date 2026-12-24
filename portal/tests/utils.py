@@ -44,9 +44,10 @@ class PortalTestCase(FrappeTestCase):
 
 	def setUp(self):
 		frappe.db.savepoint("before_portal_test")
-		# A savepoint rollback leaves changed customers in the cache
+		# A savepoint rollback leaves changed customers and roles in the cache
 		self.addCleanup(frappe.clear_document_cache, "Customer", CUSTOMER)
 		self.addCleanup(frappe.clear_document_cache, "Customer", OTHER_CUSTOMER)
+		self.addCleanup(frappe.clear_cache, user=CUSTOMER_USER)
 		self.addCleanup(frappe.db.rollback, save_point="before_portal_test")
 		self.addCleanup(frappe.set_user, "Administrator")
 

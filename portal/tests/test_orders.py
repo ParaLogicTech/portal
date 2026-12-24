@@ -1,9 +1,17 @@
 from unittest.mock import patch
 
 import frappe
+import frappe.client
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from frappe.realtime import can_subscribe_doc
+from frappe.utils.print_format import download_pdf
 
-from portal.sales_portal.api.orders import get_sales_order, get_sales_order_list, send_sales_order_email
+from portal.sales_portal.api.orders import (
+	get_sales_order,
+	get_sales_order_email_template,
+	get_sales_order_list,
+	send_sales_order_email,
+)
 from portal.tests.utils import (
 	COMPANY,
 	CURRENCY,
@@ -11,6 +19,7 @@ from portal.tests.utils import (
 	CUSTOMER_USER,
 	ITEM,
 	OTHER_CUSTOMER,
+	OTHER_CUSTOMER_USER,
 	SALES_USER,
 	WAREHOUSE,
 	PortalTestCase,
@@ -28,6 +37,90 @@ class TestOrders(PortalTestCase):
 		self.assertEqual([d.name for d in get_sales_order_list()], [self.order])
 		self.assertEqual(get_sales_order(self.order).doc.name, self.order)
 		self.assertRaises(frappe.PermissionError, get_sales_order, self.other_order)
+
+	def test_orders_only_through_portal(self):
+		frappe.set_user(CUSTOMER_USER)
+		for name in (self.order, self.other_order):
+			self.assertFalse(frappe.has_permission("Sales Order", doc=name))
+			self.assertRaises(frappe.PermissionError, frappe.client.get, "Sales Order", name)
+			self.assertRaises(frappe.PermissionError, can_subscribe_doc, "Sales Order", name)
+		self.assertRaises(frappe.PermissionError, frappe.get_list, "Sales Order")
+
+	@patch("frappe.utils.jinja_globals.bundled_asset", new=lambda path, *args: path)
+	def test_order_of_another_customer(self):
+		frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)
+		frappe.set_user(CUSTOMER_USER)
+		for method in (get_sales_order, get_sales_order_email_template, send_sales_order_email):
+			self.assertRaises(frappe.PermissionError, method, self.other_order)
+		for method in (frappe.get_print, download_pdf):
+			self.assertRaises(frappe.PermissionError, method, "Sales Order", self.other_order)
+
+		for filters in (
+			{"customer": OTHER_CUSTOMER},
+			{"name": self.other_order},
+			[["Sales Order", "customer", "=", OTHER_CUSTOMER]],
+			[["Sales Order Item", "parent", "=", self.other_order]],
+		):
+			self.assertEqual(get_sales_order_list(filters=filters), [])
+
+	def test_order_list_conditions(self):
+		frappe.set_user(CUSTOMER_USER)
+		orders = get_sales_order_list(
+			filters=[["Sales Order", "docstatus", "<", 2], ["Sales Order Item", "item_code", "=", ITEM]],
+			order_by="transaction_date desc, name desc",
+			group_by="name",
+		)
+		self.assertEqual([d.name for d in orders], [self.order])
+		self.assertNotIn("ignore_pricing_rule", get_sales_order_list(fields=["name", "ignore_pricing_rule"])[0])
+
+		for conditions in (
+			{"filters": [["User", "name", "like", "%"]]},
+			{"filters": {"ignore_pricing_rule": 1}},
+			{"order_by": "`tabUser`.`name`"},
+			{"order_by": "ignore_pricing_rule"},
+			{"order_by": "(select 1)"},
+			{"group_by": "sleep(1)"},
+		):
+			self.assertRaises(frappe.PermissionError, get_sales_order_list, **conditions)
+
+	def test_order_with_two_matching_rows(self):
+		order = frappe.get_doc("Sales Order", self.order)
+		order.append("items", frappe.copy_doc(order.items[0]).as_dict())
+		order.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		filters = [["Sales Order Item", "item_code", "=", ITEM]]
+		self.assertEqual([d.name for d in get_sales_order_list(filters=filters, group_by="name")], [self.order])
+
+	def test_order_list_sorting(self):
+		orders = [self.order, make_draft_order(CUSTOMER)]
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual([d.name for d in get_sales_order_list(order_by="name asc")], orders)
+		self.assertEqual([d.name for d in get_sales_order_list(order_by="transaction_date desc, name desc")], orders[::-1])
+
+	def test_user_without_access(self):
+		frappe.get_doc("User", CUSTOMER_USER).remove_roles("Customer")
+		frappe.db.set_value("Customer", OTHER_CUSTOMER, "disabled", 1)
+		frappe.clear_document_cache("Customer", OTHER_CUSTOMER)
+
+		for user, order in ((CUSTOMER_USER, self.order), (OTHER_CUSTOMER_USER, self.other_order), ("Guest", self.order)):
+			frappe.set_user(user)
+			self.assertRaises(frappe.PermissionError, get_sales_order, order)
+			self.assertRaises(frappe.PermissionError, frappe.get_print, "Sales Order", order)
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertRaises(frappe.PermissionError, get_sales_order_list)
+		frappe.set_user(OTHER_CUSTOMER_USER)
+		self.assertEqual(get_sales_order_list(), [])
+
+	def test_live_updates(self):
+		order = frappe.get_doc("Sales Order", self.order)
+		with patch("frappe.publish_realtime") as publish:
+			order.save()
+
+		users = [d.kwargs["user"] for d in publish.call_args_list if d.args[0] == "portal_doc_update"]
+		self.assertEqual(users, [CUSTOMER_USER])
 
 	def test_hidden_prices(self):
 		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)

@@ -34,6 +34,8 @@ doc_events = {
 	},
 	"Sales Order": {
 		"on_submit": "portal.overrides.sales_order_hooks.sales_order_on_submit",
+		"on_change": "portal.overrides.sales_order_hooks.sales_order_on_change",
+		"after_delete": "portal.overrides.sales_order_hooks.sales_order_on_change",
 		"before_print": "portal.overrides.sales_order_hooks.sales_order_before_print",
 	},
 	"Item": {
@@ -57,7 +59,6 @@ additional_doctype_permissions = {
 	"Item Group": [{"role": "Customer", "read": 1}],
 	"Brand": [{"role": "Customer", "read": 1}],
 	"Sales Person": [{"role": "Customer", "read": 1}],
-	"Sales Order": [{"role": "Customer", "read": 1, "print": 1}],
 	"Contact": [{"role": "Customer", "read": 1}],
 	"Address": [{"role": "Customer", "read": 1}],
 }
@@ -72,6 +73,10 @@ has_permission = {
 	"Cart": "portal.permissions.has_permission_cart",
 	"Contact": "portal.permissions.has_permission_contact",
 	"Address": "portal.permissions.has_permission_address",
+}
+
+has_website_permission = {
+	"Sales Order": "portal.permissions.has_website_permission_order",
 }
 
 permission_query_conditions = {

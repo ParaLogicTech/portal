@@ -71,7 +71,7 @@
 						<div class="p-2">
 							<ItemCartStatus
 								:item="item"
-								:hide_qty="!has_multiple_rows"
+								:hide_qty="is_qty_in_field"
 							/>
 						</div>
 					</div>
@@ -228,7 +228,7 @@ export default {
 		},
 
 		cart_row() {
-			let rows = this.cart_rows;
+			let rows = this.cart_rows.filter(row => !cart.is_pricing_rule_free_item(row));
 			let priority_rows = rows.filter(row => !row.is_free_item);
 			if (priority_rows.length) {
 				return priority_rows[0];
@@ -237,8 +237,8 @@ export default {
 			}
 		},
 
-		has_multiple_rows() {
-			return this.cart_rows.length > 1;
+		is_qty_in_field() {
+			return !!this.cart_row && this.cart_rows.length == 1;
 		},
 
 		cart_rows() {

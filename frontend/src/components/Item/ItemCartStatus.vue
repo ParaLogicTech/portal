@@ -55,7 +55,7 @@ export default {
 		},
 
 		is_in_cart() {
-			return cart.has_item(this.item.name);
+			return cart.get_rows_by_item(this.item.name).length > 0;
 		},
 	},
 };

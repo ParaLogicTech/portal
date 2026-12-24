@@ -49,7 +49,7 @@ def set_print_pricing_rule_descriptions(doc, doc_dict):
 
 
 def notify_portal_users(doc):
-	"""Customers have no permission to subscribe to orders, so their live updates are sent to each user"""
+	"""Customers can't subscribe to orders"""
 	if frappe.flags.in_patch or not doc.customer or frappe.db.get_value("Customer", doc.customer, "disabled"):
 		return
 

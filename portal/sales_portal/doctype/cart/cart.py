@@ -69,8 +69,7 @@ class Cart(SellingController):
 			self.transaction_date = getdate()
 
 	def clear_outdated_prices(self):
-		# When a user can't write prices, frappe has put back the saved ones by now, even if they were cleared.
-		# It doesn't do that for new rows.
+		# When a user can't write prices, frappe has put back the saved ones by now, even if they were cleared
 		if self.has_permlevel_access_to("selling_price_list", permission_type="write"):
 			return
 

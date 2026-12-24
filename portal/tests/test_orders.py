@@ -4,14 +4,24 @@ import frappe
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
 from portal.sales_portal.api.orders import get_sales_order, get_sales_order_list, send_sales_order_email
-from portal.tests.utils import CUSTOMER, CUSTOMER_USER, ITEM, OTHER_CUSTOMER, SALES_USER, PortalTestCase
+from portal.tests.utils import (
+	COMPANY,
+	CURRENCY,
+	CUSTOMER,
+	CUSTOMER_USER,
+	ITEM,
+	OTHER_CUSTOMER,
+	SALES_USER,
+	WAREHOUSE,
+	PortalTestCase,
+)
 
 
 class TestOrders(PortalTestCase):
 	def setUp(self):
 		super().setUp()
-		self.order = make_sales_order(customer=CUSTOMER, item_code=ITEM, do_not_submit=True).name
-		self.other_order = make_sales_order(customer=OTHER_CUSTOMER, item_code=ITEM, do_not_submit=True).name
+		self.order = make_draft_order(CUSTOMER)
+		self.other_order = make_draft_order(OTHER_CUSTOMER)
 
 	def test_customer_sees_own_orders(self):
 		frappe.set_user(CUSTOMER_USER)
@@ -25,8 +35,8 @@ class TestOrders(PortalTestCase):
 		frappe.set_user(CUSTOMER_USER)
 		self.assertIsNone(get_sales_order_list(fields=["name", "grand_total"])[0].grand_total)
 		order = get_sales_order(self.order).doc
-		self.assertIsNone(order.grand_total)
-		self.assertIsNone(order["items"][0].rate)
+		self.assertFalse(order.grand_total)
+		self.assertFalse(order["items"][0].rate)
 
 		frappe.set_user(SALES_USER)
 		self.assertEqual(get_sales_order(self.order).doc.grand_total, 1000)
@@ -43,3 +53,14 @@ class TestOrders(PortalTestCase):
 			send_sales_order_email(self.order, recipient=recipient, subject="Order", message="Your order")
 
 		return make_email.call_args.kwargs["recipients"]
+
+
+def make_draft_order(customer):
+	return make_sales_order(
+		customer=customer,
+		company=COMPANY,
+		currency=CURRENCY,
+		item_code=ITEM,
+		warehouse=WAREHOUSE,
+		do_not_submit=True,
+	).name

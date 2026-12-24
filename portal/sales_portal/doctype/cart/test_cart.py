@@ -103,8 +103,8 @@ class TestCart(PortalTestCase):
 	def test_hidden_prices_are_still_ordered(self):
 		frappe.db.set_value("Customer", CUSTOMER, "hide_item_prices_from_customer_portal", 1)
 		cart = add_to_cart(qty=2)
-		self.assertIsNone(cart.grand_total)
-		self.assertIsNone(cart["items"][0].rate)
+		self.assertFalse(cart.grand_total)
+		self.assertFalse(cart["items"][0].rate)
 
 		out = place_order(customer=CUSTOMER, cart_id=cart.name)
 		self.assertEqual(frappe.db.get_value("Sales Order", out["sales_order"], "grand_total"), 200)

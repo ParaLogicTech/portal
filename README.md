@@ -87,6 +87,20 @@ The frontend is a Vue 3 app using [frappe-ui](https://github.com/frappe/frappe-u
 2. There is no test suite yet. Check changes on a site with the portal installed, both as a sales person and as a
    customer user.
 3. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`fix: …`, `feat: …`).
+   So do pull request titles: they decide the next version.
+4. Fill in the "Release notes" section of the pull request template for changes users will notice, in plain words
+   for System Managers. Leave it empty for tests, CI and refactors.
+
+## Releases
+
+Versions are `15.MINOR.PATCH`, numbered by this repository. On each day with new merges into `version-15`, the
+Prepare Release workflow opens a release pull request:
+- a minor release when a merged pull request's title starts with `feat`, a patch release otherwise;
+- the merged pull requests' release notes, collected into `portal/change_log/v15/v15_MINOR_PATCH.md`. Edit them in the
+  release pull request if needed, keeping each item on one line (GitHub's release page shows every line break).
+  System Managers see them after their site is updated.
+
+Merging it publishes the [GitHub release](https://github.com/ParaLogicTech/portal/releases).
 
 ## License
 

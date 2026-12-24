@@ -290,6 +290,8 @@ def reorder_items(sales_order: str, customer: str | None = None, cart_id: str | 
 			continue
 		if cart_doc.get_item_row(d.item_code):
 			continue
+		if not is_system_user() and not frappe.has_permission("Item", doc=d.item_code):
+			continue
 
 		_update_item_qty(cart_doc, d.item_code, d.qty, d.uom)
 		no_of_items_added += 1

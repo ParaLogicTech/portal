@@ -30,6 +30,7 @@ class Cart(SellingController):
 		self.set_transaction_date()
 		self.clear_outdated_prices()
 		self.clear_unpermitted_address_and_contact()
+		self.validate_added_items()
 		super().validate()
 		self.set_is_customer_cart()
 		self.set_sales_person_from_user()
@@ -123,6 +124,15 @@ class Cart(SellingController):
 
 		# Customers don't choose the company's address
 		self.company_address = None
+
+	def validate_added_items(self):
+		# Items that a sales person added can stay
+		if is_system_user():
+			return
+
+		for row in self.get("items"):
+			if row.is_new() and not row.is_free_item and not frappe.has_permission("Item", doc=row.item_code):
+				frappe.throw(_("Item {0} is not available").format(row.item_code), exc=frappe.PermissionError)
 
 	def set_missing_lead_customer_details(self):
 		if self.customer and not self.contact_person:

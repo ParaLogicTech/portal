@@ -24,7 +24,9 @@ from portal.tests.utils import (
 	CUSTOMER,
 	CUSTOMER_USER,
 	ITEM,
+	ITEM_HIDDEN_FROM_CUSTOMERS,
 	ITEM_IN_SUBGROUP,
+	ITEM_NOT_IN_PORTAL,
 	OTHER_CUSTOMER,
 	OTHER_CUSTOMER_USER,
 	PRICE_LIST,
@@ -446,6 +448,30 @@ class TestCart(PortalTestCase):
 		for ptype in ("create", "write"):
 			update_permission_property("Cart", "Customer", 0, ptype, 1)
 		frappe.set_user(user)
+
+	def test_items_not_in_portal(self):
+		for item_code in (ITEM_HIDDEN_FROM_CUSTOMERS, ITEM_NOT_IN_PORTAL):
+			self.assertRaisesRegex(frappe.PermissionError, "is not available", add_to_cart, item_code)
+			self.assertRaisesRegex(
+				frappe.PermissionError, "is not available", update_item_value, item_code, "rate", 1, customer=CUSTOMER,
+			)
+
+		frappe.set_user(SALES_USER)
+		self.assertEqual(add_to_cart(ITEM_HIDDEN_FROM_CUSTOMERS)["items"][0].rate, 100)
+
+	def test_hidden_item_added_by_sales_user(self):
+		cart = add_to_cart().name
+		frappe.set_user(SALES_USER)
+		update_item_qty(ITEM_HIDDEN_FROM_CUSTOMERS, 1, cart_id=cart)
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(add_to_cart(qty=2).grand_total, 300)
+		sales_order = place_order(customer=CUSTOMER, cart_id=cart)["sales_order"]
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "grand_total"), 300)
+
+		out = reorder_items(sales_order, customer=CUSTOMER)
+		self.assertEqual(out["no_of_items_added"], 1)
+		self.assertEqual([d.item_code for d in out["doc"]["items"]], [ITEM])
 
 	def change_price_fields(self):
 		cart = frappe.get_doc("Cart", get_cart(customer=CUSTOMER)["doc"].name)

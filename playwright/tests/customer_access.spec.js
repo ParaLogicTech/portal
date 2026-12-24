@@ -11,7 +11,7 @@ test("a customer with hidden prices gets none, on the pages or from the server",
 	});
 
 	await portal.sign_in(customer.user);
-	await portal.item("Copper Pipe").click();
+	await portal.add_item("Copper Pipe");
 	await expect(portal.qty).toHaveValue("1");
 	await expect_no_prices(page);
 
@@ -36,6 +36,7 @@ test("a user with two customers sees the prices of the one they choose", async (
 	const prices = page.waitForResponse((response) => response.url().includes("get_item_prices"));
 	await portal.sign_in(first.user);
 	expect((await (await prices).json()).message.item_prices_map).toEqual({});
+	await portal.search_items("Copper Pipe");
 	await expect(portal.item("Copper Pipe")).toBeVisible();
 	await expect_no_prices(page);
 
@@ -48,6 +49,7 @@ test("a user with two customers sees the prices of the one they choose", async (
 });
 
 test("a customer can't find or add an item hidden from customers", async ({page, portal, customer}) => {
+	await portal.search_items("Steel Hammer");
 	await expect(portal.item("Steel Hammer")).toBeVisible();
 	await portal.search_items("Brass Lamp");
 	await expect(page.getByText("No Items Found")).toBeVisible();
@@ -64,7 +66,7 @@ test("a customer can't find or add an item hidden from customers", async ({page,
 });
 
 test("a customer can't open another customer's order", async ({browser, portal, customer, admin}) => {
-	await portal.item("Steel Hammer").click();
+	await portal.add_item("Steel Hammer");
 	await portal.open_cart();
 	const order = await portal.place_order();
 

@@ -439,7 +439,6 @@ class TestCart(PortalTestCase):
 		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
 
 	def let_customers_save_carts(self):
-		"""As a site with its own permissions for Cart could"""
 		user = frappe.session.user
 		frappe.set_user("Administrator")
 		self.addCleanup(frappe.clear_cache, doctype="Cart")

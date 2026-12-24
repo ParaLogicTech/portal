@@ -144,7 +144,7 @@ class TestOrders(PortalTestCase):
 		order = get_sales_order_list(fields=fields, filters={"name": self.order, "grand_total": 1000})[0]
 		self.assertEqual((order.total, order.rate), (1000, 100))
 
-	# CI doesn't build the assets that prints link to
+	# CI has no built assets
 	@patch("frappe.utils.jinja_globals.bundled_asset", new=lambda path, *args: path)
 	def test_hidden_prices_in_print(self):
 		frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)

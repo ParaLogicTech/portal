@@ -6,7 +6,6 @@ from erpnext.setup.doctype.item_group.item_group import get_exploded_item_groups
 from frappe import _
 from frappe.utils import cint
 
-# Fields that show prices without being Currency fields
 OTHER_PRICE_FIELDS = [
 	"in_words", "base_in_words",
 	"additional_discount_percentage", "discount_percentage", "margin_rate_or_amount",
@@ -202,12 +201,11 @@ def has_permission_order(doc, user):
 
 
 def has_website_permission_order(doc, ptype="read", user=None, verbose=False):
-	# Lets customers print their orders
 	return ptype in ("read", "print") and not is_system_user(user) and has_customer_permission(doc.customer, user)
 
 
 def check_order_permission(doc):
-	# The Customer role has no permissions on orders and carts, so that customers only reach them through the portal
+	# Customers have no role permissions on orders and carts
 	if is_system_user():
 		doc.check_permission("read")
 	elif not has_customer_permission(doc.customer):
@@ -215,7 +213,7 @@ def check_order_permission(doc):
 
 
 def check_cart_permission(doc, ptype="read"):
-	# Like orders. Lets the cart be saved too, since portal's methods only change what customers may.
+	# Also lets the portal's methods save the cart
 	if is_system_user():
 		doc.check_permission(ptype)
 	elif has_customer_permission(doc.customer) and (doc.is_new() or doc.owner == frappe.session.user):
@@ -365,7 +363,7 @@ def remove_prices_from_dict(data, doctype):
 
 
 def get_own_fields(doctype, fields):
-	# remove_prices_from_dict finds prices by their fieldnames, so aliases and child table fields are left out
+	# Aliases would get past remove_prices_from_dict
 	return [f for f in fields if is_own_field(doctype, f)]
 
 
@@ -379,7 +377,7 @@ def is_own_field(doctype, fieldname):
 
 
 def check_price_conditions(doctype, filters=None, order_by=None, group_by=None):
-	# The rows matching a price tell what it is
+	# Filtering by a price reveals it
 	meta = frappe.get_meta(doctype)
 	price_fields = set()
 	for m in [meta] + [frappe.get_meta(df.options) for df in meta.get_table_fields()]:

@@ -117,8 +117,7 @@ def get_sales_order_list(
 
 
 def get_customer_order_list(fields, filters, order_by, group_by, start, limit):
-	"""Lists the orders of the user's customers. Frappe checks nothing here, since customers have no permission on
-	Sales Order, so only the fields of orders and their child tables can be used."""
+	"""Ignores permissions, so filters and sorting are checked here"""
 	check_customer_permission()
 
 	return frappe.get_list(
@@ -274,7 +273,7 @@ def send_sales_order_email(
 	print_format = doc.meta.default_print_format or "Standard"
 	print_html = None
 	if is_customer and are_item_prices_hidden(doc.customer):
-		# Otherwise it's printed while sending, by a system user who sees the prices
+		# Otherwise a system user prints it while sending
 		print_html = frappe.get_print("Sales Order", name, print_format)
 
 	_make(

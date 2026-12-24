@@ -3,6 +3,7 @@
 		<input
 			v-model="display_value.qty"
 			class="remove-arrow"
+			aria-label="Quantity"
 			ref="qty_input"
 			@change.stop="this.handle_qty_change"
 			@keydown="this.handle_qty_keydown"
@@ -18,6 +19,7 @@
 		<select
 			v-model="display_value.uom"
 			class="remove-arrow"
+			aria-label="UOM"
 			ref="uom_input"
 			@change.stop="this.handle_qty_change"
 			@focus="this.set_is_focused"

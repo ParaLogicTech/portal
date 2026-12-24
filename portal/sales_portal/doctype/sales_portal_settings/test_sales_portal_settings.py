@@ -14,6 +14,7 @@ from portal.tests.utils import (
 	PRICE_LIST,
 	SALES_USER,
 	PortalTestCase,
+	get_user_contact,
 	set_customer_price_list,
 )
 
@@ -52,6 +53,36 @@ class TestSalesPortalSettings(PortalTestCase):
 
 		set_show_item_prices("Hide Item Prices")
 		self.assertEqual(get_item_prices(CUSTOMER).item_prices_map, {})
+
+	def test_standard_prices(self):
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(get_item_prices().item_prices_map, {})
+
+		frappe.set_user(SALES_USER)
+		self.assertEqual(get_item_prices().item_prices_map[ITEM]["price_list_rate"], 100)
+
+	def test_user_without_customers(self):
+		customer = frappe.get_doc("Customer", CUSTOMER)
+		customer.portal_users = []
+		customer.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		set_show_item_prices("Show Prices to Everyone")
+		self.assertEqual(get_item_prices().item_prices_map[ITEM]["price_list_rate"], 100)
+
+		set_show_item_prices("Show Prices only for Customers")
+		self.assertEqual(get_item_prices().item_prices_map, {})
+
+	def test_user_with_two_customers(self):
+		set_customer_price_list(rate=80)
+		customer = frappe.get_doc("Customer", OTHER_CUSTOMER)
+		customer.append("portal_users", {"user": CUSTOMER_USER, "user_contact": get_user_contact(CUSTOMER_USER)})
+		customer.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(get_item_prices().item_prices_map, {})
+		self.assertEqual(get_item_prices(CUSTOMER).item_prices_map[ITEM]["price_list_rate"], 80)
+		self.assertEqual(get_item_prices(OTHER_CUSTOMER).item_prices_map[ITEM]["price_list_rate"], 100)
 
 	def test_customer_price_list(self):
 		set_customer_price_list(rate=80)

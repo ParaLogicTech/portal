@@ -8,6 +8,8 @@ from portal.permissions import (
 	check_customer_permission,
 	check_price_conditions,
 	get_own_fields,
+	get_user_customers,
+	is_system_user,
 	remove_prices_from_dict,
 )
 from portal.utils import get_sales_portal_company
@@ -125,7 +127,7 @@ def get_brand_list(doctype="Brand", fields=None, filters=None, order_by=None, st
 
 
 @frappe.whitelist(allow_website=True)
-def get_item_prices(customer=None):
+def get_item_prices(customer: str | None = None):
 	from erpnext.accounts.party import get_default_price_list, get_party_default_currency
 	from erpnext.stock.report.item_prices.item_prices import get_item_price_data, process_filters
 
@@ -141,6 +143,10 @@ def get_item_prices(customer=None):
 	})
 
 	if are_item_prices_hidden(customer):
+		return out
+
+	# Portal customers only get their own prices
+	if not customer and not is_system_user() and get_user_customers():
 		return out
 
 	# Determine Price List

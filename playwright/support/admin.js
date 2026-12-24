@@ -11,8 +11,9 @@ export class Admin {
 		await this.post("/api/method/login", {usr: "Administrator", pwd: process.env.ADMIN_PASSWORD || "admin"});
 	}
 
-	async make_customer(values = {}) {
-		const user = await this.make_customer_user();
+	/** `user` signs in for the customer. A new one is made unless given. */
+	async make_customer(values = {}, user = null) {
+		user ||= await this.make_customer_user();
 		const customer = await this.insert("Customer", {
 			customer_name: `Customer ${randomUUID()}`,
 			customer_type: "Individual",

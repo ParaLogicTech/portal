@@ -1,9 +1,11 @@
 import frappe
+from erpnext.accounts.doctype.pricing_rule.test_pricing_rule import make_item_price
 from erpnext.setup.utils import make_global_test_records
 
 from portal.tests.utils import COMPANY, make_portal_item
 
 ITEMS = ["Blue Paint", "Steel Hammer"]
+OTHER_PRICE_LIST = "_Test Price List Rest of the World"
 
 
 def make_ui_test_records():
@@ -16,3 +18,7 @@ def make_ui_test_records():
 	frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)
 	for item in ITEMS:
 		make_portal_item(item)
+
+	make_portal_item("Copper Pipe", rate=7391.25)
+	make_item_price("Copper Pipe", OTHER_PRICE_LIST, 6182.5)
+	make_portal_item("Brass Lamp", hide_from_customer_portal=1)

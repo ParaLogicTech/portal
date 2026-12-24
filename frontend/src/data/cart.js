@@ -387,24 +387,8 @@ const update_cart_data = (data) => {
 };
 
 export const setup_cart_realtime = () => {
-	$socket.on("doc_update", (data) => {
-		// Do not reload if queue is running
-		if (cart_queue.running) {
-			return;
-		}
-
-		// Ignore if cart id is not the same
-		if (!cart.cart_id || data.doctype != "Cart" || data.name != cart.cart_id) {
-			return;
-		}
-
-		// Do not reload if we have the same version
-		if (data.modified == cart.doc?.modified) {
-			return;
-		}
-
-		cart.reload_cart();
-	});
+	$socket.on("doc_update", handle_cart_update);
+	$socket.on("portal_doc_update", handle_cart_update);
 
 	$socket.on("cart_available", (data) => {
 		// Ignore if cart id is already set or customer does not match selected customer
@@ -427,6 +411,25 @@ export const setup_cart_realtime = () => {
 
 		cart.reload_cart();
 	});
+};
+
+const handle_cart_update = (data) => {
+	// Do not reload if queue is running
+	if (cart_queue.running) {
+		return;
+	}
+
+	// Ignore if cart id is not the same
+	if (!cart.cart_id || data.doctype != "Cart" || data.name != cart.cart_id) {
+		return;
+	}
+
+	// Do not reload if we have the same version
+	if (data.modified == cart.doc?.modified) {
+		return;
+	}
+
+	cart.reload_cart();
 };
 
 const subscribe_cart_doc = (new_doc, previous_doc) => {

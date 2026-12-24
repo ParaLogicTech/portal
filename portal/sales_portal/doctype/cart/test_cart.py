@@ -280,7 +280,7 @@ class TestCart(PortalTestCase):
 		def get_notified_users():
 			with patch("frappe.publish_realtime") as publish:
 				add_to_cart(qty=2)
-			return [d.kwargs["user"] for d in publish.call_args_list if d.args[0] == "doc_update" and d.kwargs.get("user")]
+			return [d.kwargs["user"] for d in publish.call_args_list if d.args[0] == "portal_doc_update"]
 
 		self.assertEqual(set(get_notified_users()), {CUSTOMER_USER})
 		frappe.set_user(SALES_USER)

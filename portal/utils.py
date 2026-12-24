@@ -48,12 +48,14 @@ def set_print_pricing_rule_descriptions(doc, doc_dict):
 		dict_row.print_pricing_rule_descriptions = doc_row.get("print_pricing_rule_descriptions") or []
 
 
-def notify_portal_users(doc):
-	"""Customers have no permission to subscribe to orders, so their live updates are sent to each user"""
+def notify_portal_users(doc, users=None):
+	"""Customers have no permission to subscribe to orders and carts, so their live updates are sent to each user"""
 	if frappe.flags.in_patch or not doc.customer or frappe.db.get_value("Customer", doc.customer, "disabled"):
 		return
 
+	if users is None:
+		users = frappe.get_all("Customer Portal User", {"parenttype": "Customer", "parent": doc.customer}, pluck="user")
+
 	message = {"modified": doc.modified, "doctype": doc.doctype, "name": doc.name}
-	users = frappe.get_all("Customer Portal User", {"parenttype": "Customer", "parent": doc.customer}, pluck="user")
 	for user in users:
 		frappe.publish_realtime("doc_update", message, user=user, after_commit=True)

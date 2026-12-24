@@ -207,10 +207,20 @@ def has_website_permission_order(doc, ptype="read", user=None, verbose=False):
 
 
 def check_order_permission(doc):
-	# The Customer role has no permissions on orders, so that customers only reach them through the portal
+	# The Customer role has no permissions on orders and carts, so that customers only reach them through the portal
 	if is_system_user():
 		doc.check_permission("read")
 	elif not has_customer_permission(doc.customer):
+		throw_doctype_permission_error(doc.doctype)
+
+
+def check_cart_permission(doc, ptype="read"):
+	# Like orders. Lets the cart be saved too, since portal's methods only change what customers may.
+	if is_system_user():
+		doc.check_permission(ptype)
+	elif has_customer_permission(doc.customer) and (doc.is_new() or doc.owner == frappe.session.user):
+		doc.flags.ignore_permissions = True
+	else:
 		throw_doctype_permission_error(doc.doctype)
 
 

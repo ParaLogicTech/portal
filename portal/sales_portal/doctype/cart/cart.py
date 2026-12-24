@@ -6,6 +6,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import cint, flt, getdate
 
 from portal.permissions import hide_prices_before_print, is_system_user
+from portal.utils import notify_portal_users
 
 
 class Cart(SellingController):
@@ -42,6 +43,10 @@ class Cart(SellingController):
 	def on_update(self):
 		if self.flags.previous_status and self.flags.previous_status != self.status and self.status == "Draft":
 			self.publish_cart_available()
+
+	def on_change(self):
+		if self.is_customer_cart:
+			notify_portal_users(self, [self.owner])
 
 	def after_insert(self):
 		self.publish_cart_available()

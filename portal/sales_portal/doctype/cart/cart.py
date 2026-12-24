@@ -3,9 +3,9 @@ from crm.crm.doctype.sales_person.sales_person import get_sales_person_from_user
 from erpnext.controllers.selling_controller import SellingController
 from frappe import _
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, getdate
 
-from portal.permissions import is_system_user
+from portal.permissions import hide_prices_before_print, is_system_user
 
 
 class Cart(SellingController):
@@ -21,8 +21,13 @@ class Cart(SellingController):
 	def get_feed(self):
 		return None
 
+	def before_print(self, print_settings=None):
+		super().before_print(print_settings)
+		hide_prices_before_print(self)
+
 	def validate(self):
-		self.clear_outdated_rates()
+		self.set_transaction_date()
+		self.clear_outdated_prices()
 		self.clear_unpermitted_address_and_contact()
 		super().validate()
 		self.set_is_customer_cart()
@@ -59,19 +64,37 @@ class Cart(SellingController):
 		if not self.get("sales_person"):
 			self.sales_person = get_sales_person_from_user()
 
-	def clear_outdated_rates(self):
-		# When a user can't write rates, frappe has put back the saved ones by now, even if they were cleared
-		previous = self.get_doc_before_save()
-		if not previous:
+	def set_transaction_date(self):
+		if not is_system_user():
+			self.transaction_date = getdate()
+
+	def clear_outdated_prices(self):
+		# When a user can't write prices, frappe has put back the saved ones by now, even if they were cleared
+		if self.has_permlevel_access_to("selling_price_list", permission_type="write"):
 			return
 
-		previous_uoms = {d.name: d.uom for d in previous.get("items")}
-		for row in self.get("items"):
-			if row.name not in previous_uoms or row.has_permlevel_access_to("rate", permission_type="write"):
-				continue
+		previous = self.get_doc_before_save()
+		customer_changed = not previous or self.customer != previous.customer
+		if customer_changed:
+			self.clear_customer_defaults()
 
-			if self.customer != previous.customer or row.uom != previous_uoms[row.name]:
+		previous_rows = {d.name: d for d in previous.get("items")} if previous else {}
+		for row in self.get("items"):
+			previous_row = previous_rows.get(row.name)
+			if not previous_row or row.item_code != previous_row.item_code:
+				for df in row.meta.get_high_permlevel_fields():
+					row.set(df.fieldname, None)
+			elif customer_changed or row.uom != previous_row.uom:
 				self.clear_row_rates(row)
+
+	def clear_customer_defaults(self):
+		# Only empty fields are filled from the customer, and a new cart starts with the site's currency and price list
+		self.currency = None
+		self.conversion_rate = None
+		self.selling_price_list = None
+		self.plc_conversion_rate = None
+		self.tax_category = None
+		self.territory = None
 
 	def clear_row_rates(self, row):
 		row.price_list_rate = None

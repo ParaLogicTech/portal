@@ -342,6 +342,7 @@
    "oldfieldname": "currency",
    "oldfieldtype": "Select",
    "options": "Currency",
+   "permlevel": 2,
    "print_hide": 1,
    "reqd": 1,
    "width": "100px"
@@ -353,6 +354,7 @@
    "label": "Exchange Rate",
    "oldfieldname": "conversion_rate",
    "oldfieldtype": "Currency",
+   "permlevel": 2,
    "precision": "9",
    "print_hide": 1,
    "reqd": 1,
@@ -370,6 +372,7 @@
    "oldfieldname": "price_list_name",
    "oldfieldtype": "Select",
    "options": "Price List",
+   "permlevel": 2,
    "print_hide": 1,
    "reqd": 1,
    "width": "100px"
@@ -388,6 +391,7 @@
    "fieldname": "plc_conversion_rate",
    "fieldtype": "Float",
    "label": "Price List Exchange Rate",
+   "permlevel": 2,
    "precision": "9",
    "print_hide": 1,
    "reqd": 1
@@ -565,6 +569,7 @@
    "oldfieldname": "charge",
    "oldfieldtype": "Link",
    "options": "Sales Taxes and Charges Template",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -576,6 +581,7 @@
    "fieldtype": "Link",
    "label": "Tax Category",
    "options": "Tax Category",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -588,6 +594,7 @@
    "label": "Shipping Rule",
    "oldfieldtype": "Button",
    "options": "Shipping Rule",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -600,7 +607,8 @@
    "label": "Sales Taxes and Charges",
    "oldfieldname": "other_charges",
    "oldfieldtype": "Table",
-   "options": "Sales Taxes and Charges"
+   "options": "Sales Taxes and Charges",
+   "permlevel": 2
   },
   {
    "collapsible": 1,
@@ -845,6 +853,7 @@
    "fieldtype": "Select",
    "label": "Apply Additional Discount On",
    "options": "\nGrand Total\nNet Total",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -855,6 +864,7 @@
    "fieldname": "additional_discount_percentage",
    "fieldtype": "Percent",
    "label": "Additional Discount Percentage",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -866,6 +876,7 @@
    "fieldtype": "Currency",
    "label": "Additional Discount Amount",
    "options": "currency",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -1057,6 +1068,7 @@
    "hidden": 1,
    "label": "Territory",
    "options": "Territory",
+   "permlevel": 2,
    "print_hide": 1
   },
   {
@@ -1171,7 +1183,7 @@
  "icon": "fa fa-file-text",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-07-20 05:55:13.115811",
+ "modified": "2026-12-24 02:36:45.963041",
  "modified_by": "Administrator",
  "module": "Sales Portal",
  "name": "Cart",

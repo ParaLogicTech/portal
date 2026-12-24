@@ -2,18 +2,40 @@ import frappe
 from frappe.client import get_list
 from frappe.utils import cint, cstr, getdate
 
-from portal.permissions import are_item_prices_hidden, check_customer_permission
+from portal.permissions import (
+	are_item_prices_hidden,
+	are_prices_hidden_from_user,
+	check_customer_permission,
+	check_price_conditions,
+	get_own_fields,
+	remove_prices_from_dict,
+)
 from portal.utils import get_sales_portal_company
 
 mandatory_item_fields = ["name", "stock_uom", "sales_uom"]
 
 
 @frappe.whitelist(allow_website=True)
-def get_item_list(doctype="Item", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
+def get_item_list(
+	doctype: str = "Item",
+	fields: str | list | None = None,
+	filters: str | list | dict | None = None,
+	order_by: str | None = None,
+	start: int | str = 0,
+	limit: int | str = 20,
+	group_by: str | None = None,
+	parent: str | None = None,
+):
 	doctype = "Item"
 	parent = None
 
 	filters = frappe.parse_json(filters)
+
+	fields = frappe.parse_json(fields)
+	hide_prices = are_prices_hidden_from_user()
+	if hide_prices:
+		fields = get_own_fields(doctype, fields or [])
+		check_price_conditions(doctype, filters, order_by, group_by)
 
 	# mandatory fields
 	if not fields:
@@ -37,6 +59,8 @@ def get_item_list(doctype="Item", fields=None, filters=None, order_by=None, star
 	for item in out:
 		items_map[item.name] = item
 		item.uoms = []
+		if hide_prices:
+			remove_prices_from_dict(item, "Item")
 
 	item_codes = list(items_map.keys())
 	item_conditions = ""

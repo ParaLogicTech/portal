@@ -34,6 +34,7 @@ doc_events = {
 	},
 	"Sales Order": {
 		"on_submit": "portal.overrides.sales_order_hooks.sales_order_on_submit",
+		"before_print": "portal.overrides.sales_order_hooks.sales_order_before_print",
 	},
 	"Item": {
 		"validate": "portal.overrides.item_hooks.item_validate",

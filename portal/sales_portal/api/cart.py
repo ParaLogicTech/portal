@@ -84,18 +84,10 @@ def make_cart_doc(customer):
 	cart_doc.company = get_sales_portal_company()
 	cart_doc.customer = customer
 	if customer:
-		clear_customer_defaults(cart_doc)
+		cart_doc.clear_customer_defaults()
 
 	process_cart(cart_doc, for_save=False)
 	return cart_doc
-
-
-def clear_customer_defaults(cart_doc):
-	# Only empty fields are filled from the customer, and a new cart starts with the site's currency and price list
-	cart_doc.currency = None
-	cart_doc.conversion_rate = None
-	cart_doc.selling_price_list = None
-	cart_doc.plc_conversion_rate = None
 
 
 @frappe.whitelist(allow_website=True)
@@ -112,7 +104,7 @@ def change_cart_customer(customer: str | None, cart_id: str | None):
 	cart_doc.customer = customer
 	cart_doc.customer_address = None
 	cart_doc.contact_person = None
-	clear_customer_defaults(cart_doc)
+	cart_doc.clear_customer_defaults()
 
 	for row in cart_doc.items:
 		cart_doc.clear_row_rates(row)

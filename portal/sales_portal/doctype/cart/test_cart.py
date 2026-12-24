@@ -214,7 +214,8 @@ class TestCart(PortalTestCase):
 	def test_primary_contact_without_link(self):
 		contact = self.set_primary_contact(OTHER_CUSTOMER_USER)
 		self.set_user_contact(None)
-		self.assertEqual(add_to_cart().contact_person, contact)
+		for qty in (1, 2, 3):
+			self.assertEqual(add_to_cart(qty=qty).contact_person, contact)
 
 	def test_contact_of_portal_user(self):
 		primary_contact = self.set_primary_contact(OTHER_CUSTOMER_USER)
@@ -235,10 +236,18 @@ class TestCart(PortalTestCase):
 		self.assertEqual(add_to_cart().contact_person, primary_contact)
 
 	def test_chosen_contact_is_kept(self):
-		primary_contact = self.set_primary_contact(OTHER_CUSTOMER_USER)
+		self.set_primary_contact(OTHER_CUSTOMER_USER)
+		frappe.set_user("Administrator")
+		chosen_contact = frappe.get_doc({
+			"doctype": "Contact",
+			"first_name": "_Test Portal Contact",
+			"links": [{"link_doctype": "Customer", "link_name": CUSTOMER}],
+		}).insert().name
+
+		frappe.set_user(CUSTOMER_USER)
 		add_to_cart()
-		set_cart_value("contact_person", primary_contact)
-		self.assertEqual(add_to_cart(qty=2).contact_person, primary_contact)
+		set_cart_value("contact_person", chosen_contact)
+		self.assertEqual(add_to_cart(qty=2).contact_person, chosen_contact)
 
 		self.assertEqual(set_cart_value("contact_person", None).contact_person, get_user_contact(CUSTOMER_USER))
 

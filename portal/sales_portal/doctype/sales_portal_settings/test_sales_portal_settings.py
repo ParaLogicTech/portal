@@ -5,7 +5,9 @@ import frappe
 
 from portal.permissions import are_item_prices_hidden
 from portal.sales_portal.api.items import get_item_prices
+from portal.sales_portal.api.settings import get_settings
 from portal.tests.utils import (
+	COMPANY,
 	CUSTOMER,
 	CUSTOMER_USER,
 	ITEM,
@@ -20,6 +22,24 @@ from portal.tests.utils import (
 
 
 class TestSalesPortalSettings(PortalTestCase):
+	def test_get_settings(self):
+		self.addCleanup(frappe.clear_document_cache, "Sales Portal Settings", "Sales Portal Settings")
+		frappe.db.set_single_value("Sales Portal Settings", "show_stock_availability", "Hide Stock Availability")
+		set_show_item_prices("Hide Item Prices")
+		frappe.db.set_value("User", CUSTOMER_USER, "time_zone", "Asia/Karachi")
+
+		for user, is_system_user in ((CUSTOMER_USER, False), (SALES_USER, True)):
+			frappe.set_user(user)
+			settings = get_settings()
+			self.assertEqual(settings.is_system_user, is_system_user)
+			self.assertEqual(settings.company, COMPANY)
+			self.assertEqual(settings.show_stock_availability, "Hide Stock Availability")
+			self.assertEqual(settings.show_item_prices, "Hide Item Prices")
+			self.assertEqual(settings.user_full_name, frappe.db.get_value("User", user, "full_name"))
+
+		frappe.set_user(CUSTOMER_USER)
+		self.assertEqual(get_settings().user_timezone, "Asia/Karachi")
+
 	def test_show_item_prices(self):
 		frappe.set_user(SALES_USER)
 

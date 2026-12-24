@@ -96,7 +96,7 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           node apps/frappe/socketio.js &> logs/socketio.log &
-          timeout 60 bash -c "until curl -s -o /dev/null http://test_site:9000; do sleep 1; done"
+          timeout 60 bash -c 'until curl -sf -m 5 -o /dev/null "http://test_site:9000/socket.io/?EIO=4&transport=polling"; do sleep 1; done'
           timeout 60 bash -c "until curl -sf -o /dev/null http://test_site:8000/api/method/ping; do sleep 1; done"
 
       - name: Run UI Tests

@@ -5,6 +5,7 @@ from erpnext.setup.utils import make_global_test_records
 from portal.tests.test_pricing_rules import make_free_item_pricing_rule
 from portal.tests.utils import COMPANY, make_portal_item
 
+BRAND = "Oakwood"
 ITEMS = ["Blue Paint", "Steel Hammer", "Garden Hose", "Hose Nozzle"]
 OTHER_PRICE_LIST = "_Test Price List Rest of the World"
 
@@ -24,4 +25,18 @@ def make_ui_test_records():
 	make_item_price("Copper Pipe", OTHER_PRICE_LIST, 6182.5)
 	make_portal_item("Brass Lamp", hide_from_customer_portal=1)
 
+	frappe.get_doc({"doctype": "Brand", "brand": BRAND}).insert()
+	make_portal_item("Door Handle", item_group="_Test Item Group B - 3", brand=BRAND)
+
 	make_free_item_pricing_rule(items=[{"item_code": "Garden Hose"}], free_item="Hose Nozzle")
+	make_order_email_template()
+
+
+def make_order_email_template():
+	template = frappe.get_doc({
+		"doctype": "Email Template",
+		"name": "Order Email",
+		"subject": "Order {{ name }}",
+		"response": "<p>Thank you for order {{ name }}</p>",
+	}).insert()
+	frappe.db.set_single_value("Sales Portal Settings", "sales_order_email_template", template.name)

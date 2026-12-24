@@ -462,10 +462,32 @@ class TestCart(PortalTestCase):
 		self.assertCountEqual([(d.item_code, d.qty) for d in out["doc"]["items"]], [(ITEM_IN_SUBGROUP, 1), (ITEM, 2)])
 
 		# Items already in the cart keep their qty
-		self.assertEqual(reorder_items(sales_order, customer=CUSTOMER)["no_of_items_added"], 0)
+		out = reorder_items(sales_order, customer=CUSTOMER)
+		self.assertEqual((out["no_of_items_added"], out["unavailable_items"]), (0, []))
 
 		frappe.set_user(OTHER_CUSTOMER_USER)
 		self.assertRaises(frappe.PermissionError, reorder_items, sales_order, customer=OTHER_CUSTOMER)
+
+	def test_reorder_unavailable_items(self):
+		cart = add_to_cart(ITEM)
+		add_to_cart(ITEM_IN_SUBGROUP)
+		sales_order = place_order(customer=CUSTOMER, cart_id=cart.name)["sales_order"]
+
+		def reorder(user):
+			frappe.set_user(user)
+			clear_cart(customer=CUSTOMER)
+			out = reorder_items(sales_order, customer=CUSTOMER)
+			return [d.item_code for d in out["doc"]["items"]], out["no_of_items_added"], out["unavailable_items"]
+
+		frappe.db.set_value("Item", ITEM, "show_in_sales_portal", 0)
+		frappe.clear_document_cache("Item", ITEM)
+		self.addCleanup(frappe.clear_document_cache, "Item", ITEM)
+		self.assertEqual(reorder(CUSTOMER_USER), ([ITEM_IN_SUBGROUP], 1, [ITEM]))
+		self.assertCountEqual(reorder(SALES_USER)[0], [ITEM, ITEM_IN_SUBGROUP])
+
+		self.disable_item(ITEM_IN_SUBGROUP)
+		self.assertEqual(reorder(CUSTOMER_USER), ([], 0, [ITEM, ITEM_IN_SUBGROUP]))
+		self.assertEqual(reorder(SALES_USER), ([ITEM], 1, [ITEM_IN_SUBGROUP]))
 
 	def let_customers_save_carts(self):
 		user = frappe.session.user

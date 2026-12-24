@@ -12,5 +12,7 @@ def make_ui_test_records():
 	make_global_test_records()
 
 	frappe.db.set_single_value("Sales Portal Settings", "company", COMPANY)
+	# Placed orders are drafts until a sales user submits them
+	frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)
 	for item in ITEMS:
 		make_portal_item(item)

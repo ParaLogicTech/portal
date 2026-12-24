@@ -1,7 +1,7 @@
 import {test, expect} from "../support";
 
 test.beforeEach(async ({page, portal, customer}) => {
-	await portal.item("Steel Hammer").click();
+	await portal.add_item("Steel Hammer");
 	await portal.set_qty(3, "_Test UOM 1");
 	await expect(page.getByText("$3,000.00", {exact: true})).toBeVisible();
 	await portal.open_cart();

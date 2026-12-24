@@ -13,6 +13,12 @@ export class SalesPortal {
 		await this.page.waitForURL("**/sales-portal/items");
 	}
 
+	/** Searches first, since the list shows only the first items of each group */
+	async add_item(item_name) {
+		await this.search_items(item_name);
+		await this.item(item_name).click();
+	}
+
 	async search_items(text) {
 		await this.page.getByPlaceholder("Search by Item Name").fill(text);
 	}

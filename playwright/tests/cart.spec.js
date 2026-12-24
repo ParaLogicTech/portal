@@ -1,7 +1,7 @@
 import {test, expect} from "../support";
 
 test.beforeEach(async ({portal, customer}) => {
-	await portal.item("Steel Hammer").click();
+	await portal.add_item("Steel Hammer");
 	await expect(portal.qty).toHaveValue("1");
 });
 

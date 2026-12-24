@@ -57,6 +57,7 @@
 			v-model="row.rate"
 			:currency="doc.currency"
 			class="h-[35px]"
+			aria-label="Rate"
 			ref="rate_field"
 			@arrow-up="this.handle_arrow_up('rate')"
 			@arrow-down="this.handle_arrow_down('rate')"
@@ -67,6 +68,7 @@
 		<PercentField
 			v-model="row.discount_percentage"
 			class="h-[35px]"
+			aria-label="Discount"
 			ref="discount_percentage_field"
 			@arrow-up="this.handle_arrow_up('discount_percentage')"
 			@arrow-down="this.handle_arrow_down('discount_percentage')"

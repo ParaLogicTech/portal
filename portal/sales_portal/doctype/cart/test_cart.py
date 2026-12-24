@@ -153,6 +153,7 @@ class TestCart(PortalTestCase):
 		other_address = make_address(OTHER_CUSTOMER)
 		other_contact = get_user_contact(OTHER_CUSTOMER_USER)
 		frappe.db.delete("Dynamic Link", {"link_doctype": "Customer", "link_name": CUSTOMER})
+		frappe.db.set_value("Customer Portal User", {"parent": CUSTOMER}, "user_contact", None)
 
 		frappe.set_user(CUSTOMER_USER)
 		add_to_cart()

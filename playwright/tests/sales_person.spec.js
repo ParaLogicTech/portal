@@ -12,12 +12,12 @@ test("a sales person changes the rate and discount, and places the order", async
 	await expect(rate).toHaveValue("$100.00");
 
 	await rate.fill("80");
-	await rate.press("Tab");
+	await rate.press("Enter");
 	await expect(portal.total("Grand Total")).toContainText("$80.00");
 	await expect(discount).toHaveValue(/^20(\.0)?%$/);
 
 	await discount.fill("25");
-	await discount.press("Tab");
+	await discount.press("Enter");
 	await expect(portal.total("Grand Total")).toContainText("$75.00");
 	await expect(rate).toHaveValue("$75.00");
 

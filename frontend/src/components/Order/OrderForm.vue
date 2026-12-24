@@ -141,10 +141,10 @@
 						<label>Total Qty</label>
 						<div>{{ format_number(doc.total_qty) }}</div>
 					</div>
-<!--					<div class="col-row space-y-1.5">-->
-<!--						<label>Total Contents Qty</label>-->
-<!--						<div>{{ format_number(doc.total_alt_uom_qty) }}</div>>-->
-<!--					</div>-->
+					<!--					<div class="col-row space-y-1.5">-->
+					<!--						<label>Total Contents Qty</label>-->
+					<!--						<div>{{ format_number(doc.total_alt_uom_qty) }}</div>>-->
+					<!--					</div>-->
 				</div>
 
 				<div class="col" v-if="!are_item_prices_hidden(doc.customer)">
@@ -229,7 +229,7 @@ export default {
 
 			this.doc.customer_address = address.name;
 			this.emit_update();
-			this.handle_cart_value_change('customer_address', address.name);
+			this.handle_cart_value_change("customer_address", address.name);
 		},
 
 		handle_contact_selected(contact) {
@@ -239,7 +239,7 @@ export default {
 
 			this.doc.contact_person = contact.name;
 			this.emit_update();
-			this.handle_cart_value_change('contact_person', contact.name);
+			this.handle_cart_value_change("contact_person", contact.name);
 		},
 
 		handle_cart_value_change(field, value) {
@@ -247,7 +247,7 @@ export default {
 		},
 
 		emit_update() {
-			this.$emit('update:doc', this.doc);
+			this.$emit("update:doc", this.doc);
 		},
 	},
 
@@ -262,6 +262,6 @@ export default {
 				return (this.doc.sales_team || []).map(d => d.sales_person).join(", ");
 			}
 		},
-	}
-}
+	},
+};
 </script>

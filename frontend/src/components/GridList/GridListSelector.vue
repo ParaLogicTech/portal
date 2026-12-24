@@ -18,12 +18,12 @@
 </template>
 
 <script>
-import {LayoutGrid, LayoutList, PackageSearch} from "lucide-vue-next";
+import {LayoutGrid, LayoutList} from "lucide-vue-next";
 
 export default {
 	name: "GridListSelector",
 
-	components: {PackageSearch, LayoutList, LayoutGrid},
+	components: {LayoutList, LayoutGrid},
 
 	props: {
 		modelValue: {
@@ -35,16 +35,16 @@ export default {
 	data() {
 		return {
 			view_type: this.modelValue,
-		}
+		};
 	},
 
 	methods: {
 		set_view(value) {
 			this.view_type = value;
 			this.$emit("update:modelValue", value);
-		}
+		},
 	},
-}
+};
 </script>
 
 <style lang="scss">

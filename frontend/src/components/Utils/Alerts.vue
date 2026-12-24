@@ -32,15 +32,15 @@ export default {
 			if (index !== -1) {
 				alerts.value.splice(index, 1);
 			}
-		}
+		},
 	},
 
 	data() {
 		return {
 			alerts: alerts,
-		}
+		};
 	},
-}
+};
 </script>
 
 <style>

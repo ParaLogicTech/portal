@@ -43,18 +43,18 @@
 import {nextTick} from "vue";
 
 export default {
-	name: 'Toast',
+	name: "Toast",
 
 	data() {
 		return {
 			opacity: 1,
-		}
+		};
 	},
 
 	props: {
 		variant: {
 			type: String,
-			default: 'info',
+			default: "info",
 		},
 		icon: {
 			type: String,
@@ -75,7 +75,7 @@ export default {
 		fade: {
 			type: Boolean,
 			default: false,
-		}
+		},
 	},
 
 	methods: {
@@ -84,32 +84,32 @@ export default {
 				this.opacity = 0;
 				nextTick(() => {
 					setTimeout(() => {
-						this?.$emit('close');
+						this?.$emit("close");
 					}, 300);
 				});
 			} else {
-				this.$emit('close')
+				this.$emit("close");
 			}
-		}
+		},
 	},
 
 	computed: {
 		backgroundClass() {
 			return {
-				'bg-red-100 border-red-400': this.variant === 'error',
-				'bg-green-100 border-green-400': this.variant === 'success',
-				'bg-yellow-100 border-yellow-400': this.variant === 'warning',
-				'bg-blue-100 border-blue-400': this.variant === 'info',
-			}
+				"bg-red-100 border-red-400": this.variant === "error",
+				"bg-green-100 border-green-400": this.variant === "success",
+				"bg-yellow-100 border-yellow-400": this.variant === "warning",
+				"bg-blue-100 border-blue-400": this.variant === "info",
+			};
 		},
 
 		textClass() {
 			return {
-				'text-red-800': this.variant === 'error',
-				'text-green-800': this.variant === 'success',
-				'text-yellow-800': this.variant === 'warning',
-				'text-blue-800': this.variant === 'info',
-			}
+				"text-red-800": this.variant === "error",
+				"text-green-800": this.variant === "success",
+				"text-yellow-800": this.variant === "warning",
+				"text-blue-800": this.variant === "info",
+			};
 		},
 
 		iconName() {
@@ -117,22 +117,22 @@ export default {
 				return this.icon;
 			}
 			return {
-				'error': 'alert-circle',
-				'success': 'check',
-				'warning': 'alert-triangle',
-				'info': 'info',
-			}[this.variant]
+				"error": "alert-circle",
+				"success": "check",
+				"warning": "alert-triangle",
+				"info": "info",
+			}[this.variant];
 		},
 
 		displayMessage() {
 			if (this.message instanceof Error) {
-				return this.message.messages?.[0] || this.message.message
+				return this.message.messages?.[0] || this.message.message;
 			}
-			return this.message || '';
-		}
+			return this.message || "";
+		},
 	},
 
-	emits: ['close'],
+	emits: ["close"],
 
 	beforeMount() {
 		if (this.fade) {
@@ -152,8 +152,8 @@ export default {
 		if (this.timeout > 0) {
 			setTimeout(() => {
 				this.close();
-			}, this.timeout * 1000)
+			}, this.timeout * 1000);
 		}
 	},
-}
+};
 </script>

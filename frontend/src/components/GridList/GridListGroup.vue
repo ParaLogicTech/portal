@@ -46,7 +46,7 @@ export default {
 	data() {
 		return {
 			page_count: 1,
-		}
+		};
 	},
 
 	computed: {
@@ -77,8 +77,8 @@ export default {
 		has_more() {
 			return this.page_length && (this.items || []).length > this.page_length;
 		},
-	}
-}
+	},
+};
 </script>
 
 <style lang="scss">

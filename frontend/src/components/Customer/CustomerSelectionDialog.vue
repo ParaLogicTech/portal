@@ -43,16 +43,14 @@
 <script>
 import CustomerList from "@/components/Customer/CustomerList.vue";
 import {active_customers, customer_list} from "@/data/customers";
-import SearchFilter from "@/components/Utils/SearchFilter.vue";
 import FuzzySearch from "@/mixins/FuzzySearch";
 import {cart} from "@/data/cart";
-import {Button, TextInput} from "frappe-ui";
-import {CircleX} from "lucide-vue-next";
+import {TextInput} from "frappe-ui";
 
 export default {
 	name: "CustomerSelectionDialog",
 
-	components: {TextInput, CircleX, SearchFilter, CustomerList, Button},
+	components: {TextInput, CustomerList},
 
 	mixins: [FuzzySearch],
 
@@ -69,7 +67,7 @@ export default {
 			filters: {
 				txt: null,
 			},
-			fuzzy_search_keys: ['customer_name', 'name', 'address_display_short'],
+			fuzzy_search_keys: ["customer_name", "name", "address_display_short"],
 		};
 	},
 
@@ -111,12 +109,12 @@ export default {
 				return this.modelValue;
 			},
 			set(value) {
-				this.$emit('update:modelValue', value);
+				this.$emit("update:modelValue", value);
 			},
 		},
 
 		title() {
-			return this.keep_cart ? 'Change Customer in Cart' : 'Select Customer'
+			return this.keep_cart ? "Change Customer in Cart" : "Select Customer";
 		},
 
 		loading() {
@@ -153,7 +151,7 @@ export default {
 			} else {
 				return sorted;
 			}
-		}
+		},
 	},
 
 	watch: {
@@ -164,7 +162,7 @@ export default {
 					this.focus_search();
 				});
 			}
-		}
-	}
-}
+		},
+	},
+};
 </script>

@@ -43,11 +43,11 @@ export default {
 	methods: {
 		handle_selection() {
 			if (this.selectable) {
-				this.$emit('contact-selected', this.contact);
+				this.$emit("contact-selected", this.contact);
 			}
 		},
-	}
-}
+	},
+};
 </script>
 
 <style>

@@ -13,30 +13,31 @@
 
 		<div v-else>
 			<!-- Grouped View -->
-			<GridListGroup
-				v-if="show_groups && groups_with_items?.length"
-				v-for="group in groups_with_items"
-				:key="group"
-				:group="group"
-				:group_field="group_field"
-				:view_type="view_type"
-				:page_length="group_page_length"
-				:items="get_group_items(group)"
-			>
-				<template #default="scope">
-					<slot v-bind="scope" />
-				</template>
+			<template v-if="show_groups && groups_with_items?.length">
+				<GridListGroup
+					v-for="group in groups_with_items"
+					:key="group"
+					:group="group"
+					:group_field="group_field"
+					:view_type="view_type"
+					:page_length="group_page_length"
+					:items="get_group_items(group)"
+				>
+					<template #default="scope">
+						<slot v-bind="scope" />
+					</template>
 
-				<template #group="scope">
-					<slot name="group" v-bind="scope">
-						{{ scope.group || "Ungrouped" }}
-					</slot>
-				</template>
+					<template #group="scope">
+						<slot name="group" v-bind="scope">
+							{{ scope.group || "Ungrouped" }}
+						</slot>
+					</template>
 
-				<template #show_more="scope">
-					<slot name="show_more" v-bind="scope" />
-				</template>
-			</GridListGroup>
+					<template #show_more="scope">
+						<slot name="show_more" v-bind="scope" />
+					</template>
+				</GridListGroup>
+			</template>
 
 			<!-- Ungrouped View -->
 			<GridListGroup
@@ -54,7 +55,7 @@
 </template>
 
 <script>
-import { CircleSlash } from "lucide-vue-next";
+import {CircleSlash} from "lucide-vue-next";
 import GridListGroup from "@/components/GridList/GridListGroup.vue";
 
 export default {
@@ -72,7 +73,7 @@ export default {
 		},
 		has_data: {
 			type: Boolean,
-			default: () => Boolean(items && items.length),
+			default: (props) => Boolean(props.items?.length),
 		},
 		loading: {
 			type: Boolean,
@@ -107,7 +108,7 @@ export default {
 		get_group_items(group) {
 			const group_items_obj = this.group_items_map || {};
 			return group_items_obj[group] || [];
-		}
+		},
 	},
 
 	computed: {
@@ -132,6 +133,6 @@ export default {
 		groups_with_items() {
 			return (this.groups || []).filter(g => Boolean(this.group_items_map[g]?.length));
 		},
-	}
+	},
 };
 </script>

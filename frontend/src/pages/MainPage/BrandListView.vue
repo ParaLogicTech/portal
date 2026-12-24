@@ -46,7 +46,7 @@ export default {
 				txt: null,
 			},
 			brand_list: brand_list,
-		}
+		};
 	},
 
 	computed: {
@@ -61,8 +61,8 @@ export default {
 
 	methods: {
 		handle_brand_selected(brand) {
-			this.$emit('brand-selected', brand);
-		}
-	}
-}
+			this.$emit("brand-selected", brand);
+		},
+	},
+};
 </script>

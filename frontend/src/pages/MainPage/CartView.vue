@@ -63,7 +63,7 @@ import CartHeader from "@/components/Cart/CartHeader.vue";
 import {cart} from "@/data/cart";
 import OrderForm from "@/components/Order/OrderForm.vue";
 import {Button} from "frappe-ui";
-import {SendHorizontal} from "lucide-vue-next"
+import {SendHorizontal} from "lucide-vue-next";
 import CartController from "@/mixins/CartController";
 
 export default {
@@ -77,7 +77,7 @@ export default {
 		return {
 			placing_order: false,
 			confirmation_dialog: false,
-		}
+		};
 	},
 
 	methods: {
@@ -103,11 +103,11 @@ export default {
 						this.$router.push({
 							name: "OrderView",
 							params: {
-								name: data.sales_order
-							}
+								name: data.sales_order,
+							},
 						});
 					}
-				} catch(e) {
+				} catch (e) {
 					cart.reload_cart();
 				} finally {
 					this.placing_order = false;
@@ -128,6 +128,6 @@ export default {
 
 	activated() {
 		cart.reload_cart();
-	}
-}
+	},
+};
 </script>

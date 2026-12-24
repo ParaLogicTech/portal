@@ -97,9 +97,9 @@ export default {
 				return {
 					label: d.name,
 					value: d.name,
-				}
+				};
 			});
 		},
-	}
-}
+	},
+};
 </script>

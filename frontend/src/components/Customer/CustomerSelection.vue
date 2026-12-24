@@ -21,8 +21,8 @@
 import {Button} from "frappe-ui";
 import {customer_list, active_customers} from "@/data/customers";
 import {cart, toggle_customer_selection} from "@/data/cart";
-import {watch} from "vue"
-import {CircleUser, ChevronsUpDown} from "lucide-vue-next"
+import {watch} from "vue";
+import {CircleUser, ChevronsUpDown} from "lucide-vue-next";
 import {settings} from "@/data/settings";
 
 export default {
@@ -37,13 +37,13 @@ export default {
 	data() {
 		return {
 			value: cart.selected_customer,
-		}
+		};
 	},
 
 	methods: {
 		handle_click() {
 			toggle_customer_selection(true);
-		}
+		},
 	},
 
 	computed: {
@@ -72,6 +72,6 @@ export default {
 		watch(() => cart.selected_customer, (new_customer, old_customer) => {
 			this.value = new_customer;
 		});
-	}
-}
+	},
+};
 </script>

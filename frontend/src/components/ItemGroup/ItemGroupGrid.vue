@@ -18,14 +18,14 @@
 
 <script>
 import ItemGroupCard from "@/components/ItemGroup/ItemGroupCard.vue";
-import GridListView from "@/components/GridList/GridListView.vue"
+import GridListView from "@/components/GridList/GridListView.vue";
 
 export default {
 	name: "ItemGroupGrid",
 
 	components: {
 		ItemGroupCard,
-		GridListView
+		GridListView,
 	},
 
 	props: {
@@ -44,8 +44,8 @@ export default {
 		},
 
 		handle_item_group_selected(item_group) {
-			this.$emit('item-group-selected', item_group);
-		}
-	}
-}
+			this.$emit("item-group-selected", item_group);
+		},
+	},
+};
 </script>

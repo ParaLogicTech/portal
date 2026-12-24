@@ -23,7 +23,8 @@
 				{{ row.item_name }}
 			</div>
 			<div
-				v-for="description in row.print_pricing_rule_descriptions || []"
+				v-for="(description, i) in row.print_pricing_rule_descriptions || []"
+				:key="i"
 				class="text-green-800 text-2xs @4xl:text-sm !font-normal"
 			>
 				{{ description }}
@@ -83,7 +84,7 @@
 		:column="column"
 		:row="row"
 		:item="formatted_value"
-		:align=align
+		:align="align"
 	/>
 </template>
 
@@ -121,7 +122,7 @@ export default {
 	},
 
 	methods: {
-		focus_field(field, center=false) {
+		focus_field(field, center = false) {
 			let ref = field + "_field";
 			if (!this.$refs[ref]) {
 				return;
@@ -186,7 +187,7 @@ export default {
 			}
 
 			if (this.column.key == "qty" && !cart.can_edit_qty(this.row)) {
-				return false
+				return false;
 			}
 
 			if (
@@ -199,5 +200,5 @@ export default {
 			return true;
 		},
 	},
-}
+};
 </script>

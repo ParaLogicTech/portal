@@ -62,8 +62,8 @@ export default {
 	mixins: [FuzzySearch, CartController],
 
 	data() {
-		let view_type = localStorage.getItem('item_list_view_type');
-		if (view_type && !['List View', 'Grid View'].includes(view_type)) {
+		let view_type = localStorage.getItem("item_list_view_type");
+		if (view_type && !["List View", "Grid View"].includes(view_type)) {
 			view_type = null;
 		}
 
@@ -85,15 +85,15 @@ export default {
 				brand: null,
 			},
 			item_list: item_list,
-			fuzzy_search_keys: ['item_name', 'name'],
+			fuzzy_search_keys: ["item_name", "name"],
 			view_type: view_type,
 			query_params: {
 				"item-group": this.set_item_group_filter,
 				"brand": this.set_brand_filter,
 				"txt": "txt",
 				"sub-group": this.set_item_sub_group,
-			}
-		}
+			},
+		};
 	},
 
 	computed: {
@@ -171,11 +171,11 @@ export default {
 		},
 
 		handle_item_selected(item, open_cart) {
-			this.$emit('item-selected', item, open_cart);
+			this.$emit("item-selected", item, open_cart);
 		},
 
 		handle_qty_change(item, qty, uom) {
-			this.$emit('qty-changed', item, qty, uom);
+			this.$emit("qty-changed", item, qty, uom);
 		},
 
 		handle_view_type_change() {
@@ -196,11 +196,11 @@ export default {
 
 		set_query_params() {
 			this.$router.push({
-				name: 'ItemListView',
+				name: "ItemListView",
 				query: {
-					'item-group': this.filters.item_group?.value || undefined,
-					'brand': this.filters.brand?.value || undefined,
-					'sub-group': this.filters.item_sub_group?.value || undefined
+					"item-group": this.filters.item_group?.value || undefined,
+					"brand": this.filters.brand?.value || undefined,
+					"sub-group": this.filters.item_sub_group?.value || undefined,
 				},
 			});
 		},
@@ -213,7 +213,7 @@ export default {
 
 		set_item_group_filter(value) {
 			if (value) {
-				this.filters.item_group = { label: value, value: value };
+				this.filters.item_group = {label: value, value: value};
 			} else {
 				this.filters.item_group = null;
 			}
@@ -221,7 +221,7 @@ export default {
 
 		set_item_sub_group(value) {
 			if (value) {
-				this.filters.item_sub_group = { label: value, value: value };
+				this.filters.item_sub_group = {label: value, value: value};
 			} else {
 				this.filters.item_sub_group = null;
 			}
@@ -229,7 +229,7 @@ export default {
 
 		set_brand_filter(value) {
 			if (value) {
-				this.filters.brand = { label: value, value: value };
+				this.filters.brand = {label: value, value: value};
 			} else {
 				this.filters.brand = null;
 			}
@@ -247,14 +247,14 @@ export default {
 				this.set_query_params();
 			},
 		},
-		'$route.query': {
+		"$route.query": {
 			deep: true,
 			handler() {
-				if (this.$route.name == 'ItemListView') {
+				if (this.$route.name == "ItemListView") {
 					this.parse_query_params();
 				}
 			},
 		},
-	}
-}
+	},
+};
 </script>

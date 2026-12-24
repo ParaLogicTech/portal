@@ -114,7 +114,7 @@ export default {
 		return {
 			cart: cart,
 			clear_cart_dialog: false,
-		}
+		};
 	},
 
 	methods: {
@@ -148,6 +148,6 @@ export default {
 		items_count() {
 			return cart.doc?.items?.length || 0;
 		},
-	}
-}
+	},
+};
 </script>

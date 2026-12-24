@@ -56,7 +56,7 @@ export default {
 			},
 			page_length: initial_page_length,
 			debounced_reload: debounce(this.reload, 250),
-		}
+		};
 	},
 
 	methods: {
@@ -89,7 +89,7 @@ export default {
 			}
 
 			if (this.filters.name) {
-				this.list_resource.filters.push(["Sales Order", "name", "like", '%' + this.filters.name + '%']);
+				this.list_resource.filters.push(["Sales Order", "name", "like", "%" + this.filters.name + "%"]);
 			}
 			if (this.filters.sales_person?.value) {
 				this.list_resource.filters.push(["Sales Team", "sales_person", "subtree of", this.filters.sales_person.value]);
@@ -138,34 +138,34 @@ export default {
 	activated() {
 		this.reload();
 		subscribe_doctype($socket, "Sales Order");
-		$socket.on('list_update', this.handle_realtime_update);
+		$socket.on("list_update", this.handle_realtime_update);
 	},
 
 	deactivated() {
-		$socket.off('list_update', this.handle_realtime_update);
+		$socket.off("list_update", this.handle_realtime_update);
 	},
 
 	resources: {
 		order_list: {
-			type: 'list',
-			url: 'portal.sales_portal.api.orders.get_sales_order_list',
-			doctype: 'Sales Order',
-			method: 'GET',
+			type: "list",
+			url: "portal.sales_portal.api.orders.get_sales_order_list",
+			doctype: "Sales Order",
+			method: "GET",
 			fields: [
-				'name',
-				'transaction_date',
-				'delivery_date',
-				'customer',
-				'customer_name',
-				'total_qty',
-				'grand_total',
-				'delivery_status',
-				'currency',
-				'status',
-				'docstatus',
+				"name",
+				"transaction_date",
+				"delivery_date",
+				"customer",
+				"customer_name",
+				"total_qty",
+				"grand_total",
+				"delivery_status",
+				"currency",
+				"status",
+				"docstatus",
 			],
-			orderBy: 'transaction_date desc, name desc',
-			groupBy: 'name',
+			orderBy: "transaction_date desc, name desc",
+			groupBy: "name",
 			pageLength: initial_page_length + 1,
 		},
 	},
@@ -173,7 +173,7 @@ export default {
 	watch: {
 		customer() {
 			this.handle_filter_change();
-		}
-	}
-}
+		},
+	},
+};
 </script>

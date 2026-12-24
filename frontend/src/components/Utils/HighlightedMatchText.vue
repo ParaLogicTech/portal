@@ -1,7 +1,8 @@
 <template>
 	<span>
 		<span
-			v-for="p in parts"
+			v-for="(p, i) in parts"
+			:key="i"
 			:class="p.is_match ? 'bg-yellow-100 rounded-sm' : ''"
 		>
 			{{ p.text }}
@@ -39,9 +40,9 @@ export default {
 					text_idx = start;
 				}
 
-				let part = text.substring(start, end+1);
+				let part = text.substring(start, end + 1);
 				parts.push({text: part, is_match: true});
-				text_idx = end+1;
+				text_idx = end + 1;
 			}
 
 			if (text_idx < text.length) {
@@ -50,7 +51,7 @@ export default {
 			}
 
 			return parts;
-		}
-	}
-}
+		},
+	},
+};
 </script>

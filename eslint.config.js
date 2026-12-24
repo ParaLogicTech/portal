@@ -1,8 +1,9 @@
 const js = require("@eslint/js");
 const stylistic = require("@stylistic/eslint-plugin");
 const globals = require("globals");
+const vue = require("eslint-plugin-vue");
 
-// Same globals as frappe's .eslintrc, plus lower apps' namespaces and the frontend's socket (frontend/src/main.js)
+// Same globals as frappe's .eslintrc, plus lower apps' namespaces and the globals frontend/src/main.js sets
 const frappe_globals = [
 	"frappe", "Vue", "SetVueGlobals", "__", "repl", "Class", "locals", "cint", "cstr", "cur_frm", "cur_dialog",
 	"cur_page", "cur_list", "cur_tree", "msg_dialog", "is_null", "in_list", "has_common", "posthog", "has_words",
@@ -14,7 +15,7 @@ const frappe_globals = [
 	"unhide_field", "hide_field", "set_field_options", "getCookie", "getCookies", "get_url_arg", "md5", "$", "jQuery",
 	"moment", "hljs", "Awesomplete", "Sortable", "Showdown", "Taggle", "Gantt", "Slick", "Webcam", "PhotoSwipe",
 	"PhotoSwipeUI_Default", "io", "JsBarcode", "L", "Chart", "DataTable", "qz", "localforage", "extend_cscript",
-	"crm", "erpnext", "$socket",
+	"crm", "erpnext", "$socket", "format_date",
 ];
 
 // Form scripts may start with a jinja `{% include "..." %}` line, which frappe expands when it serves the file.
@@ -32,6 +33,46 @@ const jinja_include_processor = {
 	},
 };
 
+// Shared by .js files and the scripts of .vue files
+const rules = {
+	// frappe's rules
+	"no-useless-escape": "off",
+	"camelcase": "off",
+	"no-unused-vars": "off",
+	"no-console": "warn",
+	"no-extra-boolean-cast": "off",
+	"no-control-regex": "off",
+
+	// Style: fixed automatically, line breaks are left as written
+	"@stylistic/quotes": ["error", "double", {avoidEscape: true}],
+	"@stylistic/semi": ["error", "always"],
+	"@stylistic/comma-dangle": ["error", "always-multiline"],
+	"@stylistic/operator-linebreak": ["error", "before"],
+	"@stylistic/space-before-function-paren": ["error", {anonymous: "never", named: "never", asyncArrow: "always"}],
+	"@stylistic/object-curly-spacing": ["error", "never"],
+	"@stylistic/indent": ["error", "tab", {SwitchCase: 1}],
+	"@stylistic/space-unary-ops": ["error", {words: true}],
+	"@stylistic/keyword-spacing": "error",
+	"@stylistic/space-infix-ops": "error",
+	"@stylistic/comma-spacing": "error",
+	"@stylistic/key-spacing": "error",
+	"@stylistic/arrow-spacing": "error",
+	"@stylistic/space-before-blocks": "error",
+	"@stylistic/no-trailing-spaces": "error",
+	"@stylistic/eol-last": "error",
+	"@stylistic/no-multiple-empty-lines": ["error", {max: 2, maxEOF: 0}],
+};
+
+const language_options = {
+	ecmaVersion: 2022,
+	sourceType: "module",
+	globals: {
+		...globals.browser,
+		...globals.node,
+		...Object.fromEntries(frappe_globals.map((name) => [name, "readonly"])),
+	},
+};
+
 module.exports = [
 	{
 		ignores: ["portal/public/sales-portal/**", "**/node_modules/**"],
@@ -40,45 +81,31 @@ module.exports = [
 	{
 		files: ["**/*.js"],
 		processor: jinja_include_processor,
-		languageOptions: {
-			ecmaVersion: 2022,
-			sourceType: "module",
-			globals: {
-				...globals.browser,
-				...globals.node,
-				...Object.fromEntries(frappe_globals.map((name) => [name, "readonly"])),
-			},
-		},
-		plugins: {
-			"@stylistic": stylistic,
-		},
+		languageOptions: language_options,
+		plugins: {"@stylistic": stylistic},
+		rules,
+	},
+	...vue.configs["flat/essential"].map((config) => ({...config, files: ["**/*.vue"]})),
+	{
+		files: ["**/*.vue"],
+		languageOptions: language_options,
+		plugins: {"@stylistic": stylistic},
 		rules: {
-			// frappe's rules
-			"no-useless-escape": "off",
-			"camelcase": "off",
-			"no-unused-vars": "off",
-			"no-console": "warn",
-			"no-extra-boolean-cast": "off",
-			"no-control-regex": "off",
+			...rules,
 
-			// Style: fixed automatically, line breaks are left as written
-			"@stylistic/quotes": ["error", "double", {avoidEscape: true}],
-			"@stylistic/semi": ["error", "always"],
-			"@stylistic/comma-dangle": ["error", "always-multiline"],
-			"@stylistic/operator-linebreak": ["error", "before"],
-			"@stylistic/space-before-function-paren": ["error", {anonymous: "never", named: "never", asyncArrow: "always"}],
-			"@stylistic/object-curly-spacing": ["error", "never"],
-			"@stylistic/indent": ["error", "tab", {SwitchCase: 1}],
-			"@stylistic/space-unary-ops": ["error", {words: true}],
-			"@stylistic/keyword-spacing": "error",
-			"@stylistic/space-infix-ops": "error",
-			"@stylistic/comma-spacing": "error",
-			"@stylistic/key-spacing": "error",
-			"@stylistic/arrow-spacing": "error",
-			"@stylistic/space-before-blocks": "error",
-			"@stylistic/no-trailing-spaces": "error",
-			"@stylistic/eol-last": "error",
-			"@stylistic/no-multiple-empty-lines": ["error", {max: 2, maxEOF: 0}],
+			// Rules that don't fit the frontend
+			"vue/multi-word-component-names": "off",
+			"vue/no-mutating-props": "off",
+			"vue/no-reserved-component-names": "off",
+			"vue/valid-next-tick": "off",
+
+			// Style of templates: line breaks are left as written
+			"vue/html-indent": ["error", "tab"],
+			"vue/html-quotes": ["error", "double", {avoidEscape: true}],
+			"vue/mustache-interpolation-spacing": "error",
+			"vue/no-multi-spaces": "error",
+			"vue/no-spaces-around-equal-signs-in-attribute": "error",
+			"vue/prefer-true-attribute-shorthand": ["error", "never"],
 		},
 	},
 ];

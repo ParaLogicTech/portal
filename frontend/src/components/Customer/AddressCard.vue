@@ -32,9 +32,9 @@ export default {
 	methods: {
 		handle_selection() {
 			if (this.selectable) {
-				this.$emit('address-selected', this.address);
+				this.$emit("address-selected", this.address);
 			}
 		},
-	}
-}
+	},
+};
 </script>

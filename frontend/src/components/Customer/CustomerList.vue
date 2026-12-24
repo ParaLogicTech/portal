@@ -11,6 +11,7 @@
 		<ListRows v-if="rows?.length">
 			<ListRow
 				v-for="row in rows"
+				:key="row.name"
 				:class="{'highlighted-customer': row.name === highlighted_customer}"
 				:row="row"
 				v-slot="{column, item, align}"
@@ -21,7 +22,7 @@
 					:column="column"
 					:row="row"
 					:item="item"
-					:align=align
+					:align="align"
 				>
 					<template #prefix v-if="column.key == 'customer_name'">
 						<CircleX
@@ -49,7 +50,7 @@
 </template>
 
 <script>
-import {ListView, ListRowItem, ListHeader, ListRows, ListRow, ListEmptyState} from "frappe-ui"
+import {ListView, ListRowItem, ListHeader, ListRows, ListRow, ListEmptyState} from "frappe-ui";
 import {settings} from "@/data/settings";
 import {CircleCheckBig, CircleX} from "lucide-vue-next";
 import {cart} from "@/data/cart";
@@ -77,7 +78,7 @@ export default {
 	data() {
 		return {
 			highlighted_customer: null,
-		}
+		};
 	},
 
 	computed: {
@@ -100,7 +101,7 @@ export default {
 			];
 
 			if (!this.show_customer_id) {
-				columns = columns.filter(c => c.key != "name")
+				columns = columns.filter(c => c.key != "name");
 			}
 
 			return columns;
@@ -112,9 +113,9 @@ export default {
 				showTooltip: false,
 				onRowClick: (row) => this.select_customer(row.name),
 				emptyState: {
-					description: 'No customers found',
+					description: "No customers found",
 				},
-			}
+			};
 		},
 
 		show_customer_id() {
@@ -192,24 +193,24 @@ export default {
 
 		get_text_color(row) {
 			if (!row.name) {
-				return 'text-gray-500';
+				return "text-gray-500";
 			}
 			if (this.is_selected_customer(row)) {
-				return 'text-violet-800';
+				return "text-violet-800";
 			}
 		},
 
 		is_selected_customer(row) {
-			return this.selected_customer && row?.name && row.name == this.selected_customer
+			return this.selected_customer && row?.name && row.name == this.selected_customer;
 		},
 	},
 
 	watch: {
 		rows() {
 			this.set_highlighted_customer(null);
-		}
+		},
 	},
-}
+};
 </script>
 
 <style lang="scss">

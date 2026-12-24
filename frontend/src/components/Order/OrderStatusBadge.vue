@@ -49,6 +49,6 @@ export default {
 				return "bg-gray-200 text-gray-800";
 			}
 		},
-	}
-}
+	},
+};
 </script>

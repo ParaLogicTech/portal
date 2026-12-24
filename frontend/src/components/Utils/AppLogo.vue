@@ -12,7 +12,7 @@ export default {
 			logo_url: "/assets/portal/images/sales-portal-logo-rounded.svg",
 		};
 	},
-}
+};
 </script>
 
 <style scoped>

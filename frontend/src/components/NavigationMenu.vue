@@ -23,7 +23,7 @@
 				<router-link :to="{ name: 'OrderListView' }">
 					<li>
 						<History class="icon" stroke-width="1.8px" />
-						<h4>{{ horizontal ? "History" : "Order History"}}</h4>
+						<h4>{{ horizontal ? "History" : "Order History" }}</h4>
 					</li>
 				</router-link>
 				<router-link :to="{ name: 'CartView' }">
@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import {PackageSearch, ShoppingBag, Boxes, Award, History, Ellipsis} from 'lucide-vue-next';
+import {PackageSearch, ShoppingBag, Boxes, Award, History, Ellipsis} from "lucide-vue-next";
 import ProfileAvatar from "@/components/Utils/ProfileAvatar.vue";
 
 export default {
@@ -70,8 +70,8 @@ export default {
 		Award,
 		History,
 		Ellipsis,
-	}
-}
+	},
+};
 </script>
 
 <style lang="scss">

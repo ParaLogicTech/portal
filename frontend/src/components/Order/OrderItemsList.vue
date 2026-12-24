@@ -27,7 +27,6 @@
 
 <script>
 import {ListView} from "frappe-ui";
-import QtyField from "@/components/Fields/QtyField.vue";
 import OrderRowItem from "@/components/Order/OrderRowItem.vue";
 import SelectableItems from "@/mixins/SelectableItems";
 import {settings} from "@/data/settings";
@@ -37,7 +36,7 @@ import {cart} from "@/data/cart";
 export default {
 	name: "OrderItemsList",
 
-	components: {OrderRowItem, QtyField, ListView},
+	components: {OrderRowItem, ListView},
 
 	mixins: [SelectableItems],
 
@@ -49,7 +48,7 @@ export default {
 	data() {
 		return {
 			item_cell_refs: [],
-		}
+		};
 	},
 
 	methods: {
@@ -65,7 +64,7 @@ export default {
 			this.select_row(this.get_previous_row(current_row), field);
 		},
 
-		select_row(row, field="qty", center=false) {
+		select_row(row, field = "qty", center = false) {
 			if (row) {
 				(this.item_cell_refs || []).find(d => d.row == row && d.column.key == field)?.focus_field(field, center);
 			}
@@ -151,14 +150,14 @@ export default {
 			];
 
 			if (!settings.value.is_system_user) {
-				columns = columns.filter(c => !['price_list_rate', 'discount_percentage'].includes(c.key));
+				columns = columns.filter(c => !["price_list_rate", "discount_percentage"].includes(c.key));
 			}
 			if (this.doc.doctype != "Sales Order") {
-				columns = columns.filter(c => !['actions'].includes(c.key));
+				columns = columns.filter(c => !["actions"].includes(c.key));
 			}
 
 			if (are_item_prices_hidden(this.doc.customer)) {
-				columns = columns.filter(c => !['rate', 'amount', 'price_list_rate', 'discount_percentage'].includes(c.key));
+				columns = columns.filter(c => !["rate", "amount", "price_list_rate", "discount_percentage"].includes(c.key));
 			}
 
 			return columns;
@@ -171,15 +170,15 @@ export default {
 				// resizeColumn: true,
 				rowHeight: 50,
 				emptyState: {
-					description: 'Order is empty',
+					description: "Order is empty",
 				},
 			};
 
 			if (!this.read_only) {
 				options.emptyState.button = {
-					label: 'Explore Items',
-					variant: 'subtle',
-					onClick: () => this.$router.push({name: 'ItemListView'}),
+					label: "Explore Items",
+					variant: "subtle",
+					onClick: () => this.$router.push({name: "ItemListView"}),
 				};
 			}
 
@@ -189,6 +188,6 @@ export default {
 
 	beforeUpdate() {
 		this.item_cell_refs = [];
-	}
-}
+	},
+};
 </script>

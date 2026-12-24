@@ -41,9 +41,8 @@ never an app above it.
 ## Rules for changes
 
 - **Branch** from `version-15` and target `version-15` in pull requests.
-- **Style**: tabs, double quotes. ruff `check --fix` and ESLint (with ESLint Stylistic) fix `.py` and `.js` files but
-  don't reformat them. `.vue` files aren't linted yet: write them in the same style. Run `pre-commit install` once per
-  checkout. Code conventions (comments, names, rounding, form scripts, …) follow
+- **Style**: tabs, double quotes. ruff `check --fix` and ESLint (with ESLint Stylistic and eslint-plugin-vue) fix
+  `.py`, `.js` and `.vue` files but don't reformat them. Run `pre-commit install` once per checkout. Code conventions (comments, names, rounding, form scripts, …) follow
   [erpnext's `AGENTS.md`](https://github.com/ParaLogicTech/erpnext/blob/version-15/AGENTS.md#conventions).
 - **Tests**: there is no test suite yet. Check changes on a site with portal installed, with console scripts that
   roll back and in the portal itself, as a system user and as a customer user.

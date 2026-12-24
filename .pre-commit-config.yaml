@@ -33,12 +33,14 @@ repos:
         entry: eslint --fix --quiet
         language: node
         language_version: "22.23.0"
-        types_or: [javascript]
+        types_or: [javascript, vue]
         additional_dependencies:
           - "eslint@9.39.5"
           - "@eslint/js@9.39.5"
           - "@stylistic/eslint-plugin@5.10.0"
+          - "eslint-plugin-vue@10.14.0"
           - "globals@17.14.0"
+          - "vue-eslint-parser@10.5.1"
         # Ignore bundles
         exclude: |
             (?x)^(

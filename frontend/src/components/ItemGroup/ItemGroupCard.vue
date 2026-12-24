@@ -42,14 +42,14 @@ export default {
 
 	methods: {
 		handle_click() {
-			this.$emit('item-group-selected', this.item_group?.name);
-		}
+			this.$emit("item-group-selected", this.item_group?.name);
+		},
 	},
 
 	computed: {
 		item_group_matches() {
 			return (this.matches || []).filter(d => d.key == "name")[0] || {};
-		}
+		},
 	},
-}
+};
 </script>

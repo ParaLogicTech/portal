@@ -47,7 +47,7 @@ import {
 	_customer_selection_dialog,
 	_change_cart_customer_dialog,
 	toggle_customer_selection,
-	toggle_change_cart_customer
+	toggle_change_cart_customer,
 } from "@/data/cart";
 import {is_mobile, is_mobile_or_tablet} from "@/utils/responsive";
 import CustomerSelectionDialog from "@/components/Customer/CustomerSelectionDialog.vue";
@@ -64,7 +64,7 @@ export default {
 	data() {
 		return {
 			cart: cart,
-		}
+		};
 	},
 
 	methods: {
@@ -81,14 +81,14 @@ export default {
 			if (this.$refs.cart_sidebar) {
 				await this.$refs.cart_sidebar.select_item(item.item_code);
 			} else if (open_cart) {
-				await this.$router.push({name: 'CartView'});
+				await this.$router.push({name: "CartView"});
 				if (this.$refs.router_view?.select_item) {
 					this.$refs.router_view.select_item(item.item_code);
 				}
 			}
 		},
 
-		async handle_qty_change(item, qty, uom, row_id=null) {
+		async handle_qty_change(item, qty, uom, row_id = null) {
 			if (!cart.customer_or_cart_selected()) {
 				alert_select_customer(true);
 				return;
@@ -99,19 +99,19 @@ export default {
 
 		async handle_item_group_selected(item_group) {
 			await this.$router.push({
-				name: 'ItemListView',
+				name: "ItemListView",
 				query: {
-					'item-group': item_group || undefined
-				}
+					"item-group": item_group || undefined,
+				},
 			});
 		},
 
 		async handle_brand_selected(brand) {
 			await this.$router.push({
-				name: 'ItemListView',
+				name: "ItemListView",
 				query: {
-					'brand': brand || undefined
-				}
+					"brand": brand || undefined,
+				},
 			});
 		},
 
@@ -162,8 +162,8 @@ export default {
 
 	pageMeta() {
 		return {
-			title: 'Sales Portal',
-		}
+			title: "Sales Portal",
+		};
 	},
-}
+};
 </script>

@@ -7,7 +7,7 @@ test("a customer emails their order with the template's message", async ({page, 
 	const emails = await catch_emails(page);
 
 	const dialog = await open_email_dialog(page);
-	await expect(dialog.getByText(customer.user.email)).toBeVisible();
+	await expect(dialog.getByPlaceholder("Recipient")).toHaveValue(customer.user.email);
 	await expect(dialog.getByLabel("Subject")).toHaveValue(`Order ${order}`);
 	await expect(dialog.getByLabel("Subject")).toBeDisabled();
 	await expect(dialog.getByText(`Thank you for order ${order}`)).toBeVisible();

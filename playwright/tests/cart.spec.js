@@ -56,6 +56,25 @@ test("the delivery date is picked from the calendar and cleared", async ({page, 
 	}
 });
 
+test("tabbing into the delivery date opens the calendar, and a date can be typed", async ({page, portal}) => {
+	await portal.open_cart();
+	const field = page.getByLabel("Expected Delivery Date");
+	const calendar = page.getByRole("dialog");
+
+	await page.getByLabel("Remarks").focus();
+	await page.keyboard.press("Tab");
+	await expect(field).toBeFocused();
+	await expect(calendar).toBeVisible();
+
+	const saved = page.waitForResponse((response) => response.url().includes("cart.update_cart_value"));
+	await page.keyboard.type("tomorrow");
+	await page.keyboard.press("Tab");
+	await expect(calendar).toBeHidden();
+	const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+	const {message} = await (await saved).json();
+	expect(Math.abs(new Date(message.doc.delivery_date) - tomorrow)).toBeLessThan(48 * 60 * 60 * 1000);
+});
+
 test("remarks typed while the cart is loading are kept", async ({page, portal}) => {
 	const finish_loading = await portal.hold_cart_loading();
 	await portal.open_cart();

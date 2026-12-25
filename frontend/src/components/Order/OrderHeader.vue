@@ -99,6 +99,7 @@
 				{
 					label: 'Confirm Reorder',
 					variant: 'solid',
+					class: 'font-medium',
 					theme: 'blue',
 					onClick: () => this.reorder_items(),
 				},

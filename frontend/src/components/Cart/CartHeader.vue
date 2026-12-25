@@ -43,6 +43,7 @@
 				{
 					label: 'Confirm',
 					variant: 'solid',
+					class: 'font-medium',
 					theme: 'red',
 					onClick: () => this.clear_cart(),
 				},

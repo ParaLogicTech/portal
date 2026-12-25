@@ -7,6 +7,7 @@
 			{
 				label: 'Send',
 				variant: 'solid',
+				class: 'font-medium',
 				theme: 'blue',
 				onClick: () => this.send_email(),
 				loadingText: 'Sending',

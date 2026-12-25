@@ -56,7 +56,7 @@ export default {
 		},
 
 		text_classes() {
-			return this.value ? "text-black" : "text-gray-600";
+			return this.value ? "text-black font-medium" : "text-gray-600";
 		},
 
 		customer() {

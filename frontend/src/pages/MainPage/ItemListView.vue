@@ -1,7 +1,7 @@
 <template>
 	<div class="flex flex-col h-full">
 		<!-- Title -->
-		<div class="flex flex-none justify-between top-bar-height controls-bg px-3 py-1 border-b border-gray-400">
+		<div class="flex flex-none justify-between top-bar-height controls-bg px-3 py-1 border-b border-gray-400 relative z-[4]">
 			<div class="flex items-center">
 				<AppLogo/>
 				<h1 class="text-xl font-semibold">Item List</h1>
@@ -10,10 +10,11 @@
 			<GridListSelector v-model="view_type" @update:modelValue="handle_view_type_change" />
 		</div>
 
-		<div class="flex flex-col h-full min-h-0" :class="{'overflow-y-scroll': is_mobile}">
+		<!-- Scrolls 1px under what's above it, since rounding at some display scales shows items above the group heading -->
+		<div class="flex flex-col h-full min-h-0 -mt-px" :class="{'overflow-y-scroll': is_mobile}">
 			<ItemFilters
 				:filters="filters"
-				class="flex-none border-b border-gray-400 shadow-sm"
+				class="flex-none !pt-[9px] border-b border-gray-400 shadow-sm relative z-[3]"
 				ref="item_filters"
 			/>
 
@@ -28,7 +29,7 @@
 				:matches="fuzzy_matches"
 				:view_type="view_type"
 				:scrollable="!is_mobile"
-				class="h-full"
+				class="h-full -mt-px"
 				@item-selected="this.handle_item_selected"
 				@item-group-selected="this.handle_item_group_selected"
 				@qty-changed="this.handle_qty_change"

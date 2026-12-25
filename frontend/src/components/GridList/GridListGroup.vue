@@ -2,7 +2,7 @@
 	<div class="grid-list-group">
 		<div
 			v-if="$slots.group"
-			class="sticky top-0 z-[2]"
+			class="sticky top-0 pt-px bg-white z-[2]"
 		>
 			<div class="group-heading">
 				<slot

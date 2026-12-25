@@ -317,7 +317,7 @@ def can_order_item(item_code):
 
 
 @frappe.whitelist(allow_website=True)
-def place_order(customer=None, cart_id=None):
+def place_order(customer: str | None = None, cart_id: str | None = None):
 	if not cart_id and not customer:
 		frappe.throw(_("Customer or Cart ID is required to place an order"))
 

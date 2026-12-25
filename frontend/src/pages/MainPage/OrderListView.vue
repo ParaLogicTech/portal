@@ -115,7 +115,7 @@ export default {
 		},
 
 		rows_to_show() {
-			return this.rows.slice(0, this.page_length);
+			return this.list_resource.data?.slice(0, this.page_length);
 		},
 
 		has_more() {

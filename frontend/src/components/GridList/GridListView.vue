@@ -1,8 +1,9 @@
 <template>
 	<div class="@container" :class="{'overflow-y-scroll': scrollable}">
-		<div v-if="loading && !has_data" class="h-full flex items-center justify-center text-gray-700 text-xl">
-			<Spinner class="w-5 mr-2" />
-			<span>{{ loading_message }}</span>
+		<div v-if="loading && !has_data" role="status" :aria-label="loading_message">
+			<GridListGroup :items="placeholders" :view_type="view_type" v-slot="{item}">
+				<PlaceholderCard :key="item" :view_type="view_type"/>
+			</GridListGroup>
 		</div>
 
 		<div v-else-if="is_empty"
@@ -57,12 +58,14 @@
 <script>
 import {CircleSlash} from "lucide-vue-next";
 import GridListGroup from "@/components/GridList/GridListGroup.vue";
+import PlaceholderCard from "@/components/GridList/PlaceholderCard.vue";
 
 export default {
 	name: "GridListView",
 
 	components: {
 		GridListGroup,
+		PlaceholderCard,
 		CircleSlash,
 	},
 
@@ -102,6 +105,12 @@ export default {
 		groups: Array,
 		group_field: String,
 		group_page_length: Number,
+	},
+
+	data() {
+		return {
+			placeholders: [1, 2, 3, 4, 5, 6, 7, 8],
+		};
 	},
 
 	methods: {

@@ -110,7 +110,7 @@ export default {
 		},
 
 		loading() {
-			return customer_list.list.loading;
+			return customer_list.list.loading && !customer_list.data;
 		},
 
 		filtered_customers() {

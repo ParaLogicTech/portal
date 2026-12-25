@@ -32,7 +32,7 @@ export default {
 		handle_input(value) {
 			if (value !== this.display_value) {
 				this.display_value = value;
-				this.edited = true;
+				this.edited = cstr(value) !== cstr(this.modelValue);
 			}
 		},
 
@@ -42,10 +42,8 @@ export default {
 			}
 
 			this.edited = false;
-			if ((this.display_value || "") !== (this.modelValue || "")) {
-				this.$emit("update:modelValue", this.display_value);
-				this.$emit("change", this.display_value);
-			}
+			this.$emit("update:modelValue", this.display_value);
+			this.$emit("change", this.display_value);
 		},
 
 		refresh() {

@@ -115,7 +115,8 @@ const NumberField = {
 			},
 			set(value) {
 				this.display_value = value;
-				this.edited = true;
+				// As text, so that "100." is still being typed
+				this.edited = cstr(value) !== cstr(flt(this.modelValue, this.precision));
 			},
 		},
 	},

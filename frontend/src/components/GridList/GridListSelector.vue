@@ -1,7 +1,7 @@
 <template>
 	<TabButtons
 		size="md"
-		class="flex"
+		class="flex items-center"
 		:options="options"
 		:modelValue="modelValue"
 		@update:modelValue="$emit('update:modelValue', $event)"

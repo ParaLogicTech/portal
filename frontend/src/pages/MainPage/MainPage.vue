@@ -22,7 +22,7 @@
 
 			<CartSidebar
 				v-if="show_cart_sidebar"
-				class="h-full w-[370px] flex-none border-l border-gray-400"
+				class="cart-sidebar h-full w-[370px] flex-none border-l border-gray-400"
 				ref="cart_sidebar"
 			/>
 		</div>
@@ -30,7 +30,7 @@
 		<NavigationMenu
 			v-if="is_mobile_or_tablet"
 			:horizontal="true"
-			class="w-full flex-none border-t border-gray-400 shadow-sm-up"
+			class="bottom-navigation w-full flex-none border-t border-gray-400 shadow-sm-up"
 		/>
 
 		<CustomerSelectionDialog v-model="customer_selection_dialog" :keep_cart="false" />

@@ -21,7 +21,6 @@
 					:options="this.sales_person_options"
 					v-model="this.filters.sales_person"
 					placeholder="Sales Person"
-					variant="outline"
 					@update:modelValue="emit_change"
 				/>
 			</div>
@@ -31,7 +30,7 @@
 				theme="gray"
 				size="sm"
 				label="Reset"
-				icon-left="filter"
+				icon-left="lucide-filter"
 				@click="reset_filters"
 			/>
 
@@ -40,7 +39,6 @@
 				theme="gray"
 				size="sm"
 				label="Reload"
-				icon-left="refresh"
 				:loading="loading"
 				@click="emit_reload"
 			>
@@ -53,7 +51,8 @@
 </template>
 
 <script>
-import {TextInput, Button, Autocomplete} from "frappe-ui";
+import {TextInput, Button} from "frappe-ui";
+import Autocomplete from "@/components/Utils/Autocomplete.vue";
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
 import {RefreshCw} from "lucide-vue-next";
 import {active_sales_persons} from "@/data/sales_persons";

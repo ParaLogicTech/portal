@@ -25,7 +25,7 @@
 		</ListView>
 
 		<!-- Load More Button -->
-		<div class="w-100 text-center">
+		<div class="text-center">
 			<Button
 				v-if="has_more"
 				variant="outline"
@@ -41,7 +41,8 @@
 </template>
 
 <script>
-import {ListView, ListRowItem, Button} from "frappe-ui";
+import {Button} from "frappe-ui";
+import {ListView, ListRowItem} from "frappe-ui/experimental";
 import OrderStatusBadge from "@/components/Order/OrderStatusBadge.vue";
 import {are_item_prices_hidden} from "@/data/items";
 

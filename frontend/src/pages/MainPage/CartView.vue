@@ -27,7 +27,6 @@
 					size="sm"
 					label="Submit Order"
 					:disabled="!can_submit"
-					:link="null"
 					:loading="confirmation_dialog || placing_order"
 					@click="confirmation_dialog = true"
 					class="h-[30px]"
@@ -41,19 +40,17 @@
 
 		<Dialog
 			v-model="confirmation_dialog"
-			:options="{
-				title: 'Confirm',
-				message: 'Are you sure you want to submit this order?',
-				size: 'xl',
-				actions: [
-					{
-						label: 'Confirm',
-						variant: 'solid',
-						theme: 'blue',
-						onClick: () => this.place_order(),
-					},
-				],
-			}"
+			title="Confirm"
+			message="Are you sure you want to submit this order?"
+			size="xl"
+			:actions="[
+				{
+					label: 'Confirm',
+					variant: 'solid',
+					theme: 'blue',
+					onClick: () => this.place_order(),
+				},
+			]"
 		/>
 	</div>
 </template>

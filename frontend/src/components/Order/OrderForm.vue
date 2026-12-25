@@ -49,7 +49,7 @@
 				</div>
 
 				<div class="col">
-					<FormControl
+					<TextInput
 						type="date"
 						label="Order Date"
 						v-model="doc.transaction_date"
@@ -58,7 +58,7 @@
 						class="col-row"
 					/>
 
-					<FormControl
+					<TextInput
 						type="date"
 						label="Expected Delivery Date"
 						v-model="doc.delivery_date"
@@ -85,7 +85,7 @@
 					/>
 				</div>
 				<div class="col">
-					<FormControl
+					<TextInput
 						type="date"
 						label="Purchase Order Date"
 						v-model="doc.po_date"
@@ -174,7 +174,7 @@
 
 <script>
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
-import {FormControl} from "frappe-ui";
+import {FormControl, TextInput} from "frappe-ui";
 import OrderItemsList from "@/components/Order/OrderItemsList.vue";
 import AddressAndContact from "@/components/Order/AddressAndContact.vue";
 import {is_mobile} from "@/utils/responsive";
@@ -184,7 +184,7 @@ import {are_item_prices_hidden} from "@/data/items";
 export default {
 	name: "OrderForm",
 
-	components: {CompactOrderItemsList, AddressAndContact, OrderItemsList, CustomerSelection, FormControl},
+	components: {CompactOrderItemsList, AddressAndContact, OrderItemsList, CustomerSelection, FormControl, TextInput},
 
 	props: {
 		doc: Object,

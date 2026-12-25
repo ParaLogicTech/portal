@@ -1,41 +1,36 @@
 <template>
-	<Dialog
-		v-model="model"
-		:options="{
-			title: this.title,
-			size: '5xl'
-		}"
-		@keydown="handle_keydown"
-	>
-		<template #body-title>
+	<Dialog v-model="model" :title="title" size="5xl">
+		<template #title>
 			<div class="text-xl font-medium">
 				{{ title }}
 			</div>
 		</template>
 
-		<template #body-content>
-			<TextInput
-				v-model="filters.txt"
-				class="w-full"
-				type="text"
-				size="sm"
-				variant="outline"
-				placeholder="Search Customer"
-				:debounce="150"
-				ref="search_field"
-			>
-				<template #prefix>
-					<FeatherIcon class="w-4" name="search"/>
-				</template>
-			</TextInput>
+		<template #default>
+			<div @keydown="handle_keydown">
+				<TextInput
+					v-model="filters.txt"
+					class="w-full"
+					type="text"
+					size="sm"
+					variant="outline"
+					placeholder="Search Customer"
+					:debounce="150"
+					:autofocus="true"
+				>
+					<template #prefix>
+						<Search class="w-4"/>
+					</template>
+				</TextInput>
 
-			<CustomerList
-				class="h-[70vh] mt-2"
-				:rows="filtered_customers"
-				:loading="loading"
-				@customer-selected="customer_selected"
-				ref="customer_list"
-			/>
+				<CustomerList
+					class="h-[70vh] mt-2"
+					:rows="filtered_customers"
+					:loading="loading"
+					@customer-selected="customer_selected"
+					ref="customer_list"
+				/>
+			</div>
 		</template>
 	</Dialog>
 </template>
@@ -46,11 +41,12 @@ import {active_customers, customer_list} from "@/data/customers";
 import FuzzySearch from "@/mixins/FuzzySearch";
 import {cart} from "@/data/cart";
 import {TextInput} from "frappe-ui";
+import {Search} from "lucide-vue-next";
 
 export default {
 	name: "CustomerSelectionDialog",
 
-	components: {TextInput, CustomerList},
+	components: {TextInput, CustomerList, Search},
 
 	mixins: [FuzzySearch],
 
@@ -80,10 +76,6 @@ export default {
 			}
 
 			this.model = false;
-		},
-
-		focus_search() {
-			this.$refs.search_field?.$refs.inputRef?.focus();
 		},
 
 		handle_keydown(e) {
@@ -158,9 +150,6 @@ export default {
 		model(new_value, old_value) {
 			if (new_value) {
 				this.filters.txt = null;
-				this.$nextTick(() => {
-					this.focus_search();
-				});
 			}
 		},
 	},

@@ -1,6 +1,8 @@
 <template>
 	<div>
+		<PlaceholderRows v-if="loading && !rows"/>
 		<ListView
+			v-else
 			class="list-view-fix"
 			row-key="name"
 			:columns="columns"
@@ -43,13 +45,14 @@
 <script>
 import {Button} from "frappe-ui";
 import {ListView, ListRowItem} from "frappe-ui/experimental";
+import PlaceholderRows from "@/components/Utils/PlaceholderRows.vue";
 import OrderStatusBadge from "@/components/Order/OrderStatusBadge.vue";
 import {are_item_prices_hidden} from "@/data/items";
 
 export default {
 	name: "OrderList",
 
-	components: {OrderStatusBadge, ListView, ListRowItem, Button},
+	components: {OrderStatusBadge, PlaceholderRows, ListView, ListRowItem, Button},
 
 	props: {
 		rows: Array,

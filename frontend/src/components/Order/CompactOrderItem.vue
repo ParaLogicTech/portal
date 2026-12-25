@@ -19,37 +19,20 @@
 				v-if="editable"
 				class="absolute top-0.5 right-0.5"
 			>
-				<Popover :bare="true">
-					<template #trigger>
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Item Menu"
-							@click.stop
-							class="!w-[18px]"
-						>
-							<template #icon>
-								<EllipsisVertical class="h-[16px]" />
-							</template>
-						</Button>
-					</template>
-					<template #default="{ close }">
-						<div class="bg-white border border-gray-300 rounded shadow-sm p-0.5">
-							<Button
-								variant="ghost"
-								theme="red"
-								size="sm"
-								label="Remove"
-								@click="this.handle_remove_button(); close();"
-							>
-								<template #prefix>
-									<Trash2 class="h-[15px] w-[15px]" />
-								</template>
-							</Button>
-						</div>
-					</template>
-				</Popover>
+				<Dropdown :options="menu_options" align="end">
+					<Button
+						variant="ghost"
+						theme="gray"
+						size="sm"
+						label="Item Menu"
+						@click.stop
+						class="!w-[18px]"
+					>
+						<template #icon>
+							<EllipsisVertical class="h-[16px]" />
+						</template>
+					</Button>
+				</Dropdown>
 			</div>
 
 			<ItemImage
@@ -124,7 +107,7 @@ import {Trash2, EllipsisVertical} from "lucide-vue-next";
 import ItemImage from "@/components/Item/ItemImage.vue";
 import QtyField from "@/components/Fields/QtyField.vue";
 import {item_list, are_item_prices_hidden} from "@/data/items";
-import {Popover, Button} from "frappe-ui";
+import {Button, Dropdown} from "frappe-ui";
 import OrderItemRate from "@/components/Order/OrderItemRate.vue";
 import {cart} from "@/data/cart";
 
@@ -137,7 +120,7 @@ export default {
 		ItemImage,
 		Trash2,
 		EllipsisVertical,
-		Popover,
+		Dropdown,
 		Button,
 	},
 
@@ -153,7 +136,6 @@ export default {
 	data() {
 		return {
 			selected: false,
-			popover: false,
 
 			/* Slidable drawer */
 			slide_threshold: 20,
@@ -249,6 +231,12 @@ export default {
 	},
 
 	computed: {
+		menu_options() {
+			return [
+				{label: "Remove", icon: Trash2, theme: "red", onClick: () => this.handle_remove_button()},
+			];
+		},
+
 		item() {
 			return item_list.dataMap[this.row.item_code] || {};
 		},

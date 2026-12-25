@@ -1,5 +1,6 @@
 <template>
-	<div class="flex flex-wrap gap-x-1 items-center justify-end">
+	<Skeleton v-if="is_first_load" class="h-4 w-14 rounded-sm"/>
+	<div v-else class="flex flex-wrap gap-x-1 items-center justify-end">
 		<div
 			v-if="output.description"
 			class="rounded-sm py-0.5 px-1 mb-0.5 bg-red-500 text-white text-[80%] !font-semibold"
@@ -41,11 +42,14 @@
 </template>
 
 <script>
+import {Skeleton} from "frappe-ui";
 import {get_item, get_item_prices_resource} from "@/data/items";
 import {cart} from "@/data/cart";
 
 export default {
 	name: "ItemPrice",
+
+	components: {Skeleton},
 
 	props: {
 		item: {
@@ -55,11 +59,11 @@ export default {
 	},
 
 	computed: {
-		output() {
-			if (this.item_price_resource.loading && !this.price?.price_list_rate) {
-				return {rate: "..."};
-			}
+		is_first_load() {
+			return this.item_price_resource.loading && !this.item_price_resource.data;
+		},
 
+		output() {
 			if (!this.price?.price_list_rate && !this.price?.pricing_rule_rate) {
 				return {rate: ""};
 			}

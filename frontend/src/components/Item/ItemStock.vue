@@ -1,9 +1,10 @@
 <template>
 	<div>
+		<Skeleton v-if="show_availability && is_first_load" class="h-[18px] w-14 rounded-sm"/>
 		<div
 			class="rounded-sm py-0.5 px-1"
 			:class="classes"
-			v-if="show_availability"
+			v-else-if="show_availability"
 		>
 			{{ text }}
 		</div>
@@ -11,11 +12,14 @@
 </template>
 
 <script>
+import {Skeleton} from "frappe-ui";
 import {item_stock} from "@/data/items";
 import {settings} from "@/data/settings";
 
 export default {
 	name: "ItemStock",
+
+	components: {Skeleton},
 
 	props: {
 		item: {
@@ -25,11 +29,11 @@ export default {
 	},
 
 	computed: {
-		text() {
-			if (item_stock.loading) {
-				return "Loading...";
-			}
+		is_first_load() {
+			return item_stock.loading && !item_stock.data;
+		},
 
+		text() {
 			if (!item_stock.fetched) {
 				return "";
 			}
@@ -46,9 +50,7 @@ export default {
 		},
 
 		classes() {
-			if (item_stock.loading) {
-				return ["text-gray-600", "bg-gray-100"];
-			} else if (item_stock.fetched) {
+			if (item_stock.fetched) {
 				if (!this.item.is_stock_item) {
 					return ["text-blue-700", "bg-blue-200"];
 				} else if (this.stock_data?.is_available) {

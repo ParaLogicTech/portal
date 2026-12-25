@@ -1,15 +1,14 @@
 <template>
-	<div
-		class="rounded py-1 px-1.5 text-xs font-semibold"
-		:class="status_color"
-	>
-		{{ status_label }}
-	</div>
+	<Badge :label="status_label" :theme="status_theme" class="align-middle"/>
 </template>
 
 <script>
+import {Badge} from "frappe-ui";
+
 export default {
 	name: "OrderStatusBadge",
+
+	components: {Badge},
 
 	props: {
 		doc: {
@@ -38,15 +37,15 @@ export default {
 			}
 		},
 
-		status_color() {
+		status_theme() {
 			if (this.status_label == "To Receive") {
-				return "bg-blue-200 text-blue-800";
+				return "blue";
 			} else if (["Closed", "Delivered"].includes(this.status_label)) {
-				return "bg-green-300 text-green-900";
+				return "green";
 			} else if (this.status_label == "To Deliver") {
-				return "bg-orange-200 text-orange-800";
+				return "amber";
 			} else {
-				return "bg-gray-200 text-gray-800";
+				return "gray";
 			}
 		},
 	},

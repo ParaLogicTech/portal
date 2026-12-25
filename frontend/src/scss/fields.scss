@@ -27,14 +27,21 @@
 	}
 
 	.loading-overlay {
-		@apply flex items-center justify-center bg-white opacity-70 z-10;
+		@apply flex items-center justify-center gap-2 bg-white/70 text-gray-800 text-xl z-10;
 		position: absolute;
 		height: 100%;
 		width: 100%;
+	}
 
-		.loading-text {
-			@apply drop-shadow text-gray-900 text-4xl font-normal;
-		}
+	// Waits a little, so that quick reloads don't flash
+	.loading-overlay-enter-active {
+		transition: opacity 100ms ease-out 150ms;
+	}
+	.loading-overlay-leave-active {
+		transition: opacity 200ms ease-in;
+	}
+	.loading-overlay-enter-from, .loading-overlay-leave-to {
+		opacity: 0;
 	}
 
 	label {

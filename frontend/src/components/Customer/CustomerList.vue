@@ -45,12 +45,14 @@
 				</ListRowItem>
 			</ListRow>
 		</ListRows>
+		<PlaceholderRows v-else-if="loading"/>
 		<ListEmptyState v-else/>
 	</ListView>
 </template>
 
 <script>
 import {ListView, ListRowItem, ListHeader, ListRows, ListRow, ListEmptyState} from "frappe-ui/experimental";
+import PlaceholderRows from "@/components/Utils/PlaceholderRows.vue";
 import {settings} from "@/data/settings";
 import {CircleCheckBig, CircleX} from "lucide-vue-next";
 import {cart} from "@/data/cart";
@@ -65,6 +67,7 @@ export default {
 		ListRow,
 		ListRowItem,
 		ListEmptyState,
+		PlaceholderRows,
 		CircleCheckBig,
 		CircleX,
 	},

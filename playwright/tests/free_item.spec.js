@@ -8,7 +8,7 @@ test.beforeEach(async ({page, portal, customer}) => {
 });
 
 test("the item card and the cart change only the paid row of an item that's also free", async ({page, portal}) => {
-	await page.getByRole("button", {name: "List View"}).click();
+	await page.getByRole("radio", {name: "List View"}).click();
 	await portal.search_items("Hose Nozzle");
 	const card = page.locator(".item-card", {has: portal.item("Hose Nozzle")});
 	const card_qty = card.getByRole("spinbutton", {name: "Quantity"});

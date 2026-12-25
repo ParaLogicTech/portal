@@ -67,92 +67,19 @@
 			</div>
 
 			<!-- Ellipsis menu -->
-			<Popover :bare="true">
-				<template #trigger>
-					<Button
-						variant="ghost"
-						theme="gray"
-						size="sm"
-						label="Order Menu"
-						class="!w-[26px]"
-					>
-						<template #icon>
-							<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
-						</template>
-					</Button>
-				</template>
-				<template #default="{ close }">
-					<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col">
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Reorder"
-							class="!justify-start"
-							@click="close(); show_reorder_dialog();"
-						>
-							<template #prefix>
-								<ListRestart class="h-[15px] w-[15px]" stroke-width="2px" />
-							</template>
-						</Button>
-
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Print"
-							:href="print_link"
-							@click="close()"
-							class="!justify-start"
-						>
-							<template #prefix>
-								<Printer class="w-[15px] h-[15px]" stroke-width="1.9px" />
-							</template>
-						</Button>
-
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Email"
-							class="!justify-start"
-							@click="close(); show_email_dialog();"
-						>
-							<template #prefix>
-								<Mail class="h-[15px] w-[15px]" stroke-width="1.9px" />
-							</template>
-						</Button>
-
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Reload"
-							class="!justify-start"
-							@click="close(); $emit('reload');"
-						>
-							<template #prefix>
-								<RefreshCw class="h-[15px] w-[15px]" stroke-width="1.9px" />
-							</template>
-						</Button>
-
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Open in Desk View"
-							:href="desk_link"
-							@click="close()"
-							class="!justify-start"
-							v-if="settings.is_system_user"
-						>
-							<template #prefix>
-								<ExternalLink class="h-[15px] w-[15px]" />
-							</template>
-						</Button>
-					</div>
-				</template>
-			</Popover>
+			<Dropdown :options="menu_options" align="end">
+				<Button
+					variant="ghost"
+					theme="gray"
+					size="sm"
+					label="Order Menu"
+					class="!w-[26px]"
+				>
+					<template #icon>
+						<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
+					</template>
+				</Button>
+			</Dropdown>
 		</div>
 
 		<EmailDialog
@@ -184,7 +111,7 @@
 import AppLogo from "@/components/Utils/AppLogo.vue";
 import {Ellipsis, ExternalLink, Printer, RefreshCw, Mail, ListRestart} from "lucide-vue-next";
 import OrderStatusBadge from "@/components/Order/OrderStatusBadge.vue";
-import {Button, Popover} from "frappe-ui";
+import {Button, Dropdown} from "frappe-ui";
 import {settings} from "@/data/settings";
 import EmailDialog from "@/components/Utils/EmailDialog.vue";
 import {alert_select_customer, cart} from "@/data/cart";
@@ -194,12 +121,10 @@ export default {
 
 	components: {
 		AppLogo,
-		RefreshCw,
-		ExternalLink,
 		Ellipsis,
 		Button,
 		OrderStatusBadge,
-		Popover,
+		Dropdown,
 		Printer,
 		Mail,
 		EmailDialog,
@@ -246,6 +171,21 @@ export default {
 	},
 
 	computed: {
+		menu_options() {
+			return [
+				{label: "Reorder", icon: ListRestart, onClick: () => this.show_reorder_dialog()},
+				{label: "Print", icon: Printer, onClick: () => window.open(this.print_link, "_blank")},
+				{label: "Email", icon: Mail, onClick: () => this.show_email_dialog()},
+				{label: "Reload", icon: RefreshCw, onClick: () => this.$emit("reload")},
+				{
+					label: "Open in Desk View",
+					icon: ExternalLink,
+					condition: () => this.settings.is_system_user,
+					onClick: () => window.open(this.desk_link, "_blank"),
+				},
+			];
+		},
+
 		desk_link() {
 			return `/app/sales-order/${encodeURIComponent(this.name)}`;
 		},

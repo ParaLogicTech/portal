@@ -1,11 +1,11 @@
 <template>
 	<div class="form @container">
-		<div
-			class="loading-overlay"
-			v-if="loading"
-		>
-			<div class="loading-text">Loading...</div>
-		</div>
+		<Transition name="loading-overlay">
+			<div v-if="loading" class="loading-overlay">
+				<Spinner class="w-5" label=""/>
+				<div role="status">Loading...</div>
+			</div>
+		</Transition>
 
 		<!-- First Section -->
 		<div class="section">
@@ -49,8 +49,7 @@
 				</div>
 
 				<div class="col">
-					<TextInput
-						type="date"
+					<DateField
 						label="Order Date"
 						v-model="doc.transaction_date"
 						variant="subtle"
@@ -58,8 +57,7 @@
 						class="col-row"
 					/>
 
-					<TextInput
-						type="date"
+					<DateField
 						label="Expected Delivery Date"
 						v-model="doc.delivery_date"
 						variant="subtle"
@@ -85,8 +83,7 @@
 					/>
 				</div>
 				<div class="col">
-					<TextInput
-						type="date"
+					<DateField
 						label="Purchase Order Date"
 						v-model="doc.po_date"
 						variant="subtle"
@@ -174,7 +171,8 @@
 
 <script>
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
-import {FormControl, TextInput} from "frappe-ui";
+import {FormControl} from "frappe-ui";
+import DateField from "@/components/Fields/DateField.vue";
 import OrderItemsList from "@/components/Order/OrderItemsList.vue";
 import AddressAndContact from "@/components/Order/AddressAndContact.vue";
 import {is_mobile} from "@/utils/responsive";
@@ -184,7 +182,7 @@ import {are_item_prices_hidden} from "@/data/items";
 export default {
 	name: "OrderForm",
 
-	components: {CompactOrderItemsList, AddressAndContact, OrderItemsList, CustomerSelection, FormControl, TextInput},
+	components: {CompactOrderItemsList, AddressAndContact, OrderItemsList, CustomerSelection, FormControl, DateField},
 
 	props: {
 		doc: Object,

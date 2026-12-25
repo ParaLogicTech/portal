@@ -27,14 +27,33 @@ test("the remarks and delivery date are kept in the cart and on the order", asyn
 	await portal.open_cart();
 
 	await change_field(page, "Remarks", "Leave at the gate");
-	await change_field(page, "Expected Delivery Date", delivery_date);
+	const {message} = await change_field(page, "Expected Delivery Date", delivery_date);
+	expect(message.doc.delivery_date).toBe(delivery_date);
+	const shown_date = await page.getByLabel("Expected Delivery Date").inputValue();
+	expect(shown_date).toBeTruthy();
 	await page.reload();
 	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
-	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(delivery_date);
+	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(shown_date);
 
 	await portal.place_order();
 	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
-	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(delivery_date);
+	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(shown_date);
+});
+
+test("the delivery date is picked from the calendar and cleared", async ({page, portal}) => {
+	await portal.open_cart();
+	const field = page.getByLabel("Expected Delivery Date");
+	const calendar = page.getByRole("dialog");
+
+	for (let i = 0; i < 2; i++) {
+		await field.click();
+		await calendar.getByRole("button", {name: "Today"}).click();
+		await expect(calendar).toBeHidden();
+		await expect(field).not.toHaveValue("");
+
+		await page.getByTitle("Clear").click();
+		await expect(field).toHaveValue("");
+	}
 });
 
 test("remarks typed while the cart is loading are kept", async ({page, portal}) => {
@@ -61,7 +80,7 @@ test("the cart is cleared from its menu", async ({page, portal}) => {
 	await portal.open_cart();
 	await expect(portal.qty).toHaveCount(1);
 	await page.locator("button:has(.lucide-ellipsis-icon)").click();
-	await page.getByRole("button", {name: "Clear Cart"}).click();
+	await page.getByRole("menuitem", {name: "Clear Cart"}).click();
 	await page.getByRole("dialog").getByRole("button", {name: "Confirm"}).click();
 	await expect(page.getByText("Order Cart Cleared")).toBeVisible();
 	await expect(portal.qty).toHaveCount(0);
@@ -71,5 +90,7 @@ async function change_field(page, label, value) {
 	const saved = page.waitForResponse((response) => response.url().includes("cart.update_cart_value"));
 	await page.getByLabel(label).fill(value);
 	await page.getByLabel(label).blur();
-	expect((await saved).ok()).toBeTruthy();
+	const response = await saved;
+	expect(response.ok()).toBeTruthy();
+	return response.json();
 }

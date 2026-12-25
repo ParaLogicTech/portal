@@ -1,5 +1,5 @@
 <template>
-	<div class="flex flex-col h-full">
+	<div class="cart-view flex flex-col h-full">
 		<CartHeader
 			class="top-bar-height px-3 py-1 border-b border-gray-400 shadow-sm"
 			:show_logo="true"

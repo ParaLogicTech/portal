@@ -61,7 +61,11 @@
 
 				<div class="col-row space-y-1.5">
 					<label>Message</label>
-					<EmailEditor v-model="email_message" :read_only="message_read_only"/>
+					<EmailEditor
+						v-model="email_message"
+						:read_only="message_read_only"
+						:tight_lines="tight_lines"
+					/>
 				</div>
 			</div>
 		</template>
@@ -74,7 +78,7 @@ import {FormControl} from "frappe-ui";
 import Autocomplete from "@/components/Utils/Autocomplete.vue";
 import {createAlert, handleRequestError} from "@/utils/alerts";
 import {settings} from "@/data/settings";
-import {to_email_html} from "@/utils/email_html";
+import {has_tight_lines, to_editor_html, to_email_html} from "@/utils/email_html";
 import {session} from "@/data/session";
 
 // Large, so it loads when the dialog first opens
@@ -132,7 +136,7 @@ export default {
 				if (this.email_template_resource.data) {
 					this.email_subject = this.email_template_resource.data.subject || "";
 					this.template_message = this.email_template_resource.data.message || "";
-					this.email_message = this.template_message;
+					this.email_message = to_editor_html(this.template_message);
 				}
 			} catch (e) {
 				// keep the email empty if the template fails to load
@@ -190,10 +194,14 @@ export default {
 
 		// The template's own message is sent as it is, unless it's edited
 		message_to_send() {
-			if (this.email_message === this.template_message) {
+			if (this.email_message === to_editor_html(this.template_message)) {
 				return this.template_message;
 			}
-			return to_email_html(this.email_message);
+			return to_email_html(this.email_message, this.tight_lines);
+		},
+
+		tight_lines() {
+			return has_tight_lines(this.template_message);
 		},
 
 		message_read_only() {

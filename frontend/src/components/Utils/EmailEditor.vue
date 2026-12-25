@@ -8,6 +8,7 @@
 			/>
 			<EditorContent
 				class="px-3 py-2 min-h-[120px] max-h-[40vh] overflow-y-auto"
+				:class="{'[&_p]:!my-0': tight_lines}"
 				role="textbox"
 				aria-label="Message"
 				aria-multiline="true"
@@ -77,6 +78,7 @@ export default {
 	props: {
 		modelValue: String,
 		read_only: Boolean,
+		tight_lines: Boolean,
 	},
 
 	created() {

@@ -8,74 +8,30 @@
 				Order Cart
 			</h1>
 
-			<div
+			<Badge
 				v-if="show_items_count"
-				class="rounded py-1 px-1.5 text-xs font-semibold ml-1.5"
-				:class="items_count_color"
-			>
-				{{ items_count }}
-			</div>
+				:label="items_count"
+				:theme="items_count ? 'green' : 'gray'"
+				class="ml-1.5"
+			/>
 		</div>
 
 		<div class="flex items-center gap-1.5">
 			<Spinner class="w-4" v-if="cart.loading" />
 
-			<Popover :bare="true">
-				<template #trigger>
-					<Button
-						variant="ghost"
-						theme="gray"
-						size="sm"
-						label="Cart Menu"
-						class="!w-[26px]"
-					>
-						<template #icon>
-							<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
-						</template>
-					</Button>
-				</template>
-				<template #default="{ close }">
-					<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col">
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Reload Cart"
-							class="!justify-start"
-							@click="close(); reload_cart();"
-						>
-							<template #prefix>
-								<RefreshCw class="h-[15px] w-[15px]" stroke-width="1.9px" />
-							</template>
-						</Button>
-						<Button
-							variant="ghost"
-							theme="gray"
-							size="sm"
-							label="Change Customer"
-							class="!justify-start"
-							@click="close(); change_cart_customer();"
-						>
-							<template #prefix>
-								<UserRoundPen class="h-[15px] w-[15px]" stroke-width="1.9px" />
-							</template>
-						</Button>
-						<Button
-							v-if="items_count > 0"
-							variant="ghost"
-							theme="red"
-							size="sm"
-							label="Clear Cart"
-							class="!justify-start"
-							@click="close(); clear_cart_dialog = true;"
-						>
-							<template #prefix>
-								<Trash2 class="h-[15px] w-[15px]" />
-							</template>
-						</Button>
-					</div>
-				</template>
-			</Popover>
+			<Dropdown :options="menu_options" align="end">
+				<Button
+					variant="ghost"
+					theme="gray"
+					size="sm"
+					label="Cart Menu"
+					class="!w-[26px]"
+				>
+					<template #icon>
+						<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
+					</template>
+				</Button>
+			</Dropdown>
 		</div>
 
 		<Dialog
@@ -99,7 +55,7 @@
 import AppLogo from "@/components/Utils/AppLogo.vue";
 import {cart, toggle_change_cart_customer} from "@/data/cart";
 import {ShoppingBag, Ellipsis, Trash2, RefreshCw, UserRoundPen} from "lucide-vue-next";
-import {Popover, Button} from "frappe-ui";
+import {Badge, Button, Dropdown} from "frappe-ui";
 
 export default {
 	name: "CartHeader",
@@ -108,7 +64,7 @@ export default {
 		show_logo: Boolean,
 	},
 
-	components: {AppLogo, RefreshCw, Trash2, Popover, Button, ShoppingBag, Ellipsis, UserRoundPen},
+	components: {AppLogo, Badge, Button, Dropdown, ShoppingBag, Ellipsis},
 
 	data() {
 		return {
@@ -133,16 +89,22 @@ export default {
 	},
 
 	computed: {
-		show_items_count() {
-			return !!cart.doc;
+		menu_options() {
+			return [
+				{label: "Reload Cart", icon: RefreshCw, onClick: () => this.reload_cart()},
+				{label: "Change Customer", icon: UserRoundPen, onClick: () => this.change_cart_customer()},
+				{
+					label: "Clear Cart",
+					icon: Trash2,
+					theme: "red",
+					condition: () => this.items_count > 0,
+					onClick: () => this.clear_cart_dialog = true,
+				},
+			];
 		},
 
-		items_count_color() {
-			if (this.items_count) {
-				return "bg-green-300 text-green-900";
-			} else {
-				return "bg-gray-200 text-gray-800";
-			}
+		show_items_count() {
+			return !!cart.doc;
 		},
 
 		items_count() {

@@ -63,8 +63,6 @@ import {Button} from "frappe-ui";
 import {SendHorizontal} from "lucide-vue-next";
 import CartController from "@/mixins/CartController";
 
-const input_fields = ["remarks", "delivery_date", "po_no", "po_date"];
-
 export default {
 	name: "CartView",
 
@@ -76,7 +74,6 @@ export default {
 		return {
 			placing_order: false,
 			confirmation_dialog: false,
-			previous_doc: cart.doc,
 		};
 	},
 
@@ -91,28 +88,6 @@ export default {
 			return this.$nextTick(() => {
 				this.$refs.order_form.refresh_view();
 			});
-		},
-
-		refresh_cart_model() {
-			const unsaved_values = this.get_unsaved_values();
-			this.model = {...this.make_cart_model(), ...unsaved_values};
-			this.previous_doc = cart.doc;
-		},
-
-		// What's being typed, so that a reload doesn't replace it
-		get_unsaved_values() {
-			const previous_doc = this.previous_doc;
-			if (!previous_doc || previous_doc.customer != cart.doc?.customer) {
-				return {};
-			}
-
-			const changed_fields = input_fields.filter(f => (this.model[f] || "") != (previous_doc[f] || ""));
-			return Object.fromEntries(changed_fields.map(f => [f, this.model[f]]));
-		},
-
-		handle_cart_value_change(field, value) {
-			this.previous_doc = {...this.previous_doc, [field]: value};
-			cart.update_cart_value(field, value);
 		},
 
 		async place_order() {

@@ -15,6 +15,7 @@ const NumberField = {
 			change_timeout: null,
 			display_value: flt(this.modelValue, this.precision),
 			focused: false,
+			edited: false,
 		};
 	},
 
@@ -41,6 +42,7 @@ const NumberField = {
 
 		trigger_change() {
 			this.clear_timeout();
+			this.edited = false;
 
 			if (!this.is_changed()) {
 				return;
@@ -66,8 +68,12 @@ const NumberField = {
 			let previous_focused = this.focused;
 			this.focused = document.activeElement == this.$el;
 
-			if (previous_focused != this.focused && !this.focused && this.is_changed()) {
-				this.debounced_change(150);
+			if (previous_focused != this.focused && !this.focused) {
+				if (this.is_changed()) {
+					this.debounced_change(150);
+				} else {
+					this.edited = false;
+				}
 			}
 		},
 
@@ -90,6 +96,10 @@ const NumberField = {
 		},
 
 		refresh() {
+			// Keep what's being typed
+			if (this.edited) {
+				return;
+			}
 			this.display_value = flt(this.modelValue, this.precision);
 		},
 	},
@@ -105,6 +115,7 @@ const NumberField = {
 			},
 			set(value) {
 				this.display_value = value;
+				this.edited = true;
 			},
 		},
 	},

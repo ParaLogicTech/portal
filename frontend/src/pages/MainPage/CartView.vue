@@ -76,7 +76,7 @@ export default {
 		return {
 			placing_order: false,
 			confirmation_dialog: false,
-			shown_doc: cart.doc,
+			previous_doc: cart.doc,
 		};
 	},
 
@@ -96,22 +96,22 @@ export default {
 		refresh_cart_model() {
 			const unsaved_values = this.get_unsaved_values();
 			this.model = {...this.make_cart_model(), ...unsaved_values};
-			this.shown_doc = cart.doc;
+			this.previous_doc = cart.doc;
 		},
 
 		// What's being typed, so that a reload doesn't replace it
 		get_unsaved_values() {
-			const shown_doc = this.shown_doc;
-			if (!shown_doc || shown_doc.customer != cart.doc?.customer) {
+			const previous_doc = this.previous_doc;
+			if (!previous_doc || previous_doc.customer != cart.doc?.customer) {
 				return {};
 			}
 
-			const changed_fields = input_fields.filter(f => (this.model[f] || "") != (shown_doc[f] || ""));
+			const changed_fields = input_fields.filter(f => (this.model[f] || "") != (previous_doc[f] || ""));
 			return Object.fromEntries(changed_fields.map(f => [f, this.model[f]]));
 		},
 
 		handle_cart_value_change(field, value) {
-			this.shown_doc = {...this.shown_doc, [field]: value};
+			this.previous_doc = {...this.previous_doc, [field]: value};
 			cart.update_cart_value(field, value);
 		},
 

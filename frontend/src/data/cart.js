@@ -307,7 +307,7 @@ export const cart_queue = reactive({
 
 		// Run the queue if not already running
 		this.promise.finally(() => {
-			if (this.pending_actions.length) {
+			if (this.pending_actions.length && !this.running) {
 				this.promise = this.run();
 			}
 		});
@@ -318,30 +318,28 @@ export const cart_queue = reactive({
 	async run() {
 		this.running = true;
 
-		while (this.queued_actions.length) {
-			let action_obj = this.queued_actions.shift();
-			await this.run_action(action_obj);
-		}
+		// Changes go first, so that a cart loads and an order is placed with the ones added meanwhile
+		while (this.running) {
+			if (this.queued_actions.length) {
+				await this.run_action(this.queued_actions.shift());
+			} else if (this.queued_get_cart) {
+				let action_obj = this.queued_get_cart;
+				this.queued_get_cart = null;
 
-		if (this.queued_get_cart) {
-			let action_obj = this.queued_get_cart;
-			this.queued_get_cart = null;
-
-			if (action_obj.params.customer || action_obj.params.cart_id) {
+				if (action_obj.params.customer || action_obj.params.cart_id) {
+					await this.run_action(action_obj);
+				} else {
+					update_cart_data(null);
+					action_obj.resolve();
+				}
+			} else if (this.queued_place_order) {
+				let action_obj = this.queued_place_order;
+				this.queued_place_order = null;
 				await this.run_action(action_obj);
 			} else {
-				update_cart_data(null);
-				action_obj.resolve();
+				this.running = false;
 			}
 		}
-
-		if (this.queued_place_order) {
-			let action_obj = this.queued_place_order;
-			this.queued_place_order = null;
-			await this.run_action(action_obj);
-		}
-
-		this.running = false;
 	},
 
 	async run_action(action_obj) {

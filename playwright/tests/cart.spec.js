@@ -71,6 +71,41 @@ test("remarks typed while the cart is loading are kept", async ({page, portal}) 
 	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
 });
 
+test("a quantity changed while the cart is loading doesn't go back while it's saved", async ({page, portal}) => {
+	const finish_loading = await portal.hold_cart_loading();
+	await portal.open_cart();
+	await portal.qty.fill("5");
+	await portal.qty.blur();
+	// Longer than the field waits before it saves
+	await page.waitForTimeout(500);
+
+	let save;
+	const saving = new Promise((resolve) => save = resolve);
+	await page.route("**/api/method/portal.sales_portal.api.cart.update_item_qty", async (route) => {
+		await saving;
+		await route.continue();
+	});
+	await finish_loading();
+	await expect(portal.qty).toHaveValue("5");
+
+	save();
+	await expect(portal.total("Grand Total")).toContainText("$500.00");
+	await expect(portal.qty).toHaveValue("5");
+});
+
+test("an order placed while the cart is loading has the quantity changed meanwhile", async ({page, portal}) => {
+	const finish_loading = await portal.hold_cart_loading();
+	await portal.open_cart();
+	await portal.qty.fill("5");
+	await portal.qty.blur();
+
+	await page.getByRole("button", {name: "Submit Order"}).click();
+	await page.getByRole("dialog").getByRole("button", {name: "Confirm"}).click();
+	await finish_loading();
+	await expect(page.getByRole("heading", {name: "Sales Order"})).toBeVisible();
+	await expect(portal.total("Grand Total")).toContainText("$500.00");
+});
+
 test("the cart is cleared from its menu", async ({page, portal}) => {
 	await portal.open_cart();
 	await expect(portal.qty).toHaveCount(1);

@@ -3,19 +3,21 @@
 		variant="subtle"
 		theme="gray"
 		size="sm"
-		:title="reorder_already_in_cart ? 'Already in Cart' : 'Reorder'"
+		:label="label"
+		:title="label"
 		:disabled="reorder_already_in_cart"
 		:loading="reorder_loading"
 		@click="reorder_item"
 	>
-		<Check v-if="reorder_already_in_cart" class="h-[14px] w-[14px]" stroke-width="1.8px"/>
-		<Spinner v-else-if="reorder_loading" class="h-[14px] w-[14px]" />
-		<ShoppingBag v-else class="h-[14px] w-[14px]" stroke-width="2px" />
+		<template #icon>
+			<Check v-if="reorder_already_in_cart" class="h-[14px] w-[14px]" stroke-width="1.8px"/>
+			<ShoppingBag v-else class="h-[14px] w-[14px]" stroke-width="2px" />
+		</template>
 	</Button>
 </template>
 
 <script>
-import {Button, Spinner} from "frappe-ui";
+import {Button} from "frappe-ui";
 import {Check, ShoppingBag} from "lucide-vue-next";
 import {alert_select_customer, cart} from "@/data/cart";
 import {createAlert} from "@/utils/alerts";
@@ -23,7 +25,7 @@ import {createAlert} from "@/utils/alerts";
 export default {
 	name: "ReorderItemButton",
 
-	components: {Check, Button, ShoppingBag, Spinner},
+	components: {Check, Button, ShoppingBag},
 
 	props: {
 		item: {
@@ -33,6 +35,10 @@ export default {
 	},
 
 	computed: {
+		label() {
+			return this.reorder_already_in_cart ? "Already in Cart" : "Reorder";
+		},
+
 		reorder_loading() {
 			return (
 				!this.reorder_already_in_cart

@@ -22,7 +22,11 @@
 			>
 				<X class="h-4 w-4"/>
 			</button>
-			<Calendar v-else-if="!disabled" class="h-4 w-4 cursor-pointer" @mousedown.prevent="setOpen(!open)"/>
+			<Calendar
+				v-else-if="!disabled"
+				class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-800"
+				@mousedown.prevent="setOpen(!open)"
+			/>
 			<!-- An empty slot would show DatePicker's own icon -->
 			<span v-else/>
 		</template>

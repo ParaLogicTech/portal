@@ -11,7 +11,7 @@
 	>
 		<template #icon>
 			<Check v-if="reorder_already_in_cart" class="h-[14px] w-[14px]" stroke-width="1.8px"/>
-			<ShoppingBag v-else class="h-[14px] w-[14px]" stroke-width="2px" />
+			<ShoppingBag v-else class="h-[14px] w-[14px]" />
 		</template>
 	</Button>
 </template>

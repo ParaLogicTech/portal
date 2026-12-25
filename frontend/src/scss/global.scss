@@ -62,6 +62,11 @@ body:has(.cart-sidebar) {
 	}
 }
 
+// Icons at lucide's default are drawn as thin as frappe-ui's own
+svg.lucide[stroke-width="2"] {
+	stroke-width: 1.5;
+}
+
 // frappe-ui fades only the ring's outer edge, which leaves the inner edge jagged
 svg.fui-spinner.fui-spinner {
 	$mask: radial-gradient(

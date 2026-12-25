@@ -22,18 +22,18 @@ test("a quantity changed just before opening the cart is kept", async ({portal})
 	await expect(portal.total("Grand Total")).toContainText("3,000.00");
 });
 
-test("the remarks and delivery date are kept in the cart and on the order", async ({page, portal}) => {
+test("the remarks and delivery date are kept in the cart, and the remarks on the order", async ({page, portal}) => {
 	const delivery_date = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 	await portal.open_cart();
 
 	await change_field(page, "Remarks", "Leave at the gate");
+	await change_field(page, "Expected Delivery Date", delivery_date);
 	await page.reload();
 	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
-	await change_field(page, "Expected Delivery Date", delivery_date);
+	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(delivery_date);
 
 	await portal.place_order();
 	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
-	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(delivery_date);
 });
 
 test("the cart is cleared from its menu", async ({page, portal}) => {

@@ -21,9 +21,11 @@ test("items are filtered by item group and sub group", async ({page, portal, cus
 	await page.getByText("Filter by Item Group").click();
 	await page.getByRole("option", {name: "_Test Item Group B", exact: true}).click();
 	await expect(portal.item("Door Handle")).toBeVisible();
+	await expect(portal.item("Door Hinge")).toBeVisible();
 	await expect(portal.item("Steel Hammer")).toBeHidden();
 
 	await page.getByText("Filter by Sub Group").click();
-	await page.getByRole("option", {name: "_Test Item Group B - 1", exact: true}).click();
-	await expect(portal.item("Door Handle")).toBeHidden();
+	await page.getByRole("option", {name: "_Test Item Group B - 3", exact: true}).click();
+	await expect(portal.item("Door Hinge")).toBeHidden();
+	await expect(portal.item("Door Handle")).toBeVisible();
 });

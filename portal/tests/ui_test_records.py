@@ -27,6 +27,7 @@ def make_ui_test_records():
 
 	frappe.get_doc({"doctype": "Brand", "brand": BRAND}).insert()
 	make_portal_item("Door Handle", item_group="_Test Item Group B - 3", brand=BRAND)
+	make_portal_item("Door Hinge", item_group="_Test Item Group B - 1")
 
 	make_free_item_pricing_rule(items=[{"item_code": "Garden Hose"}], free_item="Hose Nozzle")
 	make_order_email_template()

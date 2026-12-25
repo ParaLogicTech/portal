@@ -1,22 +1,19 @@
 <template>
 	<Dialog
 		v-model="model"
-		:options="{
-			title: 'Email',
-			size: 'xl',
-			loading: true,
-			actions: [
-				{
-					label: 'Send',
-					variant: 'solid',
-					theme: 'blue',
-					onClick: () => this.send_email(),
-					loadingText: 'Sending',
-				},
-			],
-		}"
+		title="Email"
+		size="xl"
+		:actions="[
+			{
+				label: 'Send',
+				variant: 'solid',
+				theme: 'blue',
+				onClick: () => this.send_email(),
+				loadingText: 'Sending',
+			},
+		]"
 	>
-		<template #body-content>
+		<template #default>
 			<div class="form">
 				<FormControl
 					v-if="settings.is_system_user"
@@ -32,7 +29,6 @@
 						:options="allowed_recipient_options"
 						v-model="recipient"
 						placeholder="Recipient"
-						variant="outline"
 					/>
 				</div>
 
@@ -50,7 +46,6 @@
 						:options="allowed_recipient_options"
 						v-model="cc"
 						placeholder="Cc"
-						variant="outline"
 					/>
 				</div>
 
@@ -82,7 +77,8 @@
 </template>
 
 <script>
-import {FormControl, Autocomplete} from "frappe-ui";
+import {FormControl} from "frappe-ui";
+import Autocomplete from "@/components/Utils/Autocomplete.vue";
 import {QuillEditor} from "@vueup/vue-quill";
 import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import {createAlert, handleRequestError} from "@/utils/alerts";

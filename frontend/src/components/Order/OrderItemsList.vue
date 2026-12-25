@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import {ListView} from "frappe-ui";
+import {ListView} from "frappe-ui/experimental";
 import OrderRowItem from "@/components/Order/OrderRowItem.vue";
 import SelectableItems from "@/mixins/SelectableItems";
 import {settings} from "@/data/settings";

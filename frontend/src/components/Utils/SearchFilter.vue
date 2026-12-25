@@ -17,9 +17,8 @@
 				theme="gray"
 				size="sm"
 				label="Reset"
-				icon-left="filter"
+				icon-left="lucide-filter"
 				@click="debounced_reset_filters"
-				class="min-w-18"
 			/>
 		</div>
 	</div>
@@ -58,7 +57,7 @@ export default {
 		},
 
 		focus_search() {
-			this.$refs.search_input?.$refs.inputRef?.focus();
+			this.$refs.search_input?.focus();
 		},
 	},
 };

@@ -21,7 +21,6 @@
 					:options="this.item_group_options"
 					v-model="this.filters.item_group"
 					placeholder="Filter by Item Group"
-					variant="outline"
 				/>
 			</div>
 
@@ -30,7 +29,6 @@
 					:options="item_sub_group_options"
 					v-model="filters.item_sub_group"
 					placeholder="Filter by Sub Group"
-					variant="outline"
 				/>
 			</div>
 
@@ -39,7 +37,6 @@
 					:options="this.brand_options"
 					v-model="this.filters.brand"
 					placeholder="Filter by Brand"
-					variant="outline"
 				/>
 			</div>
 
@@ -48,9 +45,8 @@
 				theme="gray"
 				size="sm"
 				label="Reset"
-				icon-left="filter"
+				icon-left="lucide-filter"
 				@click="this.debounced_reset_filters"
-				class="min-w-18"
 			/>
 		</div>
 	</div>
@@ -59,7 +55,8 @@
 <script>
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
 import {is_mobile} from "@/utils/responsive";
-import {Autocomplete, Button, TextInput, debounce} from "frappe-ui";
+import {Button, TextInput, debounce} from "frappe-ui";
+import Autocomplete from "@/components/Utils/Autocomplete.vue";
 import {active_brands, active_item_groups, get_item_group_descendants, in_item_group} from "@/data/items";
 
 export default {

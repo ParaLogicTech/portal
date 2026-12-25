@@ -5,7 +5,7 @@ import frappeui from "frappe-ui/vite";
 
 export default defineConfig({
 	plugins: [
-		frappeui(),
+		frappeui({buildConfig: false, jinjaBootData: false}),
 		vue(),
 	],
 	resolve: {
@@ -30,9 +30,8 @@ export default defineConfig({
 		sourcemap: true,
 	},
 	optimizeDeps: {
+		exclude: ["frappe-ui", "frappe-ui/experimental"],
 		include: [
-			"feather-icons",
-			"showdown",
 			"tailwind.config.js",
 			"engine.io-client",
 			"prosemirror-state",

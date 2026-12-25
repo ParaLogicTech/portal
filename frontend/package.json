@@ -1,7 +1,11 @@
 {
   "name": "sales-portal",
   "private": true,
+  "type": "module",
   "version": "0.1.0",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build --base=/assets/portal/sales-portal/ && yarn copy-html-entry",
@@ -10,8 +14,7 @@
   },
   "dependencies": {
     "@vueup/vue-quill": "^1.2.0",
-    "feather-icons": "^4.28.0",
-    "frappe-ui": "^0.1.65",
+    "frappe-ui": "1.3.0",
     "fuse.js": "^7.0.0",
     "lodash.clonedeep": "^4.5.0",
     "lucide-vue-next": "^0.439.0",

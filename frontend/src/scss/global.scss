@@ -37,10 +37,10 @@ svg.fui-spinner.fui-spinner {
 
 // Waits a little, so that quick loads don't flash
 .loading-fade-enter-active {
-	transition: opacity 100ms ease-out 150ms;
+	transition: opacity 150ms ease-out 150ms;
 }
 .loading-fade-leave-active {
-	transition: opacity 200ms ease-in;
+	transition: opacity 150ms ease-in;
 }
 .loading-fade-enter-from, .loading-fade-leave-to {
 	opacity: 0;

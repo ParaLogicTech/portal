@@ -1,5 +1,5 @@
 <template>
-	<Badge :label="status_label" :theme="status_theme" class="align-middle"/>
+	<Badge :label="status_label" :theme="status_theme" :class="['align-middle', text_class]"/>
 </template>
 
 <script>
@@ -19,6 +19,16 @@ export default {
 	},
 
 	computed: {
+		// One shade darker than the badge's own text
+		text_class() {
+			return {
+				blue: "!text-ink-blue-8",
+				green: "!text-ink-green-8",
+				amber: "!text-ink-amber-8",
+				gray: "!text-ink-gray-7",
+			}[this.status_theme];
+		},
+
 		status_label() {
 			if (this.loading) {
 				return "Loading";

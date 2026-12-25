@@ -5,8 +5,8 @@
 			class="remove-arrow"
 			aria-label="Quantity"
 			ref="qty_input"
-			@change.stop="this.handle_qty_change"
-			@keydown="this.handle_qty_keydown"
+			@change.stop="this.handle_change"
+			@keydown="this.handle_keydown"
 			@input="this.handle_qty_input"
 			@focus="this.handle_qty_focus"
 			@blur="this.set_is_focused"
@@ -37,8 +37,12 @@
 </template>
 
 <script>
+import EditableField from "@/mixins/EditableField";
+
 export default {
 	name: "QtyField",
+
+	mixins: [EditableField],
 
 	props: {
 		qty: {
@@ -58,26 +62,19 @@ export default {
 				qty: this.qty,
 				uom: this.uom,
 			},
-			change_timeout: null,
-			focused: false,
-			edited: false,
 		};
 	},
 
-	emits: ["change", "update:qty", "update:uom", "arrow-up", "arrow-down", "focus", "blur"],
+	emits: ["change", "update:qty", "update:uom"],
 
 	methods: {
 		focus() {
 			this.$refs.qty_input?.focus();
 		},
 
-		handle_qty_change() {
-			this.debounced_qty_change(150);
-		},
-
 		handle_uom_change() {
 			this.set_is_edited();
-			this.handle_qty_change();
+			this.handle_change();
 		},
 
 		handle_qty_input() {
@@ -86,66 +83,12 @@ export default {
 				this.clear_timeout();
 				return;
 			}
-			this.debounced_qty_change(1000);
-		},
-
-		handle_qty_keydown(e) {
-			if (e.code == "ArrowUp") {
-				e.preventDefault();
-				this.$emit("arrow-up", e);
-			} else if (e.code == "ArrowDown") {
-				e.preventDefault();
-				this.$emit("arrow-down", e);
-			}
-		},
-
-		debounced_qty_change(wait) {
-			wait = wait || 150;
-			this.clear_timeout();
-			this.change_timeout = setTimeout(this.trigger_qty_change, wait || 250);
-		},
-
-		trigger_qty_change() {
-			this.clear_timeout();
-			this.edited = false;
-
-			if (!this.is_changed()) {
-				return;
-			}
-
-			this.$emit("update:qty", this.display_value.qty);
-			this.$emit("update:uom", this.display_value.uom);
-			this.$emit("change", this.display_value.qty, this.display_value.uom);
-		},
-
-		clear_timeout() {
-			if (this.change_timeout) {
-				clearTimeout(this.change_timeout);
-				this.change_timeout = null;
-			}
+			this.debounced_change(1000);
 		},
 
 		handle_qty_focus() {
 			this.select_qty_input();
 			this.set_is_focused();
-		},
-
-		set_is_focused() {
-			let previous_focused = this.focused;
-			this.focused = [this.$refs.qty_input, this.$refs.uom_input].includes(document.activeElement);
-
-			if (previous_focused != this.focused) {
-				if (this.focused) {
-					this.$emit("focus");
-				} else {
-					this.$emit("blur");
-					if (this.is_changed()) {
-						this.debounced_qty_change(150);
-					} else {
-						this.edited = false;
-					}
-				}
-			}
 		},
 
 		set_is_edited() {
@@ -156,21 +99,24 @@ export default {
 			this.$refs.qty_input?.select();
 		},
 
+		is_input_focused() {
+			return [this.$refs.qty_input, this.$refs.uom_input].includes(document.activeElement);
+		},
+
 		is_changed() {
 			if (this.display_value.qty == null || this.display_value.qty === "") {
 				return false;
 			}
-			if (this.display_value.qty == this.qty && this.display_value.uom == this.uom) {
-				return false;
-			}
-			return true;
+			return this.display_value.qty != this.qty || this.display_value.uom != this.uom;
 		},
 
-		refresh() {
-			// Keep what's being typed
-			if (this.edited) {
-				return;
-			}
+		save_change() {
+			this.$emit("update:qty", this.display_value.qty);
+			this.$emit("update:uom", this.display_value.uom);
+			this.$emit("change", this.display_value.qty, this.display_value.uom);
+		},
+
+		show_saved_value() {
 			this.display_value.qty = this.qty;
 			this.display_value.uom = this.uom;
 		},
@@ -189,7 +135,7 @@ export default {
 	beforeUnmount() {
 		// e.g. the cart sidebar closes right after a change
 		if (this.change_timeout) {
-			this.trigger_qty_change();
+			this.trigger_change();
 		}
 	},
 };

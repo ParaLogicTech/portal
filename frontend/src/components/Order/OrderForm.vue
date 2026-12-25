@@ -36,7 +36,7 @@
 				</div>
 
 				<div class="col">
-					<FormControl
+					<TextField
 						type="textarea"
 						label="Remarks"
 						v-model="doc.remarks"
@@ -72,7 +72,7 @@
 		<div class="section">
 			<div class="section-grid @2xl:grid-cols-2">
 				<div class="col">
-					<FormControl
+					<TextField
 						type="text"
 						label="Purchase Order #"
 						v-model="doc.po_no"
@@ -173,6 +173,7 @@
 import CustomerSelection from "@/components/Customer/CustomerSelection.vue";
 import {FormControl} from "frappe-ui";
 import DateField from "@/components/Fields/DateField.vue";
+import TextField from "@/components/Fields/TextField.vue";
 import OrderItemsList from "@/components/Order/OrderItemsList.vue";
 import AddressAndContact from "@/components/Order/AddressAndContact.vue";
 import {is_mobile} from "@/utils/responsive";
@@ -182,7 +183,15 @@ import {are_item_prices_hidden} from "@/data/items";
 export default {
 	name: "OrderForm",
 
-	components: {CompactOrderItemsList, AddressAndContact, OrderItemsList, CustomerSelection, FormControl, DateField},
+	components: {
+		CompactOrderItemsList,
+		AddressAndContact,
+		OrderItemsList,
+		CustomerSelection,
+		FormControl,
+		DateField,
+		TextField,
+	},
 
 	props: {
 		doc: Object,

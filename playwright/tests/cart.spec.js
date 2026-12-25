@@ -56,6 +56,21 @@ test("the delivery date is picked from the calendar and cleared", async ({page, 
 	}
 });
 
+test("remarks typed while the cart is loading are kept", async ({page, portal}) => {
+	const finish_loading = await portal.hold_cart_loading();
+	await portal.open_cart();
+
+	await page.getByLabel("Remarks").fill("Leave at the gate");
+	await finish_loading();
+	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
+
+	const saved = page.waitForResponse((response) => response.url().includes("cart.update_cart_value"));
+	await page.getByLabel("Remarks").blur();
+	expect((await saved).ok()).toBeTruthy();
+	await page.reload();
+	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
+});
+
 test("the cart is cleared from its menu", async ({page, portal}) => {
 	await portal.open_cart();
 	await expect(portal.qty).toHaveCount(1);

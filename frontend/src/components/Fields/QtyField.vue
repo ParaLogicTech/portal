@@ -21,7 +21,7 @@
 			class="remove-arrow"
 			aria-label="UOM"
 			ref="uom_input"
-			@change.stop="this.handle_qty_change"
+			@change.stop="this.handle_uom_change"
 			@focus="this.set_is_focused"
 			@blur="this.set_is_focused"
 		>
@@ -60,6 +60,7 @@ export default {
 			},
 			change_timeout: null,
 			focused: false,
+			edited: false,
 		};
 	},
 
@@ -74,7 +75,13 @@ export default {
 			this.debounced_qty_change(150);
 		},
 
+		handle_uom_change() {
+			this.set_is_edited();
+			this.handle_qty_change();
+		},
+
 		handle_qty_input() {
+			this.set_is_edited();
 			if (this.display_value.qty == 0) {
 				this.clear_timeout();
 				return;
@@ -100,6 +107,7 @@ export default {
 
 		trigger_qty_change() {
 			this.clear_timeout();
+			this.edited = false;
 
 			if (!this.is_changed()) {
 				return;
@@ -133,9 +141,15 @@ export default {
 					this.$emit("blur");
 					if (this.is_changed()) {
 						this.debounced_qty_change(150);
+					} else {
+						this.edited = false;
 					}
 				}
 			}
+		},
+
+		set_is_edited() {
+			this.edited = cstr(this.display_value.qty) !== cstr(this.qty) || this.display_value.uom != this.uom;
 		},
 
 		select_qty_input() {
@@ -153,9 +167,11 @@ export default {
 		},
 
 		refresh(force) {
-			if (this.focused && !force) {
+			// Keep what's being typed
+			if (this.edited && !force) {
 				return;
 			}
+			this.edited = false;
 			this.display_value.qty = this.qty;
 			this.display_value.uom = this.uom;
 		},

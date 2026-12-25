@@ -26,3 +26,22 @@ test("an open cart shows changes made to it in another tab", async ({context, po
 	await expect(other_tab.total("Grand Total")).toContainText("$400.00");
 	await expect(other_tab.qty).toHaveValue("4");
 });
+
+test("a quantity that's only clicked into takes a change made in another tab", async ({context, portal}) => {
+	const other_tab = new SalesPortal(await context.newPage());
+	await other_tab.page.goto("/sales-portal/cart");
+	await expect(other_tab.total("Grand Total")).toContainText("$100.00");
+	await other_tab.wait_for_socket();
+	await other_tab.qty.focus();
+
+	await portal.qty.fill("4");
+	await expect(other_tab.qty).toHaveValue("4");
+
+	const requests = [];
+	other_tab.page.on("request", (request) => requests.push(request.url()));
+	await other_tab.qty.blur();
+	// Longer than the field waits before it saves
+	await other_tab.page.waitForTimeout(500);
+	expect(requests.filter((url) => url.includes("cart.update_item_qty"))).toEqual([]);
+	await expect(other_tab.total("Grand Total")).toContainText("$400.00");
+});

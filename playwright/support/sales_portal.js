@@ -44,6 +44,25 @@ export class SalesPortal {
 		await this.page.waitForURL("**/sales-portal/cart");
 	}
 
+	/** Holds back the cart's next loads until the returned function is called, which waits for one to finish */
+	async hold_cart_loading() {
+		const url = "**/api/method/portal.sales_portal.api.cart.get_cart*";
+		let release;
+		const released = new Promise((resolve) => release = resolve);
+		await this.page.route(url, async (route) => {
+			await released;
+			await route.continue();
+		});
+
+		return async () => {
+			const loaded = this.page.waitForResponse((response) => response.url().includes("cart.get_cart"));
+			release();
+			await (await loaded).finished();
+			// Lets the page show the loaded cart
+			await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+		};
+	}
+
 	async set_qty(qty, uom) {
 		await this.qty.fill(String(qty));
 		await this.uom.selectOption(uom);

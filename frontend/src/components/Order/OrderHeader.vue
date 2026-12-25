@@ -37,7 +37,7 @@
 					@click="show_reorder_dialog()"
 				>
 					<template #icon>
-						<ListRestart class="w-[20px]" stroke-width="1.35px" />
+						<ListRestart class="w-[20px]" stroke-width="1.6px" />
 					</template>
 				</Button>
 
@@ -50,7 +50,7 @@
 					:href="print_link"
 				>
 					<template #icon>
-						<Printer class="w-[18px]" stroke-width="1.35px" />
+						<Printer class="w-[18px]" stroke-width="1.6px" />
 					</template>
 				</Button>
 
@@ -63,7 +63,7 @@
 					@click="show_email_dialog()"
 				>
 					<template #icon>
-						<Mail class="w-[18px]" stroke-width="1.35px" />
+						<Mail class="w-[18px]" stroke-width="1.6px" />
 					</template>
 				</Button>
 			</div>

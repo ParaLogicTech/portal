@@ -30,6 +30,11 @@ svg.fui-spinner.fui-spinner {
 	mask-image: $mask;
 }
 
+// Same space below a dialog's buttons as beside them, which frappe-ui sets to 28px
+.dialog-content [data-slot="actions"] {
+	@apply pb-4 sm:pb-6;
+}
+
 // Waits a little, so that quick loads don't flash
 .loading-fade-enter-active {
 	transition: opacity 100ms ease-out 150ms;

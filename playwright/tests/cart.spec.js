@@ -106,6 +106,32 @@ test("an order placed while the cart is loading has the quantity changed meanwhi
 	await expect(portal.total("Grand Total")).toContainText("$500.00");
 });
 
+test("amounts update as each change is saved, and changes that aren't saved yet stay", async ({page, portal}) => {
+	await portal.add_item("Garden Hose");
+	await expect(portal.qty).toHaveCount(2);
+	await portal.open_cart();
+	await expect(portal.total("Grand Total")).toContainText("$200.00");
+
+	const saves = [];
+	await page.route("**/api/method/portal.sales_portal.api.cart.update_item_qty", async (route) => {
+		await new Promise((resolve) => saves.push(resolve));
+		await route.continue();
+	});
+	await portal.qty.nth(0).fill("5");
+	await portal.qty.nth(1).fill("3");
+	await portal.qty.nth(1).blur();
+
+	await expect.poll(() => saves.length).toBe(1);
+	saves[0]();
+	await expect(portal.total("Grand Total")).toContainText("$600.00");
+	await expect(portal.qty.nth(0)).toHaveValue("5");
+	await expect(portal.qty.nth(1)).toHaveValue("3");
+
+	await expect.poll(() => saves.length).toBe(2);
+	saves[1]();
+	await expect(portal.total("Grand Total")).toContainText("$800.00");
+});
+
 test("the cart is cleared from its menu", async ({page, portal}) => {
 	await portal.open_cart();
 	await expect(portal.qty).toHaveCount(1);

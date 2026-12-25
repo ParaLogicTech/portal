@@ -31,7 +31,7 @@ const CartController = {
 		},
 
 		make_cart_model() {
-			return cloneDeep(cart.doc || {});
+			return cart.apply_pending_changes(cloneDeep(cart.doc || {}));
 		},
 
 		handle_qty_change(row) {
@@ -64,6 +64,10 @@ const CartController = {
 			if (!cart.loading) {
 				this.refresh_view();
 			}
+		});
+
+		this.$watch(() => cart.doc, () => {
+			this.refresh_view();
 		});
 
 		this.$watch(() => cart.customer, () => {

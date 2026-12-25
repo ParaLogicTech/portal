@@ -221,8 +221,7 @@ export default {
 		},
 
 		refresh_view() {
-			let force = cart.has_mix_and_match_free_item(this.row);
-			this.$refs.qty_field?.refresh(force);
+			this.$refs.qty_field?.refresh();
 		},
 
 		reset_slide() {

@@ -166,12 +166,11 @@ export default {
 			return true;
 		},
 
-		refresh(force) {
+		refresh() {
 			// Keep what's being typed
-			if (this.edited && !force) {
+			if (this.edited) {
 				return;
 			}
-			this.edited = false;
 			this.display_value.qty = this.qty;
 			this.display_value.uom = this.uom;
 		},

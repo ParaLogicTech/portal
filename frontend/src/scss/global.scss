@@ -1,11 +1,33 @@
 body {
 	overflow: hidden;
-	/* Keeps toasts above the navigation menu and the Open Order Cart button */
+	/* Keeps toasts above the navigation menu */
 	--toast-offset-bottom: 48px;
 }
 
 body [data-sonner-toaster] {
 	font-family: inherit;
+}
+
+// Lines toasts up with the cart sidebar's Open Order Cart button, 8px above its bar
+@media (min-width: 640px) {
+	body {
+		--toast-offset-bottom: 85px;
+	}
+
+	body [data-sonner-toaster][data-x-position="right"] {
+		right: 6px;
+	}
+
+	body [data-sonner-toast] {
+		width: 357px;
+	}
+}
+
+// No navigation menu at the bottom
+@media (min-width: 1025px) {
+	body {
+		--toast-offset-bottom: 27px;
+	}
 }
 
 [data-sonner-toast] {

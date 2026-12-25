@@ -7,7 +7,7 @@
 				:items="menu_items"
 			/>
 			<EditorContent
-				class="px-3 py-2 min-h-[120px] max-h-[40vh] overflow-y-auto"
+				class="px-3 py-2 min-h-[120px] max-h-[40vh] overflow-y-auto [&_strong]:!text-inherit"
 				:class="{'[&_p]:!my-0': tight_lines}"
 				role="textbox"
 				aria-label="Message"

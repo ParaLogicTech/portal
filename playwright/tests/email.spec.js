@@ -52,8 +52,8 @@ test("a sales person writes the email's recipients, subject and message", async 
 	expect(emails[0].message).toContain("See you soon.");
 });
 
-test("an edited email keeps the template's tight lines", async ({page, portal, admin}) => {
-	const template = '<div class="ql-editor read-mode"><p>Dear Buyer,</p><p><br></p><p>Order received.</p>'
+test("an edited email keeps the template's tight lines and colours", async ({page, portal, admin}) => {
+	const template = '<div class="ql-editor read-mode"><p>Dear Buyer,</p><p><br></p><p>Order <strong style="color: rgb(230, 0, 0);">received</strong>.</p>'
 		+ "<p>Order #: 1</p></div>";
 	await page.route("**/api/method/portal.sales_portal.api.orders.get_sales_order_email_template*", async (route) => {
 		await route.fulfill({json: {message: {subject: "Your order", message: template}}});
@@ -88,7 +88,8 @@ test("an edited email keeps the template's tight lines", async ({page, portal, a
 
 	expect(emails[0].message).toBe(template);
 	const tight = (text) => `<p style="margin: 0px !important;">${text}</p>`;
-	expect(emails[1].message).toBe(["Dear Buyer,", "<br>", "Order received.", "Order #: 123"].map(tight).join(""));
+	const order_received = 'Order <span style="color: rgb(230, 0, 0);"><strong>received</strong></span>.';
+	expect(emails[1].message).toBe(["Dear Buyer,", "<br>", order_received, "Order #: 123"].map(tight).join(""));
 });
 
 test("the email dialog's close button closes it", async ({page, portal, customer}) => {

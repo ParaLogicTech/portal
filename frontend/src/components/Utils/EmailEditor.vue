@@ -124,7 +124,10 @@ export default {
 				return this.modelValue;
 			},
 			set(value) {
-				this.$emit("update:modelValue", value);
+				// The editor also sends an update when it becomes read only
+				if (!this.read_only) {
+					this.$emit("update:modelValue", value);
+				}
 			},
 		},
 	},

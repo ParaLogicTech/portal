@@ -103,6 +103,27 @@ test("the email dialog's close button closes it", async ({page, portal, customer
 	await expect(dialog).toBeHidden();
 });
 
+test("an email opened before its order has loaded gets the template", async ({page, portal, customer}) => {
+	await portal.add_item("Steel Hammer");
+	await portal.open_cart();
+	const order = await portal.place_order();
+
+	let load_order;
+	const wait = new Promise(resolve => load_order = resolve);
+	await page.route("**/api/method/portal.sales_portal.api.orders.get_sales_order?*", async (route) => {
+		await wait;
+		await route.continue();
+	});
+	await page.reload();
+	const dialog = await open_email_dialog(page);
+	await expect(dialog.getByLabel("Subject")).toHaveValue("");
+	await expect(dialog.getByPlaceholder("Recipient")).toHaveValue("");
+	load_order();
+	await expect(dialog.getByPlaceholder("Recipient")).toHaveValue(customer.user.email);
+	await expect(dialog.getByLabel("Subject")).toHaveValue(`Order ${order}`);
+	await expect(dialog.getByText(`Thank you for order ${order}`)).toBeVisible();
+});
+
 async function open_email_dialog(page) {
 	await page.getByLabel("Email", {exact: true}).click();
 	return page.getByRole("dialog");

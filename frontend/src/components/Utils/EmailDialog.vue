@@ -110,6 +110,13 @@ export default {
 	},
 
 	methods: {
+		set_defaults() {
+			if (this.model && this.is_loaded) {
+				this.set_default_recipient();
+				this.set_email_template();
+			}
+		},
+
 		set_default_recipient() {
 			let default_recipient = this.default_recipient;
 			if (!default_recipient && !settings.value.is_system_user) {
@@ -123,7 +130,7 @@ export default {
 		},
 
 		async set_email_template(force) {
-			if (!this.model || !this.email_template || !this.doc || !Object.keys(this.doc).length) {
+			if (!this.email_template) {
 				return;
 			}
 
@@ -157,6 +164,11 @@ export default {
 	},
 
 	computed: {
+		// The dialog can be opened before the order and the settings have loaded
+		is_loaded() {
+			return !!this.doc?.name && settings.value.is_system_user != null;
+		},
+
 		model: {
 			get() {
 				return this.modelValue;
@@ -279,13 +291,12 @@ export default {
 	},
 
 	watch: {
-		model: {
-			handler(value) {
-				if (value) {
-					this.set_default_recipient();
-					this.set_email_template();
-				}
-			},
+		model() {
+			this.set_defaults();
+		},
+
+		is_loaded() {
+			this.set_defaults();
 		},
 	},
 };

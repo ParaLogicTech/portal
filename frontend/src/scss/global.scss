@@ -1,20 +1,95 @@
 body {
 	overflow: hidden;
-	/* Keeps toasts above the navigation menu and the Open Order Cart button */
-	--toast-offset-bottom: 48px;
+
+	/* Keeps toasts above the navigation menu */
+	&:has(.bottom-navigation) {
+		--toast-offset-bottom: 58px;
+	}
 }
 
 body [data-sonner-toaster] {
 	font-family: inherit;
 }
 
+// Lines toasts up with the Open Order Cart button, 8px above its bar
+body:has(.cart-sidebar) {
+	--toast-offset-bottom: 27px;
+
+	&:has(.bottom-navigation) {
+		--toast-offset-bottom: 85px;
+	}
+
+	[data-sonner-toaster][data-x-position="right"] {
+		right: 6px;
+	}
+
+	[data-sonner-toast] {
+		width: 357px;
+	}
+}
+
 [data-sonner-toast] {
 	/* A dialog turns off clicks on everything else */
 	pointer-events: auto;
 
-	[data-description] {
-		white-space: pre-line;
+	[data-title] {
+		@apply font-semibold;
 	}
+
+	[data-description] {
+		@apply text-ink-gray-3;
+		white-space: pre-line;
+
+		b {
+			@apply font-medium text-ink-base;
+		}
+	}
+
+	[data-action] {
+		@apply text-ink-blue-4;
+	}
+
+	[data-close-button] {
+		flex-shrink: 0;
+	}
+
+	&[data-type="success"] [data-icon] {
+		@apply text-ink-green-4;
+	}
+
+	&[data-type="info"] [data-icon] {
+		@apply text-ink-blue-4;
+	}
+}
+
+// Icons at lucide's default are drawn as thin as frappe-ui's own
+svg.lucide[stroke-width="2"] {
+	stroke-width: 1.5;
+}
+
+// frappe-ui fades only the ring's outer edge, which leaves the inner edge jagged
+svg.fui-spinner.fui-spinner {
+	$mask: radial-gradient(
+		farthest-side,
+		transparent calc(100% - var(--fui-spinner-mask-thickness) - 0.5px),
+		#000 calc(100% - var(--fui-spinner-mask-thickness)),
+		#000 calc(100% - 0.5px),
+		transparent 100%
+	);
+	-webkit-mask-image: $mask;
+	mask-image: $mask;
+}
+
+// Same space below a dialog's buttons as beside them, which frappe-ui sets to 28px
+.dialog-content [data-slot="actions"] {
+	@apply pb-4 sm:pb-6;
+}
+
+.loading-fade-enter-active, .loading-fade-leave-active {
+	transition: opacity 200ms ease-in;
+}
+.loading-fade-enter-from, .loading-fade-leave-to {
+	opacity: 0;
 }
 
 ::-webkit-scrollbar {

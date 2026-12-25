@@ -30,11 +30,16 @@ export default defineConfig({
 		sourcemap: true,
 	},
 	optimizeDeps: {
-		exclude: ["frappe-ui", "frappe-ui/experimental"],
+		exclude: [
+			"frappe-ui",
+			"frappe-ui/experimental",
+			// frappe-ui loads these unbundled, and the editor breaks with two copies of ProseMirror
+			"@tiptap/core",
+			"@tiptap/extension-text-style",
+		],
 		include: [
 			"tailwind.config.js",
 			"engine.io-client",
-			"prosemirror-state",
 			"highlight.js/lib/core",
 		],
 	},

@@ -73,5 +73,7 @@
 
 	.grid > div {
 		min-width: 0;
+		// Otherwise text slightly taller than its line gets a scrollbar
+		overflow-y: hidden;
 	}
 }

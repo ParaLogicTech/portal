@@ -26,6 +26,7 @@
 			{
 				label: 'Log Out',
 				variant: 'solid',
+				class: 'font-medium',
 				onClick: () => logout(),
 			},
 		]"

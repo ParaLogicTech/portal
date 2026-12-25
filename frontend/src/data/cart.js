@@ -665,7 +665,13 @@ const clear_cart_resource = createResource({
 		validate_cart_id_or_customer(params);
 	},
 	onSuccess() {
-		createAlert({"title": "Order Cart Cleared", "message": "Items cleared", "variant": "info"});
+		// The cart still has its items until the response is applied
+		let no_of_items = cart.doc?.items?.length || 0;
+		createAlert({
+			"title": "Order Cart Cleared",
+			"message": `${no_of_items} ${no_of_items == 1 ? "item" : "items"} cleared`,
+			"variant": "info",
+		});
 	},
 });
 
@@ -688,7 +694,7 @@ const place_order_resource = createResource({
 		validate_cart_id_or_customer(params);
 	},
 	onSuccess(data) {
-		createAlert({"title": "Order Placed", "message": `Order ${data.sales_order} placed successfully`, "variant": "success"});
+		createAlert({"title": "Order Placed", "message": `Order ${format_order_no(data.sales_order)} placed successfully`, "variant": "success"});
 	},
 });
 
@@ -719,7 +725,7 @@ const reorder_items_resource = createResource({
 		if (cint(data.no_of_items_added) > 0) {
 			createAlert({
 				"title": "Reordered Items",
-				"message": `<b>${data.no_of_items_added}</b> Items added to cart from Order ${data.sales_order}`,
+				"message": `<b>${data.no_of_items_added}</b> Items added to cart from Order ${format_order_no(data.sales_order)}`,
 				"variant": "success",
 			});
 		}
@@ -727,19 +733,22 @@ const reorder_items_resource = createResource({
 		if (data.unavailable_items.length) {
 			createAlert({
 				"title": "Items Not Available",
-				"message": `Not added from Order ${data.sales_order}: <b>${data.unavailable_items.join(", ")}</b>`,
+				"message": `Not added from Order ${format_order_no(data.sales_order)}: <b>${data.unavailable_items.join(", ")}</b>`,
 				"variant": "warning",
 				"timeout": 10,
 			});
 		} else if (!cint(data.no_of_items_added)) {
 			createAlert({
 				"title": "Items Already Added",
-				"message": `All Items from Order ${data.sales_order} are already added to cart`,
+				"message": `All Items from Order ${format_order_no(data.sales_order)} are already added to cart`,
 				"variant": "info",
 			});
 		}
 	},
 });
+
+/** Keeps an order number from breaking at its hyphens */
+const format_order_no = (sales_order) => `<b class="whitespace-nowrap">${sales_order}</b>`;
 
 const action_settings = {
 	"get_cart": {

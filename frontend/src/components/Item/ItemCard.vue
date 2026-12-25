@@ -14,10 +14,12 @@
 				v-if="view_type != 'List View'"
 				:item="item"
 			/>
-			<Spinner
-				v-if="is_in_cart_queue"
-				class="w-5"
-			/>
+			<Transition name="loading-fade" type="transition">
+				<Spinner
+					v-if="is_in_cart_queue"
+					size="lg"
+				/>
+			</Transition>
 		</div>
 
 		<!-- List View Version -->

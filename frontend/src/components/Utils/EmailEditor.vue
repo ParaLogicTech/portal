@@ -7,7 +7,8 @@
 				:items="menu_items"
 			/>
 			<EditorContent
-				class="px-3 py-2 min-h-[120px] max-h-[40vh] overflow-y-auto"
+				class="px-3 py-2 min-h-[120px] max-h-[40vh] overflow-y-auto [&_strong]:!text-inherit"
+				:class="{'[&_p]:!my-0': tight_lines}"
 				role="textbox"
 				aria-label="Message"
 				aria-multiline="true"
@@ -77,6 +78,7 @@ export default {
 	props: {
 		modelValue: String,
 		read_only: Boolean,
+		tight_lines: Boolean,
 	},
 
 	created() {
@@ -122,7 +124,10 @@ export default {
 				return this.modelValue;
 			},
 			set(value) {
-				this.$emit("update:modelValue", value);
+				// The editor also sends an update when it becomes read only
+				if (!this.read_only) {
+					this.$emit("update:modelValue", value);
+				}
 			},
 		},
 	},

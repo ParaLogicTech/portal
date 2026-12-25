@@ -24,7 +24,11 @@ export default {
 				"2xl": "20px",
 				"3xl": "24px",
 			},
+			// frappe-ui 1 has heavier shadows
 			boxShadow: {
+				sm: "0px 1px 2px rgba(0, 0, 0, 0.1)",
+				DEFAULT: "0px 0px 1px rgba(0, 0, 0, 0.2), 0px 1px 2px rgba(0, 0, 0, 0.1)",
+				md: "0px 0px 1px rgba(0, 0, 0, 0.12), 0px 0.5px 2px rgba(0, 0, 0, 0.15), 0px 2px 3px rgba(0, 0, 0, 0.16)",
 				"sm-up": "0 -1px 2px 0 rgb(0 0 0 / 0.05)",
 				"up": "0 -1px 3px 0 rgb(0 0 0 / 0.1), 0 -1px 2px -1px rgb(0 0 0 / 0.1)",
 			},

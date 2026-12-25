@@ -29,7 +29,7 @@
 					:disabled="!can_submit"
 					:loading="confirmation_dialog || placing_order"
 					@click="confirmation_dialog = true"
-					class="h-[30px]"
+					class="h-[30px] font-medium"
 				>
 					<template #suffix>
 						<SendHorizontal class="h-4" />
@@ -47,6 +47,7 @@
 				{
 					label: 'Confirm',
 					variant: 'solid',
+					class: 'font-medium',
 					theme: 'blue',
 					onClick: () => this.place_order(),
 				},
@@ -62,6 +63,7 @@ import OrderForm from "@/components/Order/OrderForm.vue";
 import {Button} from "frappe-ui";
 import {SendHorizontal} from "lucide-vue-next";
 import CartController from "@/mixins/CartController";
+import {save_waiting_changes} from "@/mixins/EditableField";
 
 export default {
 	name: "CartView",
@@ -92,6 +94,7 @@ export default {
 
 		async place_order() {
 			this.confirmation_dialog = false;
+			save_waiting_changes();
 			if (this.can_submit) {
 				try {
 					this.placing_order = true;

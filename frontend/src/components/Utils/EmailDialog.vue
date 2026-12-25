@@ -7,6 +7,7 @@
 			{
 				label: 'Send',
 				variant: 'solid',
+				class: 'font-medium',
 				theme: 'blue',
 				onClick: () => this.send_email(),
 				loadingText: 'Sending',
@@ -25,11 +26,13 @@
 				/>
 				<div v-else class="col-row space-y-1.5">
 					<label>To</label>
-					<Autocomplete
-						:options="allowed_recipient_options"
-						v-model="recipient"
-						placeholder="Recipient"
-					/>
+					<div>
+						<Autocomplete
+							:options="allowed_recipient_options"
+							v-model="recipient"
+							placeholder="Recipient"
+						/>
+					</div>
 				</div>
 
 				<FormControl
@@ -42,11 +45,13 @@
 				/>
 				<div v-else class="col-row space-y-1.5">
 					<label>Cc</label>
-					<Autocomplete
-						:options="allowed_recipient_options"
-						v-model="cc"
-						placeholder="Cc"
-					/>
+					<div>
+						<Autocomplete
+							:options="allowed_recipient_options"
+							v-model="cc"
+							placeholder="Cc"
+						/>
+					</div>
 				</div>
 
 				<FormControl
@@ -60,7 +65,11 @@
 
 				<div class="col-row space-y-1.5">
 					<label>Message</label>
-					<EmailEditor v-model="email_message" :read_only="message_read_only"/>
+					<EmailEditor
+						v-model="email_message"
+						:read_only="message_read_only"
+						:tight_lines="tight_lines"
+					/>
 				</div>
 			</div>
 		</template>
@@ -73,7 +82,7 @@ import {FormControl} from "frappe-ui";
 import Autocomplete from "@/components/Utils/Autocomplete.vue";
 import {createAlert, handleRequestError} from "@/utils/alerts";
 import {settings} from "@/data/settings";
-import {to_email_html} from "@/utils/email_html";
+import {has_tight_lines, to_editor_html, to_email_html} from "@/utils/email_html";
 import {session} from "@/data/session";
 
 // Large, so it loads when the dialog first opens
@@ -105,6 +114,13 @@ export default {
 	},
 
 	methods: {
+		set_defaults() {
+			if (this.model && this.is_loaded) {
+				this.set_default_recipient();
+				this.set_email_template();
+			}
+		},
+
 		set_default_recipient() {
 			let default_recipient = this.default_recipient;
 			if (!default_recipient && !settings.value.is_system_user) {
@@ -118,7 +134,7 @@ export default {
 		},
 
 		async set_email_template(force) {
-			if (!this.model || !this.email_template || !this.doc || !Object.keys(this.doc).length) {
+			if (!this.email_template) {
 				return;
 			}
 
@@ -131,7 +147,7 @@ export default {
 				if (this.email_template_resource.data) {
 					this.email_subject = this.email_template_resource.data.subject || "";
 					this.template_message = this.email_template_resource.data.message || "";
-					this.email_message = this.template_message;
+					this.email_message = to_editor_html(this.template_message);
 				}
 			} catch (e) {
 				// keep the email empty if the template fails to load
@@ -152,6 +168,11 @@ export default {
 	},
 
 	computed: {
+		// The dialog can be opened before the order and the settings have loaded
+		is_loaded() {
+			return !!this.doc?.name && settings.value.is_system_user != null;
+		},
+
 		model: {
 			get() {
 				return this.modelValue;
@@ -189,10 +210,14 @@ export default {
 
 		// The template's own message is sent as it is, unless it's edited
 		message_to_send() {
-			if (this.email_message === this.template_message) {
+			if (this.email_message === to_editor_html(this.template_message)) {
 				return this.template_message;
 			}
-			return to_email_html(this.email_message);
+			return to_email_html(this.email_message, this.tight_lines);
+		},
+
+		tight_lines() {
+			return has_tight_lines(this.template_message);
 		},
 
 		message_read_only() {
@@ -270,13 +295,12 @@ export default {
 	},
 
 	watch: {
-		model: {
-			handler(value) {
-				if (value) {
-					this.set_default_recipient();
-					this.set_email_template();
-				}
-			},
+		model() {
+			this.set_defaults();
+		},
+
+		is_loaded() {
+			this.set_defaults();
 		},
 	},
 };

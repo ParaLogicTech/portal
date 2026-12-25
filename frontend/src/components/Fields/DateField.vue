@@ -7,6 +7,8 @@
 		:typeable="!is_mobile_or_tablet"
 		:disabled="disabled"
 		placeholder=""
+		:openOnFocus="open_on_focus"
+		@update:open="handle_open_change"
 		@update:modelValue="handle_change"
 	>
 		<template #suffix="{ open, setOpen }">
@@ -14,12 +16,17 @@
 				v-if="modelValue && !disabled"
 				type="button"
 				title="Clear"
+				tabindex="-1"
 				class="text-gray-600 hover:text-gray-800"
 				@click.stop="clear"
 			>
 				<X class="h-4 w-4"/>
 			</button>
-			<Calendar v-else-if="!disabled" class="h-4 w-4 cursor-pointer" @mousedown.prevent="setOpen(!open)"/>
+			<Calendar
+				v-else-if="!disabled"
+				class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-800"
+				@mousedown.prevent="setOpen(!open)"
+			/>
 			<!-- An empty slot would show DatePicker's own icon -->
 			<span v-else/>
 		</template>
@@ -48,11 +55,20 @@ export default {
 	data() {
 		return {
 			picker_key: 0,
+			open_on_focus: true,
 			picked: this.modelValue || "",
 		};
 	},
 
 	methods: {
+		// Picking a date moves focus back to the input, which would open the picker again
+		handle_open_change(open) {
+			if (!open) {
+				this.open_on_focus = false;
+				setTimeout(() => this.open_on_focus = true);
+			}
+		},
+
 		clear() {
 			this.handle_change("");
 			this.picker_key++;

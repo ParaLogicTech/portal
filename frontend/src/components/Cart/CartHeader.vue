@@ -12,12 +12,15 @@
 				v-if="show_items_count"
 				:label="items_count"
 				:theme="items_count ? 'green' : 'gray'"
-				class="ml-1.5"
+				class="ml-1.5 !font-semibold"
+				:class="items_count ? '!text-ink-green-8' : '!text-ink-gray-7'"
 			/>
 		</div>
 
 		<div class="flex items-center gap-1.5">
-			<Spinner class="w-4" v-if="cart.loading" />
+			<Transition name="loading-fade" type="transition">
+				<Spinner class="w-4" v-if="cart.loading" />
+			</Transition>
 
 			<Dropdown :options="menu_options" align="end">
 				<Button
@@ -43,6 +46,7 @@
 				{
 					label: 'Confirm',
 					variant: 'solid',
+					class: 'font-medium',
 					theme: 'red',
 					onClick: () => this.clear_cart(),
 				},

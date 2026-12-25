@@ -29,7 +29,7 @@
 						class="!w-[18px]"
 					>
 						<template #icon>
-							<EllipsisVertical class="h-[16px]" />
+							<EllipsisVertical class="h-[16px]" stroke-width="2px" />
 						</template>
 					</Button>
 				</Dropdown>

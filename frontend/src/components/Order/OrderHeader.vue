@@ -22,7 +22,9 @@
 		<!-- Right side buttons -->
 		<div class="flex items-center gap-1">
 			<!-- Loader -->
-			<Spinner class="w-4" v-if="loading" />
+			<Transition name="loading-fade" type="transition">
+				<Spinner class="w-4" v-if="loading" />
+			</Transition>
 
 			<!-- Tablet / Desktop Icons -->
 			<div class="hidden sm:flex gap-1">
@@ -35,7 +37,7 @@
 					@click="show_reorder_dialog()"
 				>
 					<template #icon>
-						<ListRestart class="w-[20px]" stroke-width="1.8px" />
+						<ListRestart class="w-[20px]" stroke-width="1.6px" />
 					</template>
 				</Button>
 
@@ -48,7 +50,7 @@
 					:href="print_link"
 				>
 					<template #icon>
-						<Printer class="w-[18px]" stroke-width="1.9px" />
+						<Printer class="w-[18px]" stroke-width="1.6px" />
 					</template>
 				</Button>
 
@@ -61,7 +63,7 @@
 					@click="show_email_dialog()"
 				>
 					<template #icon>
-						<Mail class="w-[18px]" stroke-width="1.9px" />
+						<Mail class="w-[18px]" stroke-width="1.6px" />
 					</template>
 				</Button>
 			</div>
@@ -99,6 +101,7 @@
 				{
 					label: 'Confirm Reorder',
 					variant: 'solid',
+					class: 'font-medium',
 					theme: 'blue',
 					onClick: () => this.reorder_items(),
 				},

@@ -1,8 +1,8 @@
 <template>
 	<div class="form @container">
-		<Transition name="loading-overlay">
+		<Transition name="loading-fade">
 			<div v-if="loading" class="loading-overlay">
-				<Spinner class="w-5" label=""/>
+				<Spinner size="lg" label=""/>
 				<div role="status">Loading...</div>
 			</div>
 		</Transition>
@@ -41,7 +41,7 @@
 						label="Remarks"
 						v-model="doc.remarks"
 						variant="subtle"
-						class="col-row"
+						class="col-row flex flex-col h-full [&_textarea]:grow @2xl:[&_textarea]:h-0"
 						:rows="5"
 						@change="handle_cart_value_change('remarks', doc.remarks)"
 						:disabled="read_only"

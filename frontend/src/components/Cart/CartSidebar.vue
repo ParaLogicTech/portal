@@ -25,7 +25,7 @@
 				size="sm"
 				label="Open Order Cart"
 				@click="open_cart"
-				class="w-full h-full"
+				class="w-full h-full font-medium"
 			>
 				<template #prefix>
 					<ShoppingBag class="h-3.5" />

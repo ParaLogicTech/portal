@@ -45,6 +45,10 @@ body:has(.cart-sidebar) {
 		}
 	}
 
+	[data-action] {
+		@apply text-ink-blue-4;
+	}
+
 	[data-close-button] {
 		flex-shrink: 0;
 	}

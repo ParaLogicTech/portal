@@ -1,7 +1,7 @@
 import {toast} from "frappe-ui";
 import {session, sessionUser} from "@/data/session";
 
-export function createAlert({title, message, variant = "info", timeout = 5}) {
+export function createAlert({title, message, variant = "info", timeout = 5, action}) {
 	if (message instanceof Error) {
 		message = message.messages?.[0] || message.message;
 	}
@@ -9,6 +9,7 @@ export function createAlert({title, message, variant = "info", timeout = 5}) {
 	toast[variant](title, {
 		description: message ? html_to_lines(message) : undefined,
 		duration: timeout * 1000,
+		action,
 	});
 }
 

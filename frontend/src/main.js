@@ -1,7 +1,7 @@
 import "./index.scss";
 
 import {createApp} from "vue";
-import router from "@/router";
+import router, {preload_pages} from "@/router";
 import App from "@/App.vue";
 import moment from "moment";
 import {initSocket} from "./socket";
@@ -119,6 +119,10 @@ app.config.globalProperties.format_currency = format_currency;
 
 // Mount to DOM once the first page is loaded, so that the logo shows until then
 router.isReady().finally(() => app.mount("#app"));
+
+// Safari has no requestIdleCallback
+const when_idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 1000));
+router.isReady().then(() => when_idle(preload_pages), () => {});
 
 // Initialize Application
 if (!session.isLoggedIn) {

@@ -1,4 +1,5 @@
 <template>
+	<PageProgress/>
 	<div class="h-screen overflow-hidden" :style="{'max-height': `${height}px`}">
 		<RouterView />
 	</div>
@@ -10,10 +11,11 @@
 
 <script>
 import viewheight from "@/utils/viewheight";
+import PageProgress from "@/components/Utils/PageProgress.vue";
 import {ToastProvider} from "frappe-ui";
 export default {
 	name: "App",
-	components: {ToastProvider},
+	components: {PageProgress, ToastProvider},
 
 	data() {
 		return {

@@ -1,14 +1,23 @@
 <template>
 	<Combobox
-		trigger="button"
 		class="w-full"
+		:openOnFocus="true"
 		:modelValue="modelValue?.value ?? null"
 		:options="options"
 		:placeholder="placeholder"
 		@update:modelValue="handle_change"
+		@click="select_shown_value"
 	>
-		<template v-if="modelValue" #search-suffix>
-			<button type="button" title="Clear" class="text-gray-600 hover:text-gray-800" @click="handle_change(null)">
+		<template v-if="modelValue" #suffix="{ clear, close }">
+			<button
+				type="button"
+				title="Clear"
+				tabindex="-1"
+				class="text-gray-600 hover:text-gray-800"
+				@pointerdown.stop
+				@mousedown.prevent
+				@click.stop="clear(); close();"
+			>
 				<X class="h-4 w-4"/>
 			</button>
 		</template>
@@ -34,6 +43,13 @@ export default {
 	emits: ["update:modelValue"],
 
 	methods: {
+		// So that typing replaces the selected option instead of adding to it
+		select_shown_value(e) {
+			if (this.modelValue && e.target.value === this.modelValue.label) {
+				e.target.select();
+			}
+		},
+
 		handle_change(value) {
 			this.$emit("update:modelValue", (this.options || []).find(d => d.value === value) || null);
 		},

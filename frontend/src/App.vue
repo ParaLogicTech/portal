@@ -2,15 +2,18 @@
 	<div class="h-screen overflow-hidden" :style="{'max-height': `${height}px`}">
 		<RouterView />
 	</div>
-	<Alerts/>
+	<!-- Closing a toast isn't a click outside an open dialog, which would close the dialog -->
+	<div @pointerdown.stop @focusin.stop>
+		<ToastProvider/>
+	</div>
 </template>
 
 <script>
 import viewheight from "@/utils/viewheight";
-import Alerts from "@/components/Utils/Alerts.vue";
+import {ToastProvider} from "frappe-ui";
 export default {
 	name: "App",
-	components: {Alerts},
+	components: {ToastProvider},
 
 	data() {
 		return {

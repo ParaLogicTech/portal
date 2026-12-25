@@ -1,5 +1,20 @@
 body {
 	overflow: hidden;
+	/* Keeps toasts above the navigation menu and the Open Order Cart button */
+	--toast-offset-bottom: 48px;
+}
+
+body [data-sonner-toaster] {
+	font-family: inherit;
+}
+
+[data-sonner-toast] {
+	/* A dialog turns off clicks on everything else */
+	pointer-events: auto;
+
+	[data-description] {
+		white-space: pre-line;
+	}
 }
 
 ::-webkit-scrollbar {

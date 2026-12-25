@@ -302,7 +302,7 @@ function str_to_user(val, only_time = false, only_date = false) {
 	}
 }
 
-function get_user_date_fmt() {
+export function get_user_date_fmt() {
 	return settings.value.date_format || "dd-mm-yyyy";
 }
 

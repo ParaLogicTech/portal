@@ -35,11 +35,11 @@ svg.fui-spinner.fui-spinner {
 	@apply pb-4 sm:pb-6;
 }
 
-.loading-fade-enter-active {
-	transition: opacity 100ms ease-out;
-}
-.loading-fade-leave-active {
+.loading-fade-enter-active, .loading-fade-leave-active {
 	transition: opacity 200ms ease-in;
+}
+.loading-overlay.loading-fade-enter-active {
+	transition: opacity 100ms ease-out;
 }
 .loading-fade-enter-from, .loading-fade-leave-to {
 	opacity: 0;

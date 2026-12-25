@@ -76,4 +76,15 @@
 		// Otherwise text slightly taller than its line gets a scrollbar
 		overflow-y: hidden;
 	}
+
+	// Centres the empty message on the visible width, not the table's
+	> .h-full {
+		position: sticky;
+		left: 0;
+		width: min(100%, 100cqw);
+	}
+}
+
+:has(> .list-view-fix) {
+	container-type: inline-size;
 }

@@ -28,6 +28,11 @@ body:has(.cart-sidebar) {
 	}
 }
 
+// Below the page header
+body [data-sonner-toaster][data-y-position="top"] {
+	top: 53px;
+}
+
 [data-sonner-toast] {
 	/* A dialog turns off clicks on everything else */
 	pointer-events: auto;

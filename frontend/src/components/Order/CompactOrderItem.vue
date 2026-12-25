@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="w-full overflow-x-hidden flex h-[81px]"
+		class="w-full overflow-x-hidden flex min-h-[81px]"
 		:class="border_classes"
 		@touchstart="this.handle_touch_start"
 		@touchmove="this.handle_touch_move"
@@ -45,7 +45,7 @@
 				font="text-md"
 			/>
 
-			<div class="flex flex-col justify-between w-full">
+			<div class="flex flex-col justify-between gap-1 w-full">
 				<div class="text-sm font-semibold pr-1">{{ row.item_name }}</div>
 
 				<div class="flex justify-between gap-1.5">
@@ -89,7 +89,7 @@
 
 		<!-- Hidden Trash Icon -->
 		<button
-			class="h-full bg-red-500 hover:bg-red-600 flex flex-none items-center justify-center transition-bg duration-200 ease"
+			class="bg-red-500 hover:bg-red-600 flex flex-none items-center justify-center transition-bg duration-200 ease"
 			tabindex="-1"
 			@click="this.handle_remove_button"
 			:style="{

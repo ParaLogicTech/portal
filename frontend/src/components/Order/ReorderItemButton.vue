@@ -4,7 +4,7 @@
 		theme="gray"
 		size="sm"
 		:label="label"
-		:title="label"
+		:title="title"
 		:disabled="reorder_already_in_cart"
 		:loading="reorder_loading"
 		@click="reorder_item"
@@ -35,8 +35,13 @@ export default {
 	},
 
 	computed: {
-		label() {
+		title() {
 			return this.reorder_already_in_cart ? "Already in Cart" : "Reorder";
+		},
+
+		// Tells it apart from the button that reorders the whole order
+		label() {
+			return `${this.title}: ${this.item.item_name}`;
 		},
 
 		reorder_loading() {

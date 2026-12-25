@@ -60,16 +60,7 @@
 
 				<div class="col-row space-y-1.5">
 					<label>Message</label>
-					<div>
-						<QuillEditor
-							v-model:content="email_message"
-							theme="snow"
-							content-type="html"
-							ref="editor"
-							@blur="update_email_message"
-							:read-only="message_read_only"
-						/>
-					</div>
+					<EmailEditor v-model="email_message" :read_only="message_read_only"/>
 				</div>
 			</div>
 		</template>
@@ -77,18 +68,21 @@
 </template>
 
 <script>
+import {defineAsyncComponent} from "vue";
 import {FormControl} from "frappe-ui";
 import Autocomplete from "@/components/Utils/Autocomplete.vue";
-import {QuillEditor} from "@vueup/vue-quill";
-import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import {createAlert, handleRequestError} from "@/utils/alerts";
 import {settings} from "@/data/settings";
+import {to_email_html} from "@/utils/email_html";
 import {session} from "@/data/session";
+
+// Large, so it loads when the dialog first opens
+const EmailEditor = defineAsyncComponent(() => import("@/components/Utils/EmailEditor.vue"));
 
 export default {
 	name: "EmailDialog",
 
-	components: {Autocomplete, FormControl, QuillEditor},
+	components: {Autocomplete, FormControl, EmailEditor},
 
 	props: {
 		modelValue: Boolean,
@@ -104,16 +98,13 @@ export default {
 			cc: null,
 			email_subject: "",
 			email_message: "",
+			template_message: "",
 			sending: false,
 			settings: settings,
 		};
 	},
 
 	methods: {
-		update_email_message() {
-			this.email_message = this.$refs.editor.getHTML();
-		},
-
 		set_default_recipient() {
 			let default_recipient = this.default_recipient;
 			if (!default_recipient && !settings.value.is_system_user) {
@@ -139,7 +130,8 @@ export default {
 				await this.email_template_resource.fetch();
 				if (this.email_template_resource.data) {
 					this.email_subject = this.email_template_resource.data.subject || "";
-					this.$refs.editor.pasteHTML(this.email_template_resource.data.message || "", "api");
+					this.template_message = this.email_template_resource.data.message || "";
+					this.email_message = this.template_message;
 				}
 			} catch (e) {
 				// keep the email empty if the template fails to load
@@ -193,6 +185,14 @@ export default {
 					this.cc = null;
 				}
 			},
+		},
+
+		// The template's own message is sent as it is, unless it's edited
+		message_to_send() {
+			if (this.email_message === this.template_message) {
+				return this.template_message;
+			}
+			return to_email_html(this.email_message);
 		},
 
 		message_read_only() {
@@ -250,13 +250,12 @@ export default {
 				url: "portal.sales_portal.api.orders.send_sales_order_email",
 				method: "POST",
 				makeParams() {
-					this.update_email_message();
 					return {
 						name: this.doc.name,
 						recipient: this.email_address,
 						cc: this.email_address_cc,
 						subject: this.email_subject,
-						message: this.email_message,
+						message: this.message_to_send,
 					};
 				},
 				onSuccess(data) {

@@ -20,7 +20,7 @@ test("a customer emails their order with the template's message", async ({page, 
 	expect(emails[0].message).toContain(`Thank you for order ${order}`);
 });
 
-test("a sales person writes the email's recipients and subject", async ({page, portal, admin}) => {
+test("a sales person writes the email's recipients, subject and message", async ({page, portal, admin}) => {
 	const customer = await admin.make_customer();
 	await portal.sign_in(await admin.make_user("Sales User"));
 	await portal.select_customer(customer);
@@ -34,6 +34,11 @@ test("a sales person writes the email's recipients and subject", async ({page, p
 	await dialog.getByLabel("To", {exact: true}).fill("buyer@example.com");
 	await dialog.getByLabel("Cc", {exact: true}).fill("accounts@example.com");
 	await dialog.getByLabel("Subject").fill("Your order");
+	const message = dialog.getByRole("textbox", {name: "Message"});
+	await expect(message).toContainText(`Thank you for order ${order}`);
+	await message.click();
+	await page.keyboard.press("Control+End");
+	await page.keyboard.type(" See you soon.");
 
 	await dialog.getByRole("button", {name: "Send"}).click();
 	await expect(dialog).toBeHidden();
@@ -44,6 +49,7 @@ test("a sales person writes the email's recipients and subject", async ({page, p
 		cc: "accounts@example.com",
 		subject: "Your order",
 	});
+	expect(emails[0].message).toContain("See you soon.");
 });
 
 async function open_email_dialog(page) {

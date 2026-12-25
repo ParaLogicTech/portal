@@ -117,8 +117,8 @@ app.config.globalProperties.$settings = settings;
 app.config.globalProperties.format_number = format_number;
 app.config.globalProperties.format_currency = format_currency;
 
-// Mount to DOM
-app.mount("#app");
+// Mount to DOM once the first page is loaded, so that the logo shows until then
+router.isReady().finally(() => app.mount("#app"));
 
 // Initialize Application
 if (!session.isLoggedIn) {

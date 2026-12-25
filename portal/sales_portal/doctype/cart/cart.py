@@ -2,6 +2,7 @@ import frappe
 from crm.crm.doctype.sales_person.sales_person import get_sales_person_from_user
 from erpnext.controllers.selling_controller import SellingController
 from frappe import _
+from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import cint, flt, getdate
 
@@ -18,6 +19,11 @@ class Cart(SellingController):
 			["Ordered", "has_sales_order_or_invoice"],
 			["Cancelled", "eval:self.docstatus==2"],
 		]
+
+	def onload(self):
+		super().onload()
+		if self.docstatus == 1:
+			self.set_onload("has_active_sales_order", bool(get_active_sales_order(self.name)))
 
 	def get_feed(self):
 		return None
@@ -250,7 +256,24 @@ def validate_item_uom(item_code, uom):
 		frappe.throw(_("UOM {0} not allowed for Item {1}").format(uom, item_code))
 
 
-def make_sales_order(source_name, target_doc=None, ignore_permissions=False):
+@frappe.whitelist()
+def make_sales_order(source_name: str, target_doc: str | Document | None = None):
+	frappe.has_permission("Cart", "read", doc=source_name, throw=True)
+
+	sales_order = get_active_sales_order(source_name)
+	if sales_order:
+		frappe.throw(_("{0} already exists against {1}").format(
+			frappe.get_desk_link("Sales Order", sales_order), frappe.get_desk_link("Cart", source_name),
+		))
+
+	return _make_sales_order(source_name, target_doc=target_doc)
+
+
+def get_active_sales_order(cart):
+	return frappe.db.get_value("Sales Order", {"cart": cart, "docstatus": ["<", 2]})
+
+
+def _make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 	def set_missing_values(source, target):
 		if source.sales_person:
 			target.sales_team = []

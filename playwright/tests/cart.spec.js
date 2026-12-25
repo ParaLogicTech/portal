@@ -37,7 +37,7 @@ test("the remarks and delivery date are kept in the cart and on the order", asyn
 
 	await portal.place_order();
 	await expect(page.getByLabel("Remarks")).toHaveValue("Leave at the gate");
-	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(delivery_date);
+	await expect(page.getByLabel("Expected Delivery Date")).toHaveValue(shown_date);
 });
 
 test("the delivery date is picked from the calendar and cleared", async ({page, portal}) => {

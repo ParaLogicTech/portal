@@ -26,11 +26,13 @@
 				/>
 				<div v-else class="col-row space-y-1.5">
 					<label>To</label>
-					<Autocomplete
-						:options="allowed_recipient_options"
-						v-model="recipient"
-						placeholder="Recipient"
-					/>
+					<div>
+						<Autocomplete
+							:options="allowed_recipient_options"
+							v-model="recipient"
+							placeholder="Recipient"
+						/>
+					</div>
 				</div>
 
 				<FormControl
@@ -43,11 +45,13 @@
 				/>
 				<div v-else class="col-row space-y-1.5">
 					<label>Cc</label>
-					<Autocomplete
-						:options="allowed_recipient_options"
-						v-model="cc"
-						placeholder="Cc"
-					/>
+					<div>
+						<Autocomplete
+							:options="allowed_recipient_options"
+							v-model="cc"
+							placeholder="Cc"
+						/>
+					</div>
 				</div>
 
 				<FormControl

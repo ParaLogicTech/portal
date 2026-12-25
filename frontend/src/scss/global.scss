@@ -32,8 +32,21 @@ body:has(.cart-sidebar) {
 	/* A dialog turns off clicks on everything else */
 	pointer-events: auto;
 
+	[data-title] {
+		@apply font-semibold;
+	}
+
 	[data-description] {
+		@apply text-ink-gray-3;
 		white-space: pre-line;
+
+		b {
+			@apply font-medium text-ink-base;
+		}
+	}
+
+	[data-close-button] {
+		flex-shrink: 0;
 	}
 
 	&[data-type="success"] [data-icon] {

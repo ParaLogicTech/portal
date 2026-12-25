@@ -92,7 +92,7 @@
 
 <script>
 import QtyField from "@/components/Fields/QtyField.vue";
-import {ListRowItem} from "frappe-ui";
+import {ListRowItem} from "frappe-ui/experimental";
 import {item_list} from "@/data/items";
 import ItemImage from "@/components/Item/ItemImage.vue";
 import CurrencyField from "@/components/Fields/CurrencyField.vue";

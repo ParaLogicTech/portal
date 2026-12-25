@@ -32,9 +32,9 @@
 						<h4>{{ horizontal ? "Cart" : "Order Cart" }}</h4>
 					</li>
 				</router-link>
-				<ProfileAvatar v-if="horizontal" placement="top-end">
-					<template #target="{ toggle }">
-						<a href="#" role="button" @click.prevent="toggle()">
+				<ProfileAvatar v-if="horizontal" side="top">
+					<template #trigger>
+						<a href="#" role="button" @click.prevent>
 							<li>
 								<Ellipsis class="icon" stroke-width="1.8px"/>
 								<h4>More</h4>

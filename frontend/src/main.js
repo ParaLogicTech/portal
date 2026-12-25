@@ -56,12 +56,10 @@ import {
 	setConfig,
 	frappeRequest,
 	resourcesPlugin,
-	pageMetaPlugin,
 	ErrorMessage,
 	Dialog,
 	Alert,
 	Spinner,
-	FeatherIcon,
 } from "frappe-ui";
 
 import {createAlert} from "@/utils/alerts";
@@ -100,14 +98,12 @@ if (import.meta.env.DEV) {
 let app = createApp(App);
 app.use(router);
 app.use(resourcesPlugin);
-app.use(pageMetaPlugin);
 
 // Register Global Components
 let globalComponents = {
 	ErrorMessage,
 	Dialog,
 	Alert,
-	FeatherIcon,
 	Spinner,
 };
 

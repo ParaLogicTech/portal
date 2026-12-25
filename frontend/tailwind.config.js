@@ -1,16 +1,29 @@
-const plugin = require("tailwindcss/plugin");
+import containerQueries from "@tailwindcss/container-queries";
+import frappeui from "frappe-ui/tailwind";
+import plugin from "tailwindcss/plugin";
 
-module.exports = {
+export default {
 	presets: [
-		require("frappe-ui/src/tailwind/preset.js"),
+		frappeui,
 	],
 	content: [
 		"./index.html",
 		"./src/**/*.{vue,js,ts,jsx,tsx}",
-		"./node_modules/frappe-ui/src/components/**/*.{vue,js,ts,jsx,tsx}",
+		"./node_modules/frappe-ui/src/**/*.{vue,js,ts,jsx,tsx}",
+		"./node_modules/frappe-ui/experimental/**/*.{vue,js,ts,jsx,tsx}",
 	],
 	theme: {
 		extend: {
+			// frappe-ui 1 has smaller corners
+			borderRadius: {
+				DEFAULT: "8px",
+				sm: "4px",
+				md: "10px",
+				lg: "12px",
+				xl: "16px",
+				"2xl": "20px",
+				"3xl": "24px",
+			},
 			boxShadow: {
 				"sm-up": "0 -1px 2px 0 rgb(0 0 0 / 0.05)",
 				"up": "0 -1px 3px 0 rgb(0 0 0 / 0.1), 0 -1px 2px -1px rgb(0 0 0 / 0.1)",
@@ -360,9 +373,7 @@ module.exports = {
 		},
 	},
 	plugins: [
-		require("@tailwindcss/container-queries"),
-		require("@tailwindcss/forms"),
-		require("@tailwindcss/typography"),
+		containerQueries,
 		plugin(function({addBase, theme}) {
 			addBase({
 				html: {

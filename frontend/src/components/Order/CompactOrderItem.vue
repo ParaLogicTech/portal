@@ -19,19 +19,22 @@
 				v-if="editable"
 				class="absolute top-0.5 right-0.5"
 			>
-				<Popover>
-					<template #target="{ togglePopover }">
+				<Popover :bare="true">
+					<template #trigger>
 						<Button
 							variant="ghost"
 							theme="gray"
 							size="sm"
-							@click.stop="togglePopover()"
-							class="w-[18px]"
+							label="Item Menu"
+							@click.stop
+							class="!w-[18px]"
 						>
-							<EllipsisVertical class="h-[16px]" />
+							<template #icon>
+								<EllipsisVertical class="h-[16px]" />
+							</template>
 						</Button>
 					</template>
-					<template #body="{ close }">
+					<template #default="{ close }">
 						<div class="bg-white border border-gray-300 rounded shadow-sm p-0.5">
 							<Button
 								variant="ghost"

@@ -1,5 +1,5 @@
 <template>
-	<Popover :side="side" align="end" :bare="true">
+	<Dropdown :options="menu_options" :side="side" align="end">
 		<template #trigger>
 			<slot name="trigger">
 				<button type="button" class="flex rounded-full transition-shadow hover:ring-2 hover:ring-gray-300" :title="full_name">
@@ -7,44 +7,16 @@
 				</button>
 			</slot>
 		</template>
-		<template #default="{ close }">
-			<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col min-w-[180px]">
-				<div class="flex items-center gap-2 px-2 py-1.5 border-b border-gray-200 mb-1">
-					<Avatar :label="full_name" :image="profile_image" shape="circle" size="lg"/>
-					<div class="min-w-0">
-						<div class="text-sm font-semibold text-gray-900 truncate">{{ full_name }}</div>
-						<div v-if="session.user !== full_name" class="text-xs text-gray-600 truncate">{{ session.user }}</div>
-					</div>
+		<template #group-label>
+			<div class="profile-header flex items-center gap-2 py-1 min-w-[164px]">
+				<Avatar :label="full_name" :image="profile_image" shape="circle" size="lg"/>
+				<div class="min-w-0">
+					<div class="text-sm font-semibold text-gray-900 truncate">{{ full_name }}</div>
+					<div v-if="session.user !== full_name" class="text-xs text-gray-600 truncate">{{ session.user }}</div>
 				</div>
-				<Button
-					v-if="settings.is_system_user"
-					variant="ghost"
-					theme="gray"
-					size="sm"
-					label="Open Desk"
-					href="/app"
-					class="!justify-start"
-					@click="close()"
-				>
-					<template #prefix>
-						<LayoutDashboard class="w-4" stroke-width="1.8px"/>
-					</template>
-				</Button>
-				<Button
-					variant="ghost"
-					theme="gray"
-					size="sm"
-					label="Log Out"
-					class="!justify-start"
-					@click="close(); logout_dialog = true;"
-				>
-					<template #prefix>
-						<LogOut class="w-4" stroke-width="1.8px"/>
-					</template>
-				</Button>
 			</div>
 		</template>
-	</Popover>
+	</Dropdown>
 
 	<Dialog
 		v-model="logout_dialog"
@@ -61,7 +33,7 @@
 </template>
 
 <script>
-import {Avatar, Button, Popover} from "frappe-ui";
+import {Avatar, Dropdown} from "frappe-ui";
 import {LayoutDashboard, LogOut} from "lucide-vue-next";
 import {settings} from "@/data/settings";
 import {session} from "@/data/session";
@@ -70,7 +42,7 @@ import {handleRequestError} from "@/utils/alerts";
 export default {
 	name: "ProfileAvatar",
 
-	components: {Avatar, Button, Popover, LayoutDashboard, LogOut},
+	components: {Avatar, Dropdown},
 
 	props: {
 		side: {type: String, default: "right"},
@@ -87,6 +59,21 @@ export default {
 	computed: {
 		settings() {
 			return settings.value;
+		},
+
+		menu_options() {
+			return [{
+				group: this.full_name,
+				options: [
+					{
+						label: "Open Desk",
+						icon: LayoutDashboard,
+						condition: () => this.settings.is_system_user,
+						onClick: () => window.open("/app", "_blank"),
+					},
+					{label: "Log Out", icon: LogOut, onClick: () => this.logout_dialog = true},
+				],
+			}];
 		},
 
 		full_name() {
@@ -108,3 +95,10 @@ export default {
 	},
 };
 </script>
+
+<style>
+/* The menu gives its labels a fixed height, for one line */
+[data-slot="group-label"]:has(.profile-header) {
+	height: auto;
+}
+</style>

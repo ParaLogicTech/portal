@@ -10,11 +10,11 @@ test("a customer changes and removes a cart item on a phone", async ({page, port
 	await expect(portal.total("Grand Total")).toContainText("3,000.00");
 
 	await page.locator("button:has(.lucide-ellipsis-vertical-icon)").click();
-	await page.getByRole("button", {name: "Remove"}).click();
+	await page.getByRole("menuitem", {name: "Remove"}).click();
 	await expect(page.getByText("Order is empty")).toBeVisible();
 });
 
 test("the profile menu opens from More on a phone", async ({page, customer}) => {
 	await page.getByRole("button", {name: "More", exact: true}).click();
-	await expect(page.getByRole("button", {name: "Log Out"})).toBeVisible();
+	await expect(page.getByRole("menuitem", {name: "Log Out"})).toBeVisible();
 });

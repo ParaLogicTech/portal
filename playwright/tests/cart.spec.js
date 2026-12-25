@@ -60,7 +60,7 @@ test("the cart is cleared from its menu", async ({page, portal}) => {
 	await portal.open_cart();
 	await expect(portal.qty).toHaveCount(1);
 	await page.locator("button:has(.lucide-ellipsis-icon)").click();
-	await page.getByRole("button", {name: "Clear Cart"}).click();
+	await page.getByRole("menuitem", {name: "Clear Cart"}).click();
 	await page.getByRole("dialog").getByRole("button", {name: "Confirm"}).click();
 	await expect(page.getByText("Order Cart Cleared")).toBeVisible();
 	await expect(portal.qty).toHaveCount(0);

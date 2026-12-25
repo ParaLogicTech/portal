@@ -159,11 +159,5 @@ export default {
 			}
 		});
 	},
-
-	pageMeta() {
-		return {
-			title: "Sales Portal",
-		};
-	},
 };
 </script>

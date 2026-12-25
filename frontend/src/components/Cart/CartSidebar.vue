@@ -24,7 +24,6 @@
 				theme="blue"
 				size="sm"
 				label="Open Order Cart"
-				:link="null"
 				@click="open_cart"
 				class="w-full h-full"
 			>

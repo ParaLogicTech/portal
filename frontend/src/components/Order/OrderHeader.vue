@@ -45,7 +45,7 @@
 					size="sm"
 					label="Print"
 					title="Print"
-					:link="print_link"
+					:href="print_link"
 				>
 					<template #icon>
 						<Printer class="w-[18px]" stroke-width="1.9px" />
@@ -67,19 +67,21 @@
 			</div>
 
 			<!-- Ellipsis menu -->
-			<Popover>
-				<template #target="{ togglePopover }">
+			<Popover :bare="true">
+				<template #trigger>
 					<Button
 						variant="ghost"
 						theme="gray"
 						size="sm"
-						class="w-[26px]"
-						@click="togglePopover()"
+						label="Order Menu"
+						class="!w-[26px]"
 					>
-						<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
+						<template #icon>
+							<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
+						</template>
 					</Button>
 				</template>
-				<template #body="{ close }">
+				<template #default="{ close }">
 					<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col">
 						<Button
 							variant="ghost"
@@ -99,7 +101,7 @@
 							theme="gray"
 							size="sm"
 							label="Print"
-							:link="print_link"
+							:href="print_link"
 							@click="close()"
 							class="!justify-start"
 						>
@@ -139,7 +141,7 @@
 							theme="gray"
 							size="sm"
 							label="Open in Desk View"
-							:link="desk_link"
+							:href="desk_link"
 							@click="close()"
 							class="!justify-start"
 							v-if="settings.is_system_user"
@@ -163,19 +165,17 @@
 
 		<Dialog
 			v-model="reorder_dialog"
-			:options="{
-				title: 'Confirm Reorder',
-				message: 'Are you sure you want to reorder all items from this order?',
-				size: 'lg',
-				actions: [
-					{
-						label: 'Confirm Reorder',
-						variant: 'solid',
-						theme: 'blue',
-						onClick: () => this.reorder_items(),
-					},
-				],
-			}"
+			title="Confirm Reorder"
+			message="Are you sure you want to reorder all items from this order?"
+			size="lg"
+			:actions="[
+				{
+					label: 'Confirm Reorder',
+					variant: 'solid',
+					theme: 'blue',
+					onClick: () => this.reorder_items(),
+				},
+			]"
 		/>
 	</div>
 </template>

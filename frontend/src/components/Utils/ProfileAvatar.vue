@@ -1,14 +1,14 @@
 <template>
-	<Popover :placement="placement">
-		<template #target="{ togglePopover }">
-			<slot name="target" :toggle="togglePopover">
-				<button type="button" class="flex rounded-full transition-shadow hover:ring-2 hover:ring-gray-300" :title="full_name" @click="togglePopover()">
+	<Popover :side="side" align="end" :bare="true">
+		<template #trigger>
+			<slot name="trigger">
+				<button type="button" class="flex rounded-full transition-shadow hover:ring-2 hover:ring-gray-300" :title="full_name">
 					<Avatar :label="full_name" :image="profile_image" shape="circle" :size="size"/>
 				</button>
 			</slot>
 		</template>
-		<template #body="{ close }">
-			<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col m-1 min-w-[180px]">
+		<template #default="{ close }">
+			<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col min-w-[180px]">
 				<div class="flex items-center gap-2 px-2 py-1.5 border-b border-gray-200 mb-1">
 					<Avatar :label="full_name" :image="profile_image" shape="circle" size="lg"/>
 					<div class="min-w-0">
@@ -22,7 +22,7 @@
 					theme="gray"
 					size="sm"
 					label="Open Desk"
-					link="/app"
+					href="/app"
 					class="!justify-start"
 					@click="close()"
 				>
@@ -48,17 +48,15 @@
 
 	<Dialog
 		v-model="logout_dialog"
-		:options="{
-			title: 'Log Out',
-			message: 'Are you sure you want to log out?',
-			actions: [
-				{
-					label: 'Log Out',
-					variant: 'solid',
-					onClick: () => logout(),
-				},
-			],
-		}"
+		title="Log Out"
+		message="Are you sure you want to log out?"
+		:actions="[
+			{
+				label: 'Log Out',
+				variant: 'solid',
+				onClick: () => logout(),
+			},
+		]"
 	/>
 </template>
 
@@ -75,7 +73,7 @@ export default {
 	components: {Avatar, Button, Popover, LayoutDashboard, LogOut},
 
 	props: {
-		placement: {type: String, default: "right-end"},
+		side: {type: String, default: "right"},
 		size: {type: String, default: "lg"},
 	},
 

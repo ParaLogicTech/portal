@@ -5,8 +5,8 @@
 		:style="{opacity: opacity}"
 	>
 		<div class="flex items-start">
-			<div v-if="iconName" class="mr-2 grid h-5 w-5 place-items-center">
-				<FeatherIcon :name="iconName" :class="['h-5 w-5', textClass, iconClasses]" />
+			<div v-if="icon_component" class="mr-2 grid h-5 w-5 place-items-center">
+				<component :is="icon_component" class="h-5 w-5" :class="textClass"/>
 			</div>
 			<div>
 				<slot>
@@ -31,7 +31,7 @@
 						class="grid h-5 w-5 place-items-center rounded hover:bg-gray-100"
 						@click="close"
 					>
-						<FeatherIcon name="x" class="h-4 w-4 text-gray-700" />
+						<X class="h-4 w-4 text-gray-700"/>
 					</button>
 				</slot>
 			</div>
@@ -39,11 +39,13 @@
 	</div>
 </template>
 <script>
-
 import {nextTick} from "vue";
+import {Check, CircleAlert, Info, TriangleAlert, X} from "lucide-vue-next";
 
 export default {
 	name: "Toast",
+
+	components: {X},
 
 	data() {
 		return {
@@ -55,12 +57,6 @@ export default {
 		variant: {
 			type: String,
 			default: "info",
-		},
-		icon: {
-			type: String,
-		},
-		iconClasses: {
-			type: String,
 		},
 		title: {
 			type: String,
@@ -112,15 +108,12 @@ export default {
 			};
 		},
 
-		iconName() {
-			if (this.icon || this.icon === false) {
-				return this.icon;
-			}
+		icon_component() {
 			return {
-				"error": "alert-circle",
-				"success": "check",
-				"warning": "alert-triangle",
-				"info": "info",
+				"error": CircleAlert,
+				"success": Check,
+				"warning": TriangleAlert,
+				"info": Info,
 			}[this.variant];
 		},
 

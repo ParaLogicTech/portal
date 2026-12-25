@@ -50,7 +50,7 @@
 </template>
 
 <script>
-import {ListView, ListRowItem, ListHeader, ListRows, ListRow, ListEmptyState} from "frappe-ui";
+import {ListView, ListRowItem, ListHeader, ListRows, ListRow, ListEmptyState} from "frappe-ui/experimental";
 import {settings} from "@/data/settings";
 import {CircleCheckBig, CircleX} from "lucide-vue-next";
 import {cart} from "@/data/cart";

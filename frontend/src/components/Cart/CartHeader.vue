@@ -20,19 +20,21 @@
 		<div class="flex items-center gap-1.5">
 			<Spinner class="w-4" v-if="cart.loading" />
 
-			<Popover>
-				<template #target="{ togglePopover }">
+			<Popover :bare="true">
+				<template #trigger>
 					<Button
 						variant="ghost"
 						theme="gray"
 						size="sm"
-						class="w-[26px]"
-						@click="togglePopover()"
+						label="Cart Menu"
+						class="!w-[26px]"
 					>
-						<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
+						<template #icon>
+							<Ellipsis class="w-[18px]" stroke-width="2.5px"/>
+						</template>
 					</Button>
 				</template>
-				<template #body="{ close }">
+				<template #default="{ close }">
 					<div class="bg-white border border-gray-300 rounded shadow-sm p-1 flex flex-col">
 						<Button
 							variant="ghost"
@@ -78,19 +80,17 @@
 
 		<Dialog
 			v-model="clear_cart_dialog"
-			:options="{
-				title: 'Confirm Clear Cart',
-				message: 'Are you sure you want to clear all items from the cart?',
-				size: 'xl',
-				actions: [
-					{
-						label: 'Confirm',
-						variant: 'solid',
-						theme: 'red',
-						onClick: () => this.clear_cart(),
-					},
-				],
-			}"
+			title="Confirm Clear Cart"
+			message="Are you sure you want to clear all items from the cart?"
+			size="xl"
+			:actions="[
+				{
+					label: 'Confirm',
+					variant: 'solid',
+					theme: 'red',
+					onClick: () => this.clear_cart(),
+				},
+			]"
 		/>
 	</div>
 </template>

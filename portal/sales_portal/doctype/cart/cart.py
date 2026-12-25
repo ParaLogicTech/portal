@@ -271,6 +271,7 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 			},
 			"field_map": {
 				"remarks": "remarks",
+				"delivery_date": "delivery_date",
 				"name": "cart",
 			},
 		},

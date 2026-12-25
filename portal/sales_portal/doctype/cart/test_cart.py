@@ -437,6 +437,16 @@ class TestCart(PortalTestCase):
 		sales_order.submit()
 		self.assertEqual(frappe.db.get_value("Cart", cart.name, "status"), "Ordered")
 
+	def test_place_order_keeps_delivery_date(self):
+		delivery_date = add_days(getdate(), 10)
+		cart = add_to_cart()
+		set_cart_value("delivery_date", delivery_date)
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+
+		sales_order = frappe.get_doc("Sales Order", out["sales_order"])
+		self.assertEqual(sales_order.delivery_date, delivery_date)
+		self.assertEqual(sales_order.items[0].delivery_date, delivery_date)
+
 	def test_cannot_place_empty_order(self):
 		cart = add_to_cart(qty=0)
 		self.assertRaisesRegex(

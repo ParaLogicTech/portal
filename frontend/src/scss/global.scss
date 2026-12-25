@@ -30,6 +30,17 @@ svg.fui-spinner.fui-spinner {
 	mask-image: $mask;
 }
 
+// Waits a little, so that quick loads don't flash
+.loading-fade-enter-active {
+	transition: opacity 100ms ease-out 150ms;
+}
+.loading-fade-leave-active {
+	transition: opacity 200ms ease-in;
+}
+.loading-fade-enter-from, .loading-fade-leave-to {
+	opacity: 0;
+}
+
 ::-webkit-scrollbar {
 	width: 6px;
 	height: 6px;

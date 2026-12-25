@@ -17,7 +17,9 @@
 		</div>
 
 		<div class="flex items-center gap-1.5">
-			<Spinner class="w-4" v-if="cart.loading" />
+			<Transition name="loading-fade" type="transition">
+				<Spinner class="w-4" v-if="cart.loading" />
+			</Transition>
 
 			<Dropdown :options="menu_options" align="end">
 				<Button

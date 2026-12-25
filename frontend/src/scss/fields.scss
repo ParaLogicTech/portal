@@ -33,17 +33,6 @@
 		width: 100%;
 	}
 
-	// Waits a little, so that quick reloads don't flash
-	.loading-overlay-enter-active {
-		transition: opacity 100ms ease-out 150ms;
-	}
-	.loading-overlay-leave-active {
-		transition: opacity 200ms ease-in;
-	}
-	.loading-overlay-enter-from, .loading-overlay-leave-to {
-		opacity: 0;
-	}
-
 	label {
 		@apply block text-sm text-gray-700 font-medium;
 	}

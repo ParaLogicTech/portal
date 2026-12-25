@@ -22,7 +22,9 @@
 		<!-- Right side buttons -->
 		<div class="flex items-center gap-1">
 			<!-- Loader -->
-			<Spinner class="w-4" v-if="loading" />
+			<Transition name="loading-fade" type="transition">
+				<Spinner class="w-4" v-if="loading" />
+			</Transition>
 
 			<!-- Tablet / Desktop Icons -->
 			<div class="hidden sm:flex gap-1">

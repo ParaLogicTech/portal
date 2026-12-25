@@ -1,6 +1,6 @@
 <template>
 	<div class="form @container">
-		<Transition name="loading-overlay">
+		<Transition name="loading-fade">
 			<div v-if="loading" class="loading-overlay">
 				<Spinner size="lg" label=""/>
 				<div role="status">Loading...</div>

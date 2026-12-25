@@ -1,4 +1,5 @@
 import {toast} from "frappe-ui";
+import router from "@/router";
 import {session, sessionUser} from "@/data/session";
 
 export function createAlert({title, message, variant = "info", timeout = 5, action}) {
@@ -10,6 +11,8 @@ export function createAlert({title, message, variant = "info", timeout = 5, acti
 		description: message ? html_to_lines(message) : undefined,
 		duration: timeout * 1000,
 		action,
+		// At the bottom they'd cover Submit Order
+		position: router.currentRoute.value.name == "CartView" ? "top-right" : undefined,
 	});
 }
 

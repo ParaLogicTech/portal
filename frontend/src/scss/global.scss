@@ -28,17 +28,9 @@ body:has(.cart-sidebar) {
 	}
 }
 
-// Keeps toasts off Submit Order: beside it, or above it on phones
-body:has(.cart-view) {
-	@media (min-width: 601px) {
-		[data-sonner-toaster][data-x-position="right"] {
-			right: 159px;
-		}
-	}
-
-	@media (max-width: 600px) {
-		--toast-offset-bottom: 98px;
-	}
+// Below the page header
+body [data-sonner-toaster][data-y-position="top"] {
+	top: 53px;
 }
 
 [data-sonner-toast] {

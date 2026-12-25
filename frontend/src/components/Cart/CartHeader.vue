@@ -12,7 +12,8 @@
 				v-if="show_items_count"
 				:label="items_count"
 				:theme="items_count ? 'green' : 'gray'"
-				class="ml-1.5"
+				class="ml-1.5 !font-semibold"
+				:class="items_count ? '!text-ink-green-8' : '!text-ink-gray-7'"
 			/>
 		</div>
 

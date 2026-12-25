@@ -18,6 +18,7 @@ from portal.sales_portal.api.cart import (
 	update_item_qty,
 	update_item_value,
 )
+from portal.sales_portal.doctype.cart.cart import make_sales_order
 from portal.tests.utils import (
 	COMPANY,
 	CURRENCY,
@@ -453,6 +454,52 @@ class TestCart(PortalTestCase):
 		self.assertIsNone(set_cart_value("delivery_date", "").delivery_date)
 		out = place_order(customer=CUSTOMER, cart_id=cart.name)
 		self.assertIsNone(frappe.db.get_value("Sales Order", out["sales_order"], "delivery_date"))
+
+	def test_make_sales_order_from_submitted_cart(self):
+		frappe.set_user(SALES_USER)
+		cart = frappe.get_doc("Cart", add_to_cart(qty=2).name)
+		self.assertRaises(frappe.ValidationError, make_sales_order, cart.name)
+
+		cart.order_confirmed = 1
+		cart.submit()
+		cart.run_method("onload")
+		self.assertFalse(cart.get_onload("has_active_sales_order"))
+
+		sales_order = make_sales_order(cart.name)
+		self.assertTrue(sales_order.is_new())
+		self.assertEqual((sales_order.customer, sales_order.cart), (CUSTOMER, cart.name))
+		self.assertEqual((sales_order.items[0].item_code, sales_order.grand_total), (ITEM, 200))
+
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.save()
+		self.assertEqual(frappe.db.get_value("Cart", cart.name, "status"), "To Receive")
+
+		sales_order.submit()
+		self.assertEqual(frappe.db.get_value("Cart", cart.name, "status"), "Ordered")
+
+	def test_make_sales_order_only_without_an_active_one(self):
+		cart = add_to_cart()
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+
+		frappe.set_user("Administrator")
+		cart = frappe.get_doc("Cart", cart.name)
+		cart.run_method("onload")
+		self.assertTrue(cart.get_onload("has_active_sales_order"))
+		self.assertRaisesRegex(frappe.ValidationError, "already exists", make_sales_order, cart.name)
+
+		sales_order = frappe.get_doc("Sales Order", out["sales_order"])
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.submit()
+		self.assertRaisesRegex(frappe.ValidationError, "already exists", make_sales_order, cart.name)
+
+		sales_order.cancel()
+		self.assertEqual(make_sales_order(cart.name).cart, cart.name)
+
+	def test_customer_cannot_make_sales_order(self):
+		frappe.set_user(CUSTOMER_USER)
+		cart = add_to_cart()
+		place_order(customer=CUSTOMER, cart_id=cart.name)
+		self.assertRaises(frappe.PermissionError, make_sales_order, cart.name)
 
 	def test_cannot_place_empty_order(self):
 		cart = add_to_cart(qty=0)

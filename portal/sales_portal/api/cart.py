@@ -10,7 +10,7 @@ from portal.permissions import (
 	is_system_user,
 	remove_prices_from_transaction,
 )
-from portal.sales_portal.doctype.cart.cart import make_sales_order, validate_item_uom
+from portal.sales_portal.doctype.cart.cart import _make_sales_order, validate_item_uom
 from portal.utils import (
 	get_sales_portal_company,
 	is_pricing_rule_free_item,
@@ -334,7 +334,7 @@ def place_order(customer=None, cart_id=None):
 	process_cart(cart_doc, for_save=True)
 	cart_doc.submit()
 
-	sales_order = make_sales_order(cart_doc.name, ignore_permissions=True)
+	sales_order = _make_sales_order(cart_doc.name, ignore_permissions=True)
 	sales_order.flags.ignore_mandatory = True
 	sales_order.save()
 

@@ -1,3 +1,10 @@
+const waiting_fields = new Set();
+
+/** Saves the changes that fields are still waiting to save, e.g. before an order is placed */
+export function save_waiting_changes() {
+	[...waiting_fields].forEach(field => field.trigger_change());
+}
+
 /**
  * A field that keeps what's typed until it's saved, and otherwise shows the saved value.
  * Components define is_input_focused(), is_changed(), save_change() and show_saved_value(),
@@ -53,6 +60,7 @@ const EditableField = {
 		debounced_change(wait) {
 			this.clear_timeout();
 			this.change_timeout = setTimeout(this.trigger_change, wait);
+			waiting_fields.add(this);
 		},
 
 		trigger_change() {
@@ -68,6 +76,7 @@ const EditableField = {
 			if (this.change_timeout) {
 				clearTimeout(this.change_timeout);
 				this.change_timeout = null;
+				waiting_fields.delete(this);
 			}
 		},
 

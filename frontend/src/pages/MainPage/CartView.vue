@@ -63,6 +63,7 @@ import OrderForm from "@/components/Order/OrderForm.vue";
 import {Button} from "frappe-ui";
 import {SendHorizontal} from "lucide-vue-next";
 import CartController from "@/mixins/CartController";
+import {save_waiting_changes} from "@/mixins/EditableField";
 
 export default {
 	name: "CartView",
@@ -93,6 +94,7 @@ export default {
 
 		async place_order() {
 			this.confirmation_dialog = false;
+			save_waiting_changes();
 			if (this.can_submit) {
 				try {
 					this.placing_order = true;

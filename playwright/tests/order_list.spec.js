@@ -6,7 +6,7 @@ test("an order is found by its ID and opened from the order history", async ({pa
 	const order = await portal.place_order();
 
 	await page.getByRole("link", {name: "Order History"}).click();
-	const row = page.getByText(order, {exact: true});
+	const row = page.getByRole("heading", {name: order, exact: true});
 	await expect(row).toBeVisible();
 
 	await page.getByPlaceholder("Order ID").fill("No Such Order");

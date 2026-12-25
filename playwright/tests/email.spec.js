@@ -91,7 +91,7 @@ test("an edited email keeps the template's tight lines", async ({page, portal, a
 	expect(emails[1].message).toBe(["Dear Buyer,", "<br>", "Order received.", "Order #: 123"].map(tight).join(""));
 });
 
-test("the email dialog's close button closes it", async ({page, portal}) => {
+test("the email dialog's close button closes it", async ({page, portal, customer}) => {
 	await portal.add_item("Steel Hammer");
 	await portal.open_cart();
 	const order = await portal.place_order();

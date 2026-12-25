@@ -75,7 +75,7 @@ export default {
 		},
 
 		week_start() {
-			return (settings.value.first_day_of_the_week || "Sunday").toLowerCase();
+			return (settings.value.first_day_of_the_week || "Monday").toLowerCase();
 		},
 	},
 

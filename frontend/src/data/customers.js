@@ -1,7 +1,6 @@
-import {createListResource} from "frappe-ui";
+import {createListResource, debounce} from "frappe-ui";
 import {handleRequestError} from "@/utils/alerts";
 import {computed} from "vue";
-import debounce from "frappe-ui/src/utils/debounce";
 import {on_doctype_list_update} from "@/socket";
 
 export const customer_list = createListResource({

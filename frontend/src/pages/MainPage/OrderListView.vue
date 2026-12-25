@@ -38,7 +38,7 @@ import {subscribe_doctype} from "@/socket";
 import {handleRequestError} from "@/utils/alerts";
 import {cart} from "@/data/cart";
 import OrderFilters from "@/components/Order/OrderFilters.vue";
-import debounce from "frappe-ui/src/utils/debounce";
+import {debounce} from "frappe-ui";
 import {is_mobile} from "@/utils/responsive";
 
 const initial_page_length = 20;

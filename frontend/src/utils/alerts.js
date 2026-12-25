@@ -1,17 +1,20 @@
-import {ref, reactive} from "vue";
+import {toast} from "frappe-ui";
 import {session, sessionUser} from "@/data/session";
 
-export let alerts = ref([]);
-let alert_count = 0;
+export function createAlert({title, message, variant = "info", timeout = 5}) {
+	if (message instanceof Error) {
+		message = message.messages?.[0] || message.message;
+	}
 
-export function createAlert(options) {
-	let alert = reactive({
-		show: false,
-		key: "alert-" + alert_count++,
-		...options,
+	toast[variant](title, {
+		description: message ? html_to_lines(message) : undefined,
+		duration: timeout * 1000,
 	});
+}
 
-	alerts.value.push(alert);
+/** Toasts keep only inline tags like <b>, so blocks become separate lines */
+function html_to_lines(html) {
+	return String(html).replace(/<br\s*\/?>|<[uo]l>|<\/(p|div|li)>/gi, "\n").trim();
 }
 
 export function handleRequestError(e, title) {

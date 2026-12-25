@@ -258,7 +258,8 @@ def update_cart_value(
 
 def _update_cart_value(cart_doc, fieldname, value):
 	df = frappe.get_meta("Cart").get_field(fieldname) or frappe._dict()
-	value = cast(df.fieldtype, value)
+	# An empty date would be cast to 0001-01-01
+	value = cast(df.fieldtype, value) if value else None
 	cart_doc.set(fieldname, value)
 
 

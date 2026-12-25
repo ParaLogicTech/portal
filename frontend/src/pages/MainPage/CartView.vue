@@ -29,7 +29,7 @@
 					:disabled="!can_submit"
 					:loading="confirmation_dialog || placing_order"
 					@click="confirmation_dialog = true"
-					class="h-[30px]"
+					class="h-[30px] font-medium"
 				>
 					<template #suffix>
 						<SendHorizontal class="h-4" />
@@ -47,6 +47,7 @@
 				{
 					label: 'Confirm',
 					variant: 'solid',
+					class: 'font-medium',
 					theme: 'blue',
 					onClick: () => this.place_order(),
 				},

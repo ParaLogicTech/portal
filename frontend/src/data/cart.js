@@ -207,15 +207,6 @@ export const cart = reactive({
 		return !!(row.is_free_item && row.pricing_rules && !row.mix_and_match);
 	},
 
-	has_mix_and_match_free_item(row) {
-		if (!row?.item_code) {
-			return false;
-		}
-
-		let rows = this.get_rows_by_item(row.item_code);
-		return rows.some(d => d.is_free_item && d.mix_and_match);
-	},
-
 	has_item(item_code) {
 		return this.get_rows_by_item(item_code).some(row => !this.is_pricing_rule_free_item(row));
 	},
@@ -238,6 +229,45 @@ export const cart = reactive({
 
 	get_rows_by_item(item_code) {
 		return (this.doc?.items || []).filter(row => row.item_code === item_code);
+	},
+
+	/** Puts the changes that aren't saved yet in the doc, which the server sent without them */
+	apply_pending_changes(doc) {
+		for (let {action, params} of cart_queue.pending_actions) {
+			let is_same_cart = params.cart_id ? params.cart_id == doc.name : params.customer == doc.customer;
+			if (!is_same_cart) {
+				continue;
+			}
+
+			if (action == "update_cart_value") {
+				doc[params.fieldname] = params.value;
+				continue;
+			}
+
+			let row = this.get_editable_row(doc, params.item_code, params.row_id);
+			if (row && action == "update_item_qty") {
+				row.qty = flt(params.qty);
+				row.uom = params.uom || row.uom;
+			} else if (row && action == "update_item_value") {
+				row[params.fieldname] = params.value;
+			}
+		}
+
+		return doc;
+	},
+
+	// Same row as the server's Cart.get_item_row
+	get_editable_row(doc, item_code, row_id = null) {
+		let rows = (doc?.items || []).filter(row => row.item_code === item_code && !this.is_pricing_rule_free_item(row));
+		return rows.find(row => row_id && row.name == row_id) || rows.find(row => !row.is_free_item) || rows[0];
+	},
+
+	/** An item's quantity and UOM while it's waiting to be added to the cart */
+	get_pending_item(item_code) {
+		let actions = cart_queue.pending_actions.filter(a => (
+			a.action == "update_item_qty" && a.params.item_code == item_code
+		));
+		return actions.pop()?.params;
 	},
 
 	items_in_queue: computed(() => {
@@ -307,7 +337,7 @@ export const cart_queue = reactive({
 
 		// Run the queue if not already running
 		this.promise.finally(() => {
-			if (this.pending_actions.length) {
+			if (this.pending_actions.length && !this.running) {
 				this.promise = this.run();
 			}
 		});
@@ -318,30 +348,28 @@ export const cart_queue = reactive({
 	async run() {
 		this.running = true;
 
-		while (this.queued_actions.length) {
-			let action_obj = this.queued_actions.shift();
-			await this.run_action(action_obj);
-		}
+		// Changes go first, so that a cart loads and an order is placed with the ones added meanwhile
+		while (this.running) {
+			if (this.queued_actions.length) {
+				await this.run_action(this.queued_actions.shift());
+			} else if (this.queued_get_cart) {
+				let action_obj = this.queued_get_cart;
+				this.queued_get_cart = null;
 
-		if (this.queued_get_cart) {
-			let action_obj = this.queued_get_cart;
-			this.queued_get_cart = null;
-
-			if (action_obj.params.customer || action_obj.params.cart_id) {
+				if (action_obj.params.customer || action_obj.params.cart_id) {
+					await this.run_action(action_obj);
+				} else {
+					update_cart_data(null);
+					action_obj.resolve();
+				}
+			} else if (this.queued_place_order) {
+				let action_obj = this.queued_place_order;
+				this.queued_place_order = null;
 				await this.run_action(action_obj);
 			} else {
-				update_cart_data(null);
-				action_obj.resolve();
+				this.running = false;
 			}
 		}
-
-		if (this.queued_place_order) {
-			let action_obj = this.queued_place_order;
-			this.queued_place_order = null;
-			await this.run_action(action_obj);
-		}
-
-		this.running = false;
 	},
 
 	async run_action(action_obj) {

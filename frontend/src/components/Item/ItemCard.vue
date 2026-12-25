@@ -170,8 +170,7 @@ export default {
 			this.uom = this.cart_uom;
 
 			this.$nextTick(() => {
-				let force = cart.has_mix_and_match_free_item(this.cart_row);
-				this.$refs.qty_field?.refresh(force);
+				this.$refs.qty_field?.refresh();
 			});
 		},
 
@@ -220,11 +219,11 @@ export default {
 		},
 
 		cart_qty() {
-			return flt(this.cart_row?.qty);
+			return flt((this.cart_row || this.pending_item)?.qty);
 		},
 
 		cart_uom() {
-			return this.cart_row?.uom || this.uoms[0] || "";
+			return (this.cart_row || this.pending_item)?.uom || this.uoms[0] || "";
 		},
 
 		cart_row() {
@@ -235,6 +234,10 @@ export default {
 			} else {
 				return rows[0];
 			}
+		},
+
+		pending_item() {
+			return cart.get_pending_item(this.item.name);
 		},
 
 		is_qty_in_field() {

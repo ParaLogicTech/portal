@@ -135,8 +135,7 @@ export default {
 		},
 
 		refresh_view() {
-			let force = cart.has_mix_and_match_free_item(this.row);
-			this.$refs.qty_field?.refresh(force);
+			this.$refs.qty_field?.refresh();
 			this.$refs.rate_field?.refresh();
 			this.$refs.discount_percentage_field?.refresh();
 		},

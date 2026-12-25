@@ -35,6 +35,14 @@ body:has(.cart-sidebar) {
 	[data-description] {
 		white-space: pre-line;
 	}
+
+	&[data-type="success"] [data-icon] {
+		@apply text-ink-green-4;
+	}
+
+	&[data-type="info"] [data-icon] {
+		@apply text-ink-blue-4;
+	}
 }
 
 // frappe-ui fades only the ring's outer edge, which leaves the inner edge jagged

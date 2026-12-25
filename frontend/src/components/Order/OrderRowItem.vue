@@ -45,11 +45,11 @@
 	</div>
 	<div
 		v-else-if="column.key == 'qty' && !editable"
-		class="flex items-center justify-end text-right text-base h-[45px] overflow-hidden"
+		class="flex items-center justify-end text-right text-sm h-[45px] overflow-hidden"
 	>
 		{{ formatted_value }}
 	</div>
-	<div v-else-if="column.key == 'rate' && !editable" class="text-right">
+	<div v-else-if="column.key == 'rate' && !editable" class="text-right text-sm">
 		<OrderItemRate :row="row" :doc="doc"/>
 	</div>
 	<div v-else-if="column.key == 'rate' && editable">
@@ -78,7 +78,7 @@
 	<div v-else-if="column.key == 'actions'" class="flex items-center justify-end text-xs">
 		<ReorderItemButton
 			:item="this.item"
-			class="p-1 h-[26px] w-[26px]"
+			class="h-[26px] w-[26px]"
 		/>
 	</div>
 	<ListRowItem

@@ -1,11 +1,11 @@
 <template>
 	<div class="form @container">
-		<div
-			class="loading-overlay"
-			v-if="loading"
-		>
-			<div class="loading-text">Loading...</div>
-		</div>
+		<Transition name="loading-overlay">
+			<div v-if="loading" class="loading-overlay">
+				<Spinner class="w-5" label=""/>
+				<div role="status">Loading...</div>
+			</div>
+		</Transition>
 
 		<!-- First Section -->
 		<div class="section">

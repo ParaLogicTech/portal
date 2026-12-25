@@ -17,6 +17,19 @@ body [data-sonner-toaster] {
 	}
 }
 
+// frappe-ui fades only the ring's outer edge, which leaves the inner edge jagged
+svg.fui-spinner.fui-spinner {
+	$mask: radial-gradient(
+		farthest-side,
+		transparent calc(100% - var(--fui-spinner-mask-thickness) - 0.5px),
+		#000 calc(100% - var(--fui-spinner-mask-thickness)),
+		#000 calc(100% - 0.5px),
+		transparent 100%
+	);
+	-webkit-mask-image: $mask;
+	mask-image: $mask;
+}
+
 ::-webkit-scrollbar {
 	width: 6px;
 	height: 6px;

@@ -2,7 +2,7 @@
 	<div class="form @container">
 		<Transition name="loading-overlay">
 			<div v-if="loading" class="loading-overlay">
-				<Spinner class="w-5" label=""/>
+				<Spinner size="lg" label=""/>
 				<div role="status">Loading...</div>
 			</div>
 		</Transition>

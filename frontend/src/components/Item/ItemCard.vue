@@ -16,7 +16,7 @@
 			/>
 			<Spinner
 				v-if="is_in_cart_queue"
-				class="w-5"
+				size="lg"
 			/>
 		</div>
 

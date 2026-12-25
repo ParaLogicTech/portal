@@ -94,6 +94,11 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: bench build
 
+      # Each test makes its own users, and frappe allows 60 an hour
+      - name: Raise User Limit
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site set-config --parse throttle_user_limit 1000
+
       - name: Make Test Records
         working-directory: /home/runner/frappe-bench
         run: bench --site test_site execute portal.tests.ui_test_records.make_ui_test_records

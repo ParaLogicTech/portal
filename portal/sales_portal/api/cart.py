@@ -1,3 +1,5 @@
+from datetime import date
+
 import frappe
 from erpnext.stock.get_item_details import get_conversion_factor
 from frappe import _
@@ -21,7 +23,7 @@ from portal.utils import (
 
 
 @frappe.whitelist(allow_website=True)
-def get_cart(customer=None, cart_id=None):
+def get_cart(customer: str | None = None, cart_id: str | None = None):
 	cart_doc = get_cart_doc(customer, cart_id)
 	return get_output(cart_doc)
 
@@ -132,12 +134,12 @@ def change_cart_customer(customer: str | None, cart_id: str | None):
 
 @frappe.whitelist(allow_website=True)
 def update_item_qty(
-	item_code,
-	qty,
-	uom=None,
-	customer=None,
-	cart_id=None,
-	row_id=None,
+	item_code: str | None,
+	qty: float | None,
+	uom: str | None = None,
+	customer: str | None = None,
+	cart_id: str | None = None,
+	row_id: str | None = None,
 ):
 	# Validate arguments
 	if not item_code:
@@ -182,12 +184,12 @@ def _update_item_qty(cart_doc, item_code, qty, uom, row_id=None):
 
 @frappe.whitelist(allow_website=True)
 def update_item_value(
-	item_code,
-	fieldname,
-	value,
-	customer=None,
-	cart_id=None,
-	row_id=None,
+	item_code: str,
+	fieldname: str,
+	value: float | None,
+	customer: str | None = None,
+	cart_id: str | None = None,
+	row_id: str | None = None,
 ):
 	allowed_fields = ["rate", "discount_percentage"]
 	meta = frappe.get_meta("Cart Item")
@@ -238,10 +240,10 @@ def _update_item_value(cart_doc, item_code, fieldname, value, row_id=None):
 
 @frappe.whitelist(allow_website=True)
 def update_cart_value(
-	fieldname,
-	value,
-	customer=None,
-	cart_id=None,
+	fieldname: str,
+	value: str | date | None,
+	customer: str | None = None,
+	cart_id: str | None = None,
 ):
 	allowed_fields = ["delivery_date", "customer_address", "contact_person", "remarks", "po_no", "po_date"]
 	meta = frappe.get_meta("Cart")
@@ -264,7 +266,7 @@ def _update_cart_value(cart_doc, fieldname, value):
 
 
 @frappe.whitelist(allow_website=True)
-def clear_cart(customer=None, cart_id=None):
+def clear_cart(customer: str | None = None, cart_id: str | None = None):
 	cart_doc = get_cart_doc(customer, cart_id)
 	cart_doc.validate_can_modify()
 

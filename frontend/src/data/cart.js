@@ -849,8 +849,8 @@ const action_settings = {
 	"place_order": {
 		resource: place_order_resource,
 		update_existing_action() {
-			if (this.queued_place_order) {
-				return this.queued_place_order.promise;
+			if (cart_queue.queued_place_order) {
+				return cart_queue.queued_place_order.promise;
 			}
 		},
 		validate_queue() {

@@ -9,11 +9,21 @@ mandatory_customer_fields = ["name"]
 
 
 @frappe.whitelist(allow_website=True)
-def get_customer_list(doctype="Customer", fields=None, filters=None, order_by=None, start=0, limit=20, group_by=None, parent=None):
+def get_customer_list(
+	doctype: str = "Customer",
+	fields: str | list | None = None,
+	filters: str | list | dict | None = None,
+	order_by: str | None = None,
+	start: int | str = 0,
+	limit: int | str = 20,
+	group_by: str | None = None,
+	parent: str | None = None,
+):
 	doctype = "Customer"
 	parent = None
 
 	filters = frappe.parse_json(filters)
+	fields = frappe.parse_json(fields)
 
 	# Mandatory fields
 	if not fields:
@@ -60,7 +70,7 @@ def get_customer_list(doctype="Customer", fields=None, filters=None, order_by=No
 
 
 @frappe.whitelist(allow_website=True)
-def get_customer_address_and_contact(customer=None):
+def get_customer_address_and_contact(customer: str | None = None):
 	check_customer_permission(customer)
 
 	return {

@@ -32,6 +32,7 @@ import {
 	item_stock,
 	reload_items_data,
 	setup_item_data_realtime,
+	setup_stock_and_price_refresh,
 } from "@/data/items";
 
 import {
@@ -145,6 +146,7 @@ if (!session.isLoggedIn) {
 	reload_currency_data();
 	reload_customer_data();
 	reload_items_data();
+	setup_stock_and_price_refresh();
 	reload_sales_person_data();
 
 	// Set default customer or last selected customer

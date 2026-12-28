@@ -1,4 +1,4 @@
-import {computed} from "vue";
+import {computed, watch} from "vue";
 import {createListResource, createResource, debounce} from "frappe-ui";
 import {handleRequestError} from "@/utils/alerts";
 import {on_doctype_list_update} from "@/socket";
@@ -6,6 +6,9 @@ import {settings} from "@/data/settings";
 import {reactive} from "vue";
 import {get_customer} from "@/data/customers";
 import {cart} from "@/data/cart";
+
+const STOCK_REFRESH_INTERVAL = 15 * 60 * 1000;
+const PRICE_REFRESH_INTERVAL = 60 * 60 * 1000;
 
 // Item Data
 export const item_list = createListResource({
@@ -279,7 +282,7 @@ export const get_item_prices_resource = (customer) => {
 			},
 		});
 
-		resource.reload().catch(e => {
+		load_and_track(resource).catch(e => {
 			handleRequestError(e, `Error Loading Prices for Customer ${customer}`);
 		});
 	}
@@ -318,12 +321,44 @@ export const reload_items_data = () => {
 	reload_item_groups();
 	reload_brands();
 
-	item_stock.reload().catch(e => {
+	load_and_track(item_stock).catch(e => {
 		handleRequestError(e, "Error Loading Item Stock");
 	});
-	standard_prices.reload().catch(e => {
+	load_and_track(standard_prices).catch(e => {
 		handleRequestError(e, "Error Loading Standard Prices");
 	});
+};
+
+/** Keeps stock and prices recent on devices that stay open */
+export const setup_stock_and_price_refresh = () => {
+	setInterval(refresh_stock_and_prices_if_due, 60 * 1000);
+	// Timers stop while a device sleeps
+	document.addEventListener("visibilitychange", refresh_stock_and_prices_if_due);
+	watch(() => cart.doc?.customer, refresh_stock_and_prices_if_due);
+};
+
+const refresh_stock_and_prices_if_due = () => {
+	if (document.hidden) {
+		return;
+	}
+
+	const customer = cart.doc?.customer;
+	const prices = customer ? customer_item_price_resources[customer] : standard_prices;
+
+	refresh_if_due(item_stock, STOCK_REFRESH_INTERVAL);
+	refresh_if_due(prices, PRICE_REFRESH_INTERVAL);
+};
+
+const refresh_if_due = (resource, interval) => {
+	if (resource && !resource.loading && Date.now() - resource.last_load >= interval) {
+		// Keeps the current data if it fails
+		load_and_track(resource).catch(() => {});
+	}
+};
+
+const load_and_track = (resource) => {
+	resource.last_load = Date.now();
+	return resource.reload();
 };
 
 const reload_items = () => {

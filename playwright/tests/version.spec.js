@@ -55,7 +55,7 @@ async function serve_new_version(page) {
 async function check_version(page) {
 	const checked = page.waitForResponse(PAGE_URL);
 	await page.clock.fastForward("16:00");
-	await (await checked).finished();
+	await checked;
 	// Lets the page show the message
-	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+	await page.waitForTimeout(500);
 }

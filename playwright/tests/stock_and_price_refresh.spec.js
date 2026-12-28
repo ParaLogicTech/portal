@@ -3,10 +3,10 @@ import {test, expect} from "../support";
 const STOCK = "items.get_item_stock_data";
 const PRICES = "items.get_item_prices";
 
-test("an open tab refreshes stock every 15 minutes and prices every hour", async ({page, portal, customer}) => {
+test("an open tab refreshes stock every 15 minutes and prices every hour", async ({page, customer}) => {
 	await page.clock.install();
 	await page.reload();
-	await expect(portal.item("Steel Hammer")).toBeVisible();
+	await expect(page.getByRole("button", {name: customer.customer_name})).toBeVisible();
 	await page.waitForLoadState("networkidle");
 
 	const requests = [];

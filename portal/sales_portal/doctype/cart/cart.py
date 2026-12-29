@@ -297,7 +297,7 @@ def _make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 			d.delivery_date = source.delivery_date
 
 		# Cart has no has_stin and is taxed, so its Sales Order is too
-		if source.get("taxes"):
+		if source.get("taxes") and target.meta.has_field("has_stin"):
 			target.has_stin = 1
 
 		target.ignore_pricing_rule = 1

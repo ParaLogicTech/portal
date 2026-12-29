@@ -78,6 +78,47 @@ class TestCart(PortalTestCase):
 		out = place_order(customer=CUSTOMER, cart_id=cart.name)
 		self.assertEqual(frappe.db.get_value("Sales Order", out["sales_order"], "grand_total"), 1000)
 
+	def test_taxes(self):
+		def assert_tax(doc, rate, total):
+			self.assertEqual(([d.rate for d in doc.taxes], doc.grand_total), ([rate], total))
+
+		frappe.set_user("Administrator")
+		make_vat_template("_Test Portal VAT", rate=5, is_default=1)
+		frappe.set_user(CUSTOMER_USER)
+		assert_tax(add_to_cart(), 5, 105)
+		cart = add_to_cart(qty=2)
+		assert_tax(cart, 5, 210)
+
+		frappe.set_user("Administrator")
+		make_tax_category_rule("_Test Portal Customer Tax", rate=10)
+		make_tax_category_rule("_Test Portal Address Tax", rate=20)
+		other_customer = frappe.get_doc("Customer", OTHER_CUSTOMER)
+		other_customer.tax_category = "_Test Portal Customer Tax"
+		contact = frappe.get_doc({"doctype": "Contact", "first_name": "_Test Portal Contact"}).insert().name
+		other_customer.append("portal_users", {"user": CUSTOMER_USER, "user_contact": contact})
+		other_customer.save()
+
+		frappe.set_user(CUSTOMER_USER)
+		assert_tax(change_cart_customer(OTHER_CUSTOMER, cart.name)["doc"], 10, 220)
+
+		frappe.set_user("Administrator")
+		address = make_address(OTHER_CUSTOMER)
+		frappe.db.set_value("Address", address, "tax_category", "_Test Portal Address Tax")
+		frappe.set_user(CUSTOMER_USER)
+		cart = update_cart_value("customer_address", address, cart_id=cart.name)["doc"]
+		assert_tax(cart, 20, 240)
+
+		out = place_order(customer=OTHER_CUSTOMER, cart_id=cart.name)
+		sales_order = frappe.get_doc("Sales Order", out["sales_order"])
+		self.assertEqual((sales_order.has_stin, sales_order.taxes_and_charges), (1, cart.taxes_and_charges))
+		assert_tax(sales_order, 20, 240)
+
+	def test_order_without_taxes(self):
+		cart = add_to_cart()
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+		sales_order = frappe.get_doc("Sales Order", out["sales_order"])
+		self.assertEqual((sales_order.has_stin, sales_order.taxes, sales_order.grand_total), (0, [], 100))
+
 	def test_disabled_item(self):
 		cart = add_to_cart()
 		add_to_cart(ITEM_IN_SUBGROUP)
@@ -607,6 +648,32 @@ class TestCart(PortalTestCase):
 		frappe.db.set_value("Item", item_code, "disabled", 1)
 		frappe.clear_document_cache("Item", item_code)
 		self.addCleanup(frappe.clear_document_cache, "Item", item_code)
+
+
+def make_vat_template(title, rate, is_default=0):
+	return frappe.get_doc({
+		"doctype": "Sales Taxes and Charges Template",
+		"title": title,
+		"company": COMPANY,
+		"is_default": is_default,
+		"taxes": [{
+			"charge_type": "On Net Total",
+			"account_head": frappe.db.get_value("Account", {"company": COMPANY, "account_type": "Tax", "is_group": 0}),
+			"description": "VAT",
+			"rate": rate,
+		}],
+	}).insert().name
+
+
+def make_tax_category_rule(tax_category, rate):
+	frappe.get_doc({"doctype": "Tax Category", "title": tax_category}).insert()
+	frappe.get_doc({
+		"doctype": "Tax Rule",
+		"tax_type": "Sales",
+		"company": COMPANY,
+		"tax_category": tax_category,
+		"sales_tax_template": make_vat_template(tax_category, rate),
+	}).insert()
 
 
 def add_to_cart(item_code=ITEM, qty=1, uom=None):

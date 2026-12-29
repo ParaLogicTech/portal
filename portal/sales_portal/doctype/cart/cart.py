@@ -153,7 +153,6 @@ class Cart(SellingController):
 		super().set_missing_lead_customer_details()
 
 	def set_missing_taxes(self):
-		# Also for carts that aren't new
 		self.append_taxes_from_master()
 
 	def validate_order_confirmed(self):
@@ -296,7 +295,6 @@ def _make_sales_order(source_name, target_doc=None, ignore_permissions=False):
 		for d in target.items:
 			d.delivery_date = source.delivery_date
 
-		# Cart has no has_stin and is taxed, so its Sales Order is too
 		if source.get("taxes") and target.meta.has_field("has_stin"):
 			target.has_stin = 1
 

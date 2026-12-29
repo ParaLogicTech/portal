@@ -89,7 +89,6 @@ class TestCart(PortalTestCase):
 		cart = add_to_cart(qty=2)
 		assert_tax(cart, 5, 210)
 
-		# Another customer or address changes the taxes
 		frappe.set_user("Administrator")
 		make_tax_category_rule("_Test Portal Customer Tax", rate=10)
 		make_tax_category_rule("_Test Portal Address Tax", rate=20)

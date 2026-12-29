@@ -32,6 +32,7 @@ import {
 	item_stock,
 	reload_items_data,
 	setup_item_data_realtime,
+	setup_stock_and_price_refresh,
 } from "@/data/items";
 
 import {
@@ -63,6 +64,7 @@ import {
 } from "frappe-ui";
 
 import {createAlert} from "@/utils/alerts";
+import {setup_version_check} from "@/utils/version";
 
 setConfig("resourceFetcher", frappeRequest);
 
@@ -137,12 +139,14 @@ if (!session.isLoggedIn) {
 	setup_customer_data_realtime();
 	setup_sales_person_data_realtime();
 	setup_cart_realtime();
+	setup_version_check();
 
 	// Load Data
 	reload_settings_data();
 	reload_currency_data();
 	reload_customer_data();
 	reload_items_data();
+	setup_stock_and_price_refresh();
 	reload_sales_person_data();
 
 	// Set default customer or last selected customer

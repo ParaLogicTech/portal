@@ -78,6 +78,28 @@ class TestCart(PortalTestCase):
 		out = place_order(customer=CUSTOMER, cart_id=cart.name)
 		self.assertEqual(frappe.db.get_value("Sales Order", out["sales_order"], "grand_total"), 1000)
 
+	def test_sales_order_chooses_its_own_taxes(self):
+		frappe.get_doc({
+			"doctype": "Sales Taxes and Charges Template",
+			"title": "_Test Portal VAT",
+			"company": COMPANY,
+			"is_default": 1,
+			"taxes": [{
+				"charge_type": "On Net Total",
+				"account_head": frappe.db.get_value("Account", {"company": COMPANY, "account_type": "Tax", "is_group": 0}),
+				"description": "VAT",
+				"rate": 5,
+			}],
+		}).insert(ignore_permissions=True)
+
+		cart = add_to_cart()
+		self.assertEqual((cart.taxes, cart.grand_total), ([], 100))
+
+		# Without a tax registration number, the order gets no default taxes
+		out = place_order(customer=CUSTOMER, cart_id=cart.name)
+		sales_order = frappe.get_doc("Sales Order", out["sales_order"])
+		self.assertEqual((sales_order.taxes, sales_order.grand_total), ([], 100))
+
 	def test_disabled_item(self):
 		cart = add_to_cart()
 		add_to_cart(ITEM_IN_SUBGROUP)

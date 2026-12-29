@@ -146,6 +146,10 @@ class Cart(SellingController):
 
 		super().set_missing_lead_customer_details()
 
+	def set_missing_taxes(self):
+		# The Sales Order chooses its own taxes, rows in the cart would be copied to it
+		pass
+
 	def validate_order_confirmed(self):
 		if self.order_confirmed and not self.get("items"):
 			frappe.throw(_("Cannot Confirm Order because Cart is empty"))

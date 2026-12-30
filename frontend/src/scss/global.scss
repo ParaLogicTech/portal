@@ -72,13 +72,13 @@ svg.lucide[stroke-width="2"] {
 	stroke-width: 1.5;
 }
 
-// frappe-ui fades only the ring's outer edge, which leaves the inner edge jagged
+// frappe-ui fades only the ring's outer edge. Fade both by about a pixel, or they look jagged on 1x screens
 svg.fui-spinner.fui-spinner {
 	$mask: radial-gradient(
 		farthest-side,
-		transparent calc(100% - var(--fui-spinner-mask-thickness) - 0.5px),
-		#000 calc(100% - var(--fui-spinner-mask-thickness)),
-		#000 calc(100% - 0.5px),
+		transparent calc(100% - var(--fui-spinner-mask-thickness) - 0.75px),
+		#000 calc(100% - var(--fui-spinner-mask-thickness) + 0.25px),
+		#000 calc(100% - 0.75px),
 		transparent 100%
 	);
 	-webkit-mask-image: $mask;
